@@ -51,5 +51,8 @@ Use synthetic excerpts for evidence and omit tokens and credential values.
   initial summary omitted the exact date. The follow-up added an unsupported
   date filter, and an ambiguous sender request triggered a search before
   clarification. Those model behaviors remain open under #30.
+- The fixture script stopped at its wording assertion for the empty result,
+  even though the reply explicitly said no emails matched. The remaining
+  fixture scenarios did not run in this pass.
 - The live mailbox cases remain open. No dedicated Gmail test mailbox was
   connected for this pass.
