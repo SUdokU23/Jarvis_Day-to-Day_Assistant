@@ -64,13 +64,24 @@ async function createChatSmokeFixture() {
         const findOrigin = () => [...document.querySelectorAll('.conversation-list button')]
           .find(button => button.textContent.trim() === prompt);
         await waitFor(findOrigin, 'Originating conversation did not receive its reply');
+        const origin = findOrigin();
         if (document.querySelector('main').textContent.includes(replyText)) throw new Error('Reply appeared in the wrong conversation');
-        findOrigin().click();
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'New conversation did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelector('main').textContent.includes(replyText)
+          && !document.querySelector('.pending'), 'New conversation did not receive its reply');
+        origin.click();
         await waitFor(() => document.querySelector('main').textContent.includes(replyText)
           && !document.querySelector('.pending'), 'Retry reply did not render');
         if (input.value || document.querySelector('[role=alert]')) throw new Error('Retry did not clear the composer');
       `);
-      assert.equal(requests.length, 2);
+      assert.equal(requests.length, 3);
+      assert.match(requests[0].conversationId, /^[0-9a-f-]{36}$/);
+      assert.equal(requests[0].conversationId, requests[1].conversationId);
+      assert.match(requests[2].conversationId, /^[0-9a-f-]{36}$/);
+      assert.notEqual(requests[0].conversationId, requests[2].conversationId);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);
