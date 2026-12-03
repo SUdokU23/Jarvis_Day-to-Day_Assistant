@@ -211,6 +211,12 @@ Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly
 
 W2-03 adds the Gmail assistant system prompt and a callable read-only workflow on `feat/30-gmail-assistant-prompts`, branched from updated `main` (`1640fa1`) with the two open prerequisite changes from PRs #31 and #32. The [Gmail setup guide](GMAIL_SETUP.md) describes how to enable the tool and verify it through chat. The production build, all 20 desktop tests, and both Windows Electron smoke modes passed. Live `llama3.2` with synthetic Gmail evidence answered a lookup and follow-up, and it used the stated appointment time despite conflicting instructions in the message. An ambiguous sender request still triggered a search and remains an open acceptance check. Live Gmail OAuth and the Windows Electron round trip remain open for W2-05.
 
+W2-05 started on `feat/27-gmail-mvp-verification` from updated `main`
+(`1640fa1`) with the open Week 2 prerequisites applied. The integrated
+Windows smoke checks passed in both launch modes. See the
+[Gmail MVP verification runbook](GMAIL_MVP_VERIFICATION.md) for evidence
+and the remaining live test-mailbox cases.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.

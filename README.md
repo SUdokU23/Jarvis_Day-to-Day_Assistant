@@ -174,6 +174,8 @@ to configure local Ollama and publish the production webhook. See the
 
 For Week 2 Gmail OAuth setup, the manual search check, and enabling Gmail in chat,
 follow [Connect a Gmail test account](docs/GMAIL_SETUP.md).
+Use the [Gmail MVP verification runbook](docs/GMAIL_MVP_VERIFICATION.md) to
+check the desktop workflow with a dedicated test mailbox.
 
 ## Contribution workflow
 
