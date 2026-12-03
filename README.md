@@ -154,9 +154,9 @@ execution exports out of source control.
 
 ## Prompt IPC
 
-`window.jarvis.sendPrompt(prompt)` accepts a string from the Jarvis window.
+`window.jarvis.sendPrompt(prompt, conversationId)` accepts a prompt string and an optional conversation UUID from the Jarvis window.
 Electron trims it, checks the 10,000-character limit, and POSTs
-`{prompt,timestamp}` to `http://127.0.0.1:<port>/webhook/jarvis-prompt`.
+`{prompt,timestamp,conversationId}` to `http://127.0.0.1:<port>/webhook/jarvis-prompt`. The conversation ID lets the workflow include the previous five exchanges from the same chat. See [workflow setup and memory behavior](docs/N8N_WORKFLOW.md#conversation-memory).
 The port uses the same `JARVIS_N8N_PORT` setting as the n8n supervisor.
 The request has a 120-second deadline and a 1 MiB response limit.
 
