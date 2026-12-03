@@ -140,6 +140,8 @@ Keep the n8n owner login enabled and avoid forwarding the editor or webhook port
 Review the workflow's execution retention settings because n8n can store prompts
 and replies in execution history.
 
+### Local webhook authentication
+
 The n8n editor login and production webhook authentication are configured
 independently. The shared workflow imports without credentials. To require
 webhook authentication, set the Webhook node's Authentication to **Header Auth**,
@@ -170,7 +172,7 @@ instance listening on `JARVIS_N8N_PORT`. Follow the [workflow setup](docs/N8N_WO
 to configure local Ollama and publish the production webhook. See the
 [Windows smoke tests](docs/SMOKE_TESTS.md) for verification commands and results.
 
-For Week 2 Gmail OAuth setup and the manual search and thread retrieval check,
+For Week 2 Gmail OAuth setup, the manual search check, and enabling Gmail in chat,
 follow [Connect a Gmail test account](docs/GMAIL_SETUP.md).
 
 ## Contribution workflow

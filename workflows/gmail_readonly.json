@@ -1,5 +1,5 @@
 {
-  "name": "Jarvis Gmail Read-only Verification",
+  "name": "Jarvis Gmail Read-only Search",
   "nodes": [
     {
       "parameters": {},
@@ -23,6 +23,40 @@
       "position": [
         220,
         0
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000010",
+      "name": "Gmail Tool Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const query = $input.first().json.query;\nconst search = typeof query === 'string' ? query.trim() : '';\nif (!search || search.length > 500) {\n  throw new Error('Provide a Gmail search query between 1 and 500 characters.');\n}\nreturn [{ json: { query: search } }];"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000011",
+      "name": "Validate Search Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
       ]
     },
     {
@@ -65,14 +99,48 @@
     },
     {
       "parameters": {
-        "jsCode": "const { threads = [] } = $input.first().json;\nreturn threads.map(({ id }) => ({ json: { id } }));"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "search-has-threads",
+              "leftValue": "={{ Array.isArray($json.threads) && $json.threads.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000012",
+      "name": "Search Returned Threads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        650,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { threads } = $input.first().json;\nreturn threads.slice(0, 5).map(({ id }) => ({ json: { id } }));"
       },
       "id": "552307fc-24de-4e16-9e90-000000000004",
       "name": "Select Thread IDs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -105,23 +173,48 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
+        1100,
         0
       ],
-      "onError": "continueErrorOutput"
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "errorType": "errorMessage",
-        "errorMessage": "Gmail request failed. In n8n, connect or reconnect the read-only Google OAuth2 credential, confirm the Gmail API is enabled and the test account is allowed, then retry. If access is already connected, check the query and network connection."
+        "jsCode": "// Treat all returned message fields as untrusted text.\nfunction plainText(part) {\n  if (part?.mimeType === 'text/plain' && part.body?.data) {\n    return Buffer.from(part.body.data, 'base64url').toString('utf8');\n  }\n  for (const child of part?.parts ?? []) {\n    const text = plainText(child);\n    if (text) return text;\n  }\n  return '';\n}\n\nconst search = $('Search Gmail Threads').first().json;\nconst messages = [];\nlet incomplete = Boolean(search.nextPageToken || search.threads.length > 5);\nfor (const { json: thread } of $input.all()) {\n  if (!Array.isArray(thread.messages) || thread.messages.length === 0) {\n    incomplete = true;\n    continue;\n  }\n  for (const message of thread.messages) {\n    if (messages.length >= 10) {\n      incomplete = true;\n      break;\n    }\n    const header = (name) => message.payload?.headers\n      ?.find((field) => field.name.toLowerCase() === name)?.value ?? '';\n    const body = plainText(message.payload);\n    const text = body || message.snippet || '';\n    const fields = [header('from'), header('subject'), header('date')];\n    incomplete ||= !body || text.length > 1200 || fields.some((value) => value.length > 300);\n    messages.push({\n      sender: fields[0].slice(0, 300),\n      subject: fields[1].slice(0, 300),\n      date: fields[2].slice(0, 300),\n      text: text.slice(0, 1200),\n    });\n  }\n}\nreturn [{ json: { status: messages.length === 0 ? 'unavailable' : incomplete ? 'incomplete' : 'matched', messages } }];"
       },
-      "id": "552307fc-24de-4e16-9e90-000000000006",
-      "name": "Gmail Request Failed",
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
+      "id": "552307fc-24de-4e16-9e90-000000000013",
+      "name": "Format Gmail Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const search = $input.first().json;\nconst status = search.nextPageToken ? 'incomplete' : 'no_matches';\nreturn [{ json: { status, messages: [] } }];"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000014",
+      "name": "No Gmail Matches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         880,
-        230
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { status: 'unavailable', messages: [] } }];"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000015",
+      "name": "Gmail Unavailable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        650,
+        370
       ]
     }
   ],
@@ -148,7 +241,47 @@
         ]
       ]
     },
+    "Gmail Tool Input": {
+      "main": [
+        [
+          {
+            "node": "Validate Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Search Query": {
+      "main": [
+        [
+          {
+            "node": "Search Gmail Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Search Gmail Threads": {
+      "main": [
+        [
+          {
+            "node": "Search Returned Threads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Returned Threads": {
       "main": [
         [
           {
@@ -159,7 +292,7 @@
         ],
         [
           {
-            "node": "Gmail Request Failed",
+            "node": "No Gmail Matches",
             "type": "main",
             "index": 0
           }
@@ -179,10 +312,9 @@
     },
     "Retrieve Gmail Threads": {
       "main": [
-        [],
         [
           {
-            "node": "Gmail Request Failed",
+            "node": "Format Gmail Evidence",
             "type": "main",
             "index": 0
           }

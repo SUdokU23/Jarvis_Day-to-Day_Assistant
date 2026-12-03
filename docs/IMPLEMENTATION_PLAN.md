@@ -209,6 +209,8 @@ The first release targets read-only Gmail search, thread summaries, and follow-u
 
 Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly.json) and [OAuth setup guide](GMAIL_SETUP.md) on `feat/28-gmail-readonly`. n8n 2.48.7 imported the workflow into a clean Windows profile, and all 20 existing desktop tests passed. Live test-mailbox verification is pending.
 
+W2-03 adds the Gmail assistant system prompt and a callable read-only workflow on `feat/30-gmail-assistant-prompts`, branched from updated `main` (`1640fa1`) with the two open prerequisite changes from PRs #31 and #32. The [Gmail setup guide](GMAIL_SETUP.md) describes how to enable the tool and verify it through chat. The production build, all 20 desktop tests, and both Windows Electron smoke modes passed. Live `llama3.2` with synthetic Gmail evidence answered a lookup and follow-up, and it used the stated appointment time despite conflicting instructions in the message. An ambiguous sender request still triggered a search and remains an open acceptance check. Live Gmail OAuth and the Windows Electron round trip remain open for W2-05.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
