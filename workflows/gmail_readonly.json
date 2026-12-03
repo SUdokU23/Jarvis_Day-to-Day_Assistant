@@ -1,0 +1,202 @@
+{
+  "name": "Jarvis Gmail Read-only Verification",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "552307fc-24de-4e16-9e90-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Use a query that matches synthetic messages in the test mailbox.\nconst query = 'subject:\"Jarvis OAuth smoke\"'.trim();\nif (!query) {\n  throw new Error('Enter a non-empty Gmail search query.');\n}\nreturn [{ json: { query } }];"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000002",
+      "name": "Gmail Search Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/threads",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000003",
+      "name": "Search Gmail Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { threads = [] } = $input.first().json;\nreturn threads.map(({ id }) => ({ json: { id } }));"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000004",
+      "name": "Select Thread IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://gmail.googleapis.com/gmail/v1/users/me/threads/' + encodeURIComponent($json.id) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000005",
+      "name": "Retrieve Gmail Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "Gmail request failed. In n8n, connect or reconnect the read-only Google OAuth2 credential, confirm the Gmail API is enabled and the test account is allowed, then retry. If access is already connected, check the query and network connection."
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000006",
+      "name": "Gmail Request Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        880,
+        230
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Gmail Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Search Query": {
+      "main": [
+        [
+          {
+            "node": "Search Gmail Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Gmail Threads": {
+      "main": [
+        [
+          {
+            "node": "Select Thread IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail Request Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Thread IDs": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Gmail Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Gmail Threads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Gmail Request Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

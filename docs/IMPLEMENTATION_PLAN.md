@@ -195,9 +195,22 @@ Issues #1–#10 have implementation branches and draft PRs #13–#22. The issue 
 
 For each implemented issue, record its files/commit, checks run and outcomes, unresolved limitations, and any approved change in scope here or in linked verification records. After confirming a PR has merged, move its linked issue to In Review on the project board. A finished milestone requires all 12 issue acceptance checklists and a working clean-profile setup, not merely mocked tests or a successful renderer build.
 
-## Broader architecture follow-up, outside these 12 items
+## Week 2 backlog
 
-- Gmail OAuth and read/query workflows, with explicit permission scope and local encrypted credential handling.
+The first release targets read-only Gmail search, thread summaries, and follow-up questions.
+
+| Issue | Dependencies | Acceptance check |
+| --- | --- | --- |
+| [W2-01 Connect Gmail in n8n (#28)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/28) | #9, #12 | Search and retrieve threads with read-only OAuth using a real test account. Document connect, disconnect, and reconnect. |
+| [W2-02 Configure conversation memory (#26)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/26) | #6, #7, #9 | Follow-ups retain bounded context within a chat. A second chat starts fresh. |
+| [W2-03 Improve Gmail assistant prompts (#30)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30) | #28, #26 | Summaries use retrieved mail. Ambiguous requests get clarification. Missing access and no matches get distinct responses. |
+| [W2-04 Polish composer focus and thinking state (#29)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/29) | #2, #7 | Corner radius matches across focus states. The pending animation respects reduced motion. |
+| [W2-05 Verify the Gmail assistant MVP (#27)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/27) | #28, #26, #30, #29 | Verify live search, summary, and follow-up in Windows Electron, including no matches, disconnect, and timeout. |
+
+Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly.json) and [OAuth setup guide](GMAIL_SETUP.md) on `feat/28-gmail-readonly`. n8n 2.48.7 imported the workflow into a clean Windows profile, and all 20 existing desktop tests passed. Live test-mailbox verification is pending.
+
+## Broader architecture follow-up
+
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
 - Local faster-whisper recording/transcription, microphone permissions, hardware benchmarks, and model distribution.
 - Two-step summary export to `.docx` or `.txt`, safe destination handling, and controlled Notepad launch.
