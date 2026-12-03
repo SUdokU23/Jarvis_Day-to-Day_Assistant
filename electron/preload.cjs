@@ -2,9 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('jarvis', Object.freeze({
   platform: process.platform,
-  sendPrompt: async (prompt) => {
+  sendPrompt: async (prompt, conversationId) => {
     try {
-      return await ipcRenderer.invoke('send-prompt', prompt);
+      return await ipcRenderer.invoke('send-prompt', prompt, conversationId);
     } catch {
       return {
         success: false,

@@ -3,6 +3,7 @@ const { readFileSync } = require('node:fs');
 
 const MAX_PROMPT_LENGTH = 10_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
+const CONVERSATION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 function failure(code, message, retryable = false) {
   return { success: false, error: { code, message, retryable } };
@@ -22,7 +23,7 @@ async function readResponse(body) {
   return JSON.parse(parts.join(''));
 }
 
-async function sendToN8n(url, prompt, timeoutMs, secret) {
+async function sendToN8n(url, prompt, conversationId, timeoutMs, secret) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -31,7 +32,7 @@ async function sendToN8n(url, prompt, timeoutMs, secret) {
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ prompt, timestamp: new Date().toISOString() }),
+      body: JSON.stringify({ prompt, timestamp: new Date().toISOString(), conversationId }),
       redirect: 'manual',
       signal: controller.signal,
     });
@@ -78,7 +79,7 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       secret = '';
     }
   }
-  return (event, input) => {
+  return (event, input, conversationId) => {
     const frame = event.senderFrame;
     if (!frame || frame.parent !== null || frame.url !== rendererUrl) {
       return failure('UNTRUSTED_SENDER', 'This window cannot send prompts.');
@@ -87,13 +88,17 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
     if (!prompt || prompt.length > MAX_PROMPT_LENGTH) {
       return failure('INVALID_PROMPT', `Enter a prompt between 1 and ${MAX_PROMPT_LENGTH} characters.`);
     }
+    if (conversationId !== undefined && (typeof conversationId !== 'string'
+      || conversationId.length !== 36 || !CONVERSATION_ID_PATTERN.test(conversationId))) {
+      return failure('INVALID_CONVERSATION_ID', 'Open a new conversation and try again.');
+    }
     if (port === null) {
       return failure('INVALID_N8N_PORT', 'Set JARVIS_N8N_PORT to a port from 1 to 65535 and restart Jarvis.');
     }
     if (secretFile && !/^[\x21-\x7e]{1,256}$/.test(secret)) {
       return failure('INVALID_WEBHOOK_SECRET', 'Set the Jarvis webhook secret file to a valid token and restart Jarvis.');
     }
-    return sendToN8n(url, prompt, timeoutMs, secret);
+    return sendToN8n(url, prompt, conversationId, timeoutMs, secret);
   };
 }
 

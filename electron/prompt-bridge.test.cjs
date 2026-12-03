@@ -32,6 +32,9 @@ test('validates the top-level renderer, input and n8n port before sending', () =
     assert.equal(handle(sender, input).error.code, 'INVALID_PROMPT');
   }
   assert.equal(handle(sender, 'Hello').error.code, 'INVALID_N8N_PORT');
+  for (const id of [null, 42, '', 'initial', 'https://example.com']) {
+    assert.equal(handle(sender, 'Hello', id).error.code, 'INVALID_CONVERSATION_ID');
+  }
 });
 
 test('POSTs the trimmed prompt and a generated timestamp to the configured local port', async (t) => {
@@ -44,14 +47,16 @@ test('POSTs the trimmed prompt and a generated timestamp to the configured local
   });
   const prompt = 'x'.repeat(10_000);
   const started = Date.now();
-  assert.deepEqual(await handle(sender, ` \n${prompt} `, 'https://example.com'), {
+  const conversationId = 'c0d0e7f2-4c7a-4c29-9ccc-cf81bc7e3178';
+  assert.deepEqual(await handle(sender, ` \n${prompt} `, conversationId), {
     success: true, data: { output: '  Hello 👋\n' },
   });
   assert.equal(requests.length, 1);
   const [request] = requests;
   assert.equal(request.method, 'POST');
   assert.equal(request.url, '/webhook/jarvis-prompt');
-  assert.deepEqual(Object.keys(request.body), ['prompt', 'timestamp']);
+  assert.deepEqual(Object.keys(request.body), ['prompt', 'timestamp', 'conversationId']);
+  assert.equal(request.body.conversationId, conversationId);
   assert.equal(request.body.prompt, prompt);
   const timestamp = Date.parse(request.body.timestamp);
   assert.ok(timestamp >= started && timestamp <= Date.now());
