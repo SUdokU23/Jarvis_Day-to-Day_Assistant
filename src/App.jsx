@@ -229,7 +229,11 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               </article>
             ))}
             {request?.pending && <article className="message user" aria-label="You">{request.prompt}</article>}
-            {request?.pending && <p className="pending" role="status"><LoaderCircle size={18} aria-hidden="true" /> Waiting for Jarvis…</p>}
+            <div role="status">
+              {request?.pending && (
+                <p className="pending"><LoaderCircle size={18} aria-hidden="true" /> Jarvis is thinking…</p>
+              )}
+            </div>
           </div>
         </div>
         <ChatInput
