@@ -140,6 +140,8 @@ Keep the n8n owner login enabled and avoid forwarding the editor or webhook port
 Review the workflow's execution retention settings because n8n can store prompts
 and replies in execution history.
 
+### Local webhook authentication
+
 The n8n editor login and production webhook authentication are configured
 independently. The shared workflow imports without credentials. To require
 webhook authentication, set the Webhook node's Authentication to **Header Auth**,
@@ -154,9 +156,9 @@ execution exports out of source control.
 
 ## Prompt IPC
 
-`window.jarvis.sendPrompt(prompt)` accepts a string from the Jarvis window.
+`window.jarvis.sendPrompt(prompt, conversationId)` accepts a prompt string and an optional conversation UUID from the Jarvis window.
 Electron trims it, checks the 10,000-character limit, and POSTs
-`{prompt,timestamp}` to `http://127.0.0.1:<port>/webhook/jarvis-prompt`.
+`{prompt,timestamp,conversationId}` to `http://127.0.0.1:<port>/webhook/jarvis-prompt`. The conversation ID lets the workflow include the previous five exchanges from the same chat. See [workflow setup and memory behavior](docs/N8N_WORKFLOW.md#conversation-memory).
 The port uses the same `JARVIS_N8N_PORT` setting as the n8n supervisor.
 The request has a 120-second deadline and a 1 MiB response limit.
 
@@ -169,6 +171,11 @@ Import [the shared n8n workflow](workflows/base_agent.json) into the n8n
 instance listening on `JARVIS_N8N_PORT`. Follow the [workflow setup](docs/N8N_WORKFLOW.md)
 to configure local Ollama and publish the production webhook. See the
 [Windows smoke tests](docs/SMOKE_TESTS.md) for verification commands and results.
+
+For Week 2 Gmail OAuth setup, the manual search check, and enabling Gmail in chat,
+follow [Connect a Gmail test account](docs/GMAIL_SETUP.md).
+Use the [Gmail MVP verification runbook](docs/GMAIL_MVP_VERIFICATION.md) to
+check the desktop workflow with a dedicated test mailbox.
 
 ## Contribution workflow
 

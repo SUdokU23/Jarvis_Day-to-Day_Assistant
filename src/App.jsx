@@ -3,7 +3,9 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
-const initialConversation = { id: 'initial', title: 'New conversation', messages: [] };
+function createConversation() {
+  return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
+}
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
 const statusLabels = { starting: 'Starting', ready: 'Ready', failed: 'Failed', stopped: 'Stopped' };
 
@@ -55,6 +57,7 @@ async function unavailablePrompt() {
 }
 
 export default function App({ sendPrompt = unavailablePrompt }) {
+  const [initialConversation] = useState(createConversation);
   const [conversations, setConversations] = useState([initialConversation]);
   const [activeId, setActiveId] = useState(initialConversation.id);
   const [drafts, setDrafts] = useState({});
@@ -91,9 +94,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }
 
   function newConversation() {
-    const id = crypto.randomUUID();
-    setConversations((all) => [{ ...initialConversation, id }, ...all]);
-    selectConversation(id);
+    const conversation = createConversation();
+    setConversations((all) => [conversation, ...all]);
+    selectConversation(conversation.id);
   }
 
   function toggleSidebar() {
@@ -136,7 +139,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
     try {
-      const result = await sendPrompt(prompt);
+      const result = await sendPrompt(prompt, id);
       if (result.success) {
         appendExchange(id, requestId, prompt, result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
@@ -229,7 +232,11 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               </article>
             ))}
             {request?.pending && <article className="message user" aria-label="You">{request.prompt}</article>}
-            {request?.pending && <p className="pending" role="status"><LoaderCircle size={18} aria-hidden="true" /> Waiting for Jarvis…</p>}
+            <div role="status">
+              {request?.pending && (
+                <p className="pending"><LoaderCircle size={18} aria-hidden="true" /> Jarvis is thinking…</p>
+              )}
+            </div>
           </div>
         </div>
         <ChatInput

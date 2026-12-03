@@ -6,6 +6,7 @@ const { createPromptHandler } = require('./prompt-bridge.cjs');
 async function createChatSmokeFixture() {
   const requests = [];
   const reply = Promise.withResolvers();
+  const failure = Promise.withResolvers();
   const server = http.createServer(async (request, response) => {
     if (request.method !== 'POST' || request.url !== '/webhook/jarvis-prompt') {
       response.writeHead(404).end();
@@ -21,6 +22,11 @@ async function createChatSmokeFixture() {
     }
     if (requests.length === 1) return; // Let the client deadline expire.
     if (requests.length === 2) await reply.promise;
+    if (requests.length === 4) {
+      await failure.promise;
+      response.writeHead(500).end();
+      return;
+    }
     response.setHeader('Content-Type', 'application/json');
     response.end(JSON.stringify({ output: 'Jarvis smoke fixture reply' }));
   });
@@ -43,34 +49,100 @@ async function createChatSmokeFixture() {
         const input = document.querySelector('textarea');
         const prompt = 'Jarvis smoke fixture prompt';
         const replyText = 'Jarvis smoke fixture reply';
+        const thinking = () => document.querySelector('[role=status] .pending');
+        const animation = () => getComputedStyle(thinking().querySelector('svg')).animationName;
+        const composer = input.closest('.composer');
+        const geometry = () => JSON.stringify([composer.getBoundingClientRect(), getComputedStyle(composer).borderRadius]);
+        const fill = () => {
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
         ${body}
       })()`);
-      await runInComposer(`
-        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        await waitFor(() => !document.querySelector('.send-button').disabled, 'Composer did not accept the prompt');
-        input.form.requestSubmit();
-        input.form.requestSubmit();
-        await waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('took too long')
-          && !document.querySelector('.pending'), 'Timeout did not clear loading or show an error');
-        if (input.value !== prompt) throw new Error('Timeout lost the draft');
-        input.form.requestSubmit();
-        await waitFor(() => document.querySelector('.pending'), 'Retry did not enter loading state');
-        document.querySelector('.new-chat').click();
-        await waitFor(() => input.value === '' && !document.querySelector('.pending'), 'New conversation inherited the pending draft');
+      const { idleGeometry, inputPoint } = await runInComposer(`
+        document.querySelector('.history').focus();
+        const { x, y } = input.getBoundingClientRect();
+        return { idleGeometry: geometry(), inputPoint: { x: Math.ceil(x) + 10, y: Math.ceil(y) + 10 } };
       `);
+      const checkFocus = (method) => runInComposer(`
+        await waitFor(() => document.activeElement === input, '${method} did not focus the composer');
+        if (geometry() !== ${JSON.stringify(idleGeometry)} || getComputedStyle(composer).outlineWidth !== '2px') {
+          throw new Error('${method} focus changed composer geometry or lost its outline');
+        }
+      `);
+      contents.sendInputEvent({ type: 'keyDown', keyCode: 'Tab' });
+      contents.sendInputEvent({ type: 'keyUp', keyCode: 'Tab' });
+      await checkFocus('Tab');
+      await runInComposer("document.querySelector('.history').focus()");
+      contents.sendInputEvent({ type: 'mouseDown', button: 'left', clickCount: 1, ...inputPoint });
+      contents.sendInputEvent({ type: 'mouseUp', button: 'left', clickCount: 1, ...inputPoint });
+      await checkFocus('Click');
+      const setMotion = (value) => contents.debugger.sendCommand('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value }],
+      });
+      contents.debugger.attach();
+      try {
+        await setMotion('no-preference');
+        await runInComposer(`
+          fill();
+          await waitFor(() => !document.querySelector('.send-button').disabled, 'Composer did not accept the prompt');
+          input.form.requestSubmit();
+          input.form.requestSubmit();
+          await waitFor(thinking, 'Submitting did not show a thinking status');
+          if (animation() === 'none') throw new Error('Thinking status did not animate');
+          await waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('took too long')
+            && !thinking(), 'Timeout did not clear loading or show an error');
+          if (input.value !== prompt) throw new Error('Timeout lost the draft');
+        `);
+        await setMotion('reduce');
+        await runInComposer(`
+          input.form.requestSubmit();
+          await waitFor(thinking, 'Retry did not enter loading state');
+          if (animation() !== 'none') throw new Error('Thinking status ignored reduced motion');
+          const origin = document.querySelector('.conversation-list [aria-current=true]');
+          document.querySelector('.new-chat').click();
+          await waitFor(() => input.value === '' && !thinking(), 'New conversation inherited the pending state');
+          const other = document.querySelector('.conversation-list [aria-current=true]');
+          origin.click();
+          await waitFor(thinking, 'Originating conversation lost its pending state');
+          other.click();
+          await waitFor(() => !thinking(), 'Thinking status appeared in the wrong conversation');
+        `);
+      } finally {
+        contents.debugger.detach();
+      }
       reply.resolve();
       await runInComposer(`
         const findOrigin = () => [...document.querySelectorAll('.conversation-list button')]
           .find(button => button.textContent.trim() === prompt);
         await waitFor(findOrigin, 'Originating conversation did not receive its reply');
+        const origin = findOrigin();
         if (document.querySelector('main').textContent.includes(replyText)) throw new Error('Reply appeared in the wrong conversation');
-        findOrigin().click();
+        fill();
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'New conversation did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelector('main').textContent.includes(replyText)
+          && !document.querySelector('.pending'), 'New conversation did not receive its reply');
+        origin.click();
         await waitFor(() => document.querySelector('main').textContent.includes(replyText)
           && !document.querySelector('.pending'), 'Retry reply did not render');
         if (input.value || document.querySelector('[role=alert]')) throw new Error('Retry did not clear the composer');
+        fill();
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'Composer did not accept another prompt');
+        input.form.requestSubmit();
+        await waitFor(thinking, 'Final request did not show a thinking status');
       `);
-      assert.equal(requests.length, 2);
+      failure.resolve();
+      await runInComposer(`
+        await waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('HTTP 500')
+          && !thinking(), 'HTTP error did not clear the thinking status or show an error');
+      `);
+      assert.equal(requests.length, 4);
+      assert.match(requests[0].conversationId, /^[0-9a-f-]{36}$/);
+      assert.equal(requests[0].conversationId, requests[1].conversationId);
+      assert.match(requests[2].conversationId, /^[0-9a-f-]{36}$/);
+      assert.notEqual(requests[0].conversationId, requests[2].conversationId);
+      assert.equal(requests[0].conversationId, requests[3].conversationId);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);
@@ -78,6 +150,7 @@ async function createChatSmokeFixture() {
     },
     close() {
       reply.resolve();
+      failure.resolve();
       return new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();
