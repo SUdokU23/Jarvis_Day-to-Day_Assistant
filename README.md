@@ -170,6 +170,9 @@ instance listening on `JARVIS_N8N_PORT`. Follow the [workflow setup](docs/N8N_WO
 to configure local Ollama and publish the production webhook. See the
 [Windows smoke tests](docs/SMOKE_TESTS.md) for verification commands and results.
 
+For Week 2 Gmail OAuth setup and the manual search and thread retrieval check,
+follow [Connect a Gmail test account](docs/GMAIL_SETUP.md).
+
 ## Contribution workflow
 
 Before starting any issue, recheck the live issue, run `git fetch origin`, switch to `main`, and always run
