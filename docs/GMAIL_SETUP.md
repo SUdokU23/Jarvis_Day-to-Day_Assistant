@@ -1,0 +1,22 @@
+# Connect a Gmail test account in local n8n
+
+Import [gmail_readonly.json](../workflows/gmail_readonly.json) into the local n8n editor (target version 2.48.7). The workflow runs manually in the editor. It searches one page of up to five threads and retrieves the full messages for each returned thread. The desktop chat continues to use the Week 1 workflow.
+
+## Connect
+
+1. In a Google Cloud project, enable the Gmail API. Configure Google Auth Platform consent and add only `https://www.googleapis.com/auth/gmail.readonly` for Gmail access. For an External app in Testing, add the dedicated Gmail test account under **Test users**. Use a mailbox with synthetic test messages. [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes)
+2. In n8n, create a **Google OAuth2 API** credential. In Google Auth Platform, create a **Web application** OAuth client and add the exact OAuth redirect URL shown by n8n, including its host, port, and callback path. Open n8n using the same local origin throughout setup. [n8n Google OAuth2 setup](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-generic/)
+3. Enter the client ID and secret in the n8n credential editor. Set **Scope** to exactly `https://www.googleapis.com/auth/gmail.readonly`. Sign in with the test account and confirm that the requested access is read-only. Use a dedicated credential for this workflow.
+4. Select that credential in both **Search Gmail Threads** and **Retrieve Gmail Threads**, then save. Keep execution saving disabled for manual runs, successes, failures, and progress. Keep client secrets and tokens in n8n credential storage and avoid pinning mailbox data or sharing editor output.
+
+## Verify
+
+1. Put two synthetic messages in one test thread with the subject **Jarvis OAuth smoke**, then run the workflow. Alternatively, edit the query in **Gmail Search Query** to match a known test thread.
+2. Confirm **Search Gmail Threads** returns that thread ID and **Retrieve Gmail Threads** returns the same ID with both messages. A response containing `nextPageToken` indicates more results are available. This workflow retrieves only the first page. [Gmail search](https://developers.google.com/workspace/gmail/api/guides/filtering) · [Get thread](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get)
+3. Run a query with no matches. Expect no thread IDs and no retrieval requests. Repeat the matching query after disconnecting and after reconnecting to verify both paths.
+
+## Disconnect and reconnect
+
+- To disconnect, remove the OAuth app's access from the test account's Google Account third-party connections. Unassign the credential from both workflow nodes and delete it from n8n when it is no longer needed.
+- To reconnect, open or recreate the credential, confirm the read-only scope, connect the test account, and select the credential in both nodes again.
+- With no credential selected, n8n flags the nodes in the editor. Select and connect the credential in both nodes before running. If Google rejects a token or the refresh fails, the workflow stops with a reconnect instruction. For an External OAuth app in Testing, Google can expire the refresh token after seven days. [Google OAuth token expiration](https://developers.google.com/identity/protocols/oauth2#expiration)
