@@ -22,7 +22,7 @@ async function createChatSmokeFixture() {
     }
     if (requests.length === 1) return; // Let the client deadline expire.
     if (requests.length === 2) await reply.promise;
-    if (requests.length === 3) {
+    if (requests.length === 4) {
       await failure.promise;
       response.writeHead(500).end();
       return;
@@ -116,8 +116,15 @@ async function createChatSmokeFixture() {
         const findOrigin = () => [...document.querySelectorAll('.conversation-list button')]
           .find(button => button.textContent.trim() === prompt);
         await waitFor(findOrigin, 'Originating conversation did not receive its reply');
+        const origin = findOrigin();
         if (document.querySelector('main').textContent.includes(replyText)) throw new Error('Reply appeared in the wrong conversation');
-        findOrigin().click();
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'New conversation did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelector('main').textContent.includes(replyText)
+          && !document.querySelector('.pending'), 'New conversation did not receive its reply');
+        origin.click();
         await waitFor(() => document.querySelector('main').textContent.includes(replyText)
           && !document.querySelector('.pending'), 'Retry reply did not render');
         if (input.value || document.querySelector('[role=alert]')) throw new Error('Retry did not clear the composer');
@@ -131,7 +138,30 @@ async function createChatSmokeFixture() {
         await waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('HTTP 500')
           && !thinking(), 'HTTP error did not clear the thinking status or show an error');
       `);
-      assert.equal(requests.length, 3);
+      assert.equal(requests.length, 4);
+      assert.match(requests[0].conversationId, /^[0-9a-f-]{36}$/);
+      assert.equal(requests[0].conversationId, requests[1].conversationId);
+      assert.match(requests[2].conversationId, /^[0-9a-f-]{36}$/);
+      assert.notEqual(requests[0].conversationId, requests[2].conversationId);
+      assert.deepEqual(requests[2].recentHistory, []);
+      assert.equal(requests[3].conversationId, requests[0].conversationId);
+      assert.deepEqual(requests[3].recentHistory.map(({ role }) => role), ['user', 'assistant']);
+
+      const loaded = once(contents, 'did-finish-load');
+      contents.reload();
+      await loaded;
+      await runInComposer(`
+        await waitFor(() => document.querySelectorAll('.conversation-list button').length === 2
+          && document.querySelector('.message.assistant')?.textContent.includes(replyText),
+          'Saved chats and active transcript did not restore after reload');
+        fill();
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'Restored chat did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelectorAll('.message.assistant').length === 2,
+          'Restored chat did not receive a follow-up reply');
+      `);
+      assert.equal(requests[4].conversationId, requests[0].conversationId);
+      assert.deepEqual(requests[4].recentHistory, requests[3].recentHistory);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);

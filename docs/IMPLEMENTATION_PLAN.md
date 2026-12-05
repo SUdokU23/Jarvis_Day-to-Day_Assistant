@@ -209,13 +209,21 @@ The first release targets read-only Gmail search, thread summaries, and follow-u
 
 Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly.json) and [OAuth setup guide](GMAIL_SETUP.md) on `feat/28-gmail-readonly`. n8n 2.48.7 imported the workflow into a clean Windows profile, and all 20 existing desktop tests passed. Live test-mailbox verification is pending.
 
+## Week 3 chat history
+
+[W3-03 Persist local Jarvis chat history (#38)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/38)
+is delivered in [draft PR #32](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/32)
+alongside the original conversation memory work from #26. Windows Electron
+smoke checks exercise restored chats across a full process restart and verify
+that a follow-up sends only the active chat's recent context.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
 - Local faster-whisper recording/transcription, microphone permissions, hardware benchmarks, and model distribution.
 - Two-step summary export to `.docx` or `.txt`, safe destination handling, and controlled Notepad launch.
 - Installer, runtime/model distribution strategy, update/uninstall behavior, and production packaging validation.
-- Durable conversation/settings storage and retention policy if required; the current issues do not specify persistence.
+- Settings persistence and retention policy if required. Local chat persistence is tracked in #38.
 
 These need their own issues and acceptance criteria before being treated as committed implementation scope. The architecture mentions `/webhook/prompt`; current #6/#9 explicitly specify `/webhook/jarvis-prompt`, which this milestone uses.
 
