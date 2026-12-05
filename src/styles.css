@@ -101,10 +101,20 @@ button:disabled { cursor: default; }
 .markdown pre { max-width: 100%; overflow: auto; padding: 12px; border-radius: 8px; background: #141716; }
 .markdown :not(pre) > code { padding: .1em .25em; border-radius: 4px; background: #141716; }
 .pending { display: flex; align-items: center; gap: 8px; color: #b4c1b8; }
+.messages > [role="status"]:empty { position: absolute; }
+.pending svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pending svg { animation: thinking-spin 1s linear infinite; }
+}
+@keyframes thinking-spin {
+  to { transform: rotate(360deg); }
+}
 .composer-area { width: min(100%, 800px); margin-inline: auto; padding: 12px 24px 24px; }
 .request-error { margin-bottom: 8px; color: #ffc0b5; }
 .composer { display: flex; align-items: end; gap: 8px; padding: 8px; border: 1px solid #4b5a50; border-radius: 18px; background: #202622; }
+.composer:focus-within { outline: 2px solid #a0e3c4; outline-offset: 3px; }
 .composer textarea { flex: 1; min-width: 0; min-height: 42px; max-height: min(160px, 30dvh); padding: 9px 10px; resize: none; line-height: 24px; }
+.composer textarea:focus { outline: none; }
 .composer textarea::placeholder { color: #aebbb3; }
 .mic-control { display: grid; justify-items: center; color: #aebbb3; }
 .mic-control button { height: 27px; }
