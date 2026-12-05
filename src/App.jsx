@@ -3,7 +3,33 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
-const initialConversation = { id: 'initial', title: 'New conversation', messages: [] };
+function createConversation() {
+  return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
+}
+
+const historyKey = 'jarvis.chat-history.v1';
+
+function loadHistory() {
+  const initial = createConversation();
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(historyKey));
+    if (saved) {
+      const { conversations, activeId } = saved;
+      if (!Array.isArray(conversations)
+        || !conversations.every((chat) => typeof chat?.id === 'string' && typeof chat.title === 'string'
+          && Array.isArray(chat.messages) && chat.messages.every((message) =>
+            typeof message?.id === 'string' && typeof message.content === 'string'
+            && ['user', 'assistant'].includes(message.role)))
+        || !conversations.some(({ id }) => id === activeId)) {
+        return { conversations: [initial], activeId: initial.id, readFailed: true };
+      }
+      return { conversations, activeId };
+    }
+  } catch {
+    return { conversations: [initial], activeId: initial.id, readFailed: true };
+  }
+  return { conversations: [initial], activeId: initial.id };
+}
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
 const statusLabels = { starting: 'Starting', ready: 'Ready', failed: 'Failed', stopped: 'Stopped' };
 
@@ -55,8 +81,11 @@ async function unavailablePrompt() {
 }
 
 export default function App({ sendPrompt = unavailablePrompt }) {
-  const [conversations, setConversations] = useState([initialConversation]);
-  const [activeId, setActiveId] = useState(initialConversation.id);
+  const [savedHistory] = useState(loadHistory);
+  const [conversations, setConversations] = useState(savedHistory.conversations);
+  const [activeId, setActiveId] = useState(savedHistory.activeId);
+  const [historyError, setHistoryError] = useState(savedHistory.readFailed
+    ? 'Could not open saved chats. Chat history will stay in this session.' : '');
   const [drafts, setDrafts] = useState({});
   const [requests, setRequests] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 720px)').matches);
@@ -72,6 +101,16 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const active = conversations.find(({ id }) => id === activeId);
   const draft = drafts[activeId] ?? '';
   const request = requests[activeId];
+
+  useLayoutEffect(() => {
+    if (savedHistory.readFailed) return;
+    try {
+      window.localStorage.setItem(historyKey, JSON.stringify({ conversations, activeId }));
+      setHistoryError('');
+    } catch {
+      setHistoryError('Could not save chat history on this device.');
+    }
+  }, [conversations, activeId, savedHistory]);
 
   useEffect(() => {
     const narrow = window.matchMedia('(max-width: 720px)');
@@ -91,9 +130,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }
 
   function newConversation() {
-    const id = crypto.randomUUID();
-    setConversations((all) => [{ ...initialConversation, id }, ...all]);
-    selectConversation(id);
+    const conversation = createConversation();
+    setConversations((all) => [conversation, ...all]);
+    selectConversation(conversation.id);
   }
 
   function toggleSidebar() {
@@ -136,7 +175,10 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
     try {
-      const result = await sendPrompt(prompt);
+      const recentHistory = active.messages.slice(-10).map(({ role, content }) => ({
+        role, content: content.slice(0, 1200),
+      }));
+      const result = await sendPrompt(prompt, id, recentHistory);
       if (result.success) {
         appendExchange(id, requestId, prompt, result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
@@ -211,6 +253,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           </button>
           <span>{active.title}</span>
         </header>
+        {historyError && <p role="status">{historyError}</p>}
         <div ref={history} className="history" role="log" aria-label="Chat history" tabIndex={0}>
           <div className="messages">
             {active.messages.length === 0 && !request?.pending && (

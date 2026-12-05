@@ -37,6 +37,21 @@ finished before n8n reached readiness.
 
 ## Live manual checks
 
+For the Week 3 chat history check, build the renderer and use a fresh temporary
+profile for two consecutive Windows launches:
+
+```powershell
+$env:JARVIS_SMOKE_PROFILE = Join-Path ([System.IO.Path]::GetTempPath()) ('jarvis-chat-smoke-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $env:JARVIS_SMOKE_PROFILE | Out-Null
+npm.cmd run smoke
+npm.cmd run smoke -- --smoke-restore-chat
+Remove-Item Env:JARVIS_SMOKE_PROFILE
+```
+
+The first launch populates two chats through the loopback fixture and checks
+the context sent for a follow-up. The second launch checks that the two chats
+and selected transcript survived process exit.
+
 Use a Windows test account or a dedicated test profile, with free loopback
 ports and n8n and Ollama installed. Prepare the production workflow following
 the [workflow setup](N8N_WORKFLOW.md). Publish it in the actual n8n profile used
