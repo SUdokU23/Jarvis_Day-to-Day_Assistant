@@ -3,6 +3,9 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
+import { gmailReply } from './gmail.mjs';
+import GmailResults from './components/GmailResults.jsx';
+
 const initialConversation = { id: 'initial', title: 'New conversation', messages: [] };
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
 const statusLabels = { starting: 'Starting', ready: 'Ready', failed: 'Failed', stopped: 'Stopped' };
@@ -136,9 +139,11 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
     try {
-      const result = await sendPrompt(prompt);
+      const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
+      const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
+      const result = open ? { success: true } : await sendPrompt(prompt);
       if (result.success) {
-        appendExchange(id, requestId, prompt, result.data.output);
+        appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
       } else {
         error = result.error.message;
@@ -217,14 +222,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               <section className="welcome">
                 <div className="welcome-icon"><AudioLines size={31} aria-hidden="true" /></div>
                 <h1>How can I help?</h1>
-                <p>Start a conversation with Jarvis.</p>
+                <p>Ask Jarvis or search mail with /gmail subject:"Project update".</p>
               </section>
             )}
             {active.messages.map((message) => (
               <article key={message.id} className={`message ${message.role}`} aria-label={message.role === 'user' ? 'You' : 'Jarvis'}>
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
-                  <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>
+                  {typeof message.content === 'object' ? <GmailResults result={message.content} /> :
+                    <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
             ))}

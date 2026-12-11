@@ -1,0 +1,241 @@
+{
+  "name": "Jarvis Gmail Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jarvis-gmail",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "78080f51-5946-4dc5-84e0-5e57aa7582f1",
+      "name": "Jarvis Prompt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e9058572-164a-43b4-a8f5-2ef2aba97bf5"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/threads",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.body.prompt.slice(6).trim() }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000003",
+      "name": "Search Gmail Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        230,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Found threads",
+      "id": "95d02002-138d-4ae7-823e-819188e36659",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Array.isArray($json.threads) && $json.threads.some(t => /^[0-9a-f]+$/i.test(t?.id)) }}",
+              "value2": true,
+              "operation": "equal"
+            }
+          ]
+        },
+        "combineOperation": "all"
+      },
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { threads } = $input.first().json;\nreturn threads.filter(t => /^[0-9a-f]+$/i.test(t?.id)).slice(0, 5).map(({ id }) => ({ json: { id } }));"
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000004",
+      "name": "Select Thread IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://gmail.googleapis.com/gmail/v1/users/me/threads/' + encodeURIComponent($json.id) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "552307fc-24de-4e16-9e90-000000000005",
+      "name": "Retrieve Gmail Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        -150
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const search = $('Search Gmail Threads').first().json;\nconst threads = [];\nlet incomplete = Boolean(search.nextPageToken);\nconst clip = (value, limit = 300) => {\n  if (typeof value !== 'string') return '';\n  if (value.length > limit) incomplete = true;\n  return value.slice(0, limit);\n};\nfunction plain(part) {\n  if (!part || part.filename) return '';\n  if (part.mimeType === 'text/plain' && part.body?.data) {\n    return Buffer.from(part.body.data.slice(0, 12000), 'base64url').toString('utf8');\n  }\n  for (const child of part.parts ?? []) {\n    const text = plain(child);\n    if (text.trim()) return text;\n  }\n  return '';\n}\nfor (const { json } of $input.all()) {\n  if (!json.messages?.length) continue;\n  const messages = json.messages.slice(0, 10).map(m => {\n    const header = name => clip(m.payload?.headers?.find(h => h.name.toLowerCase() === name)?.value);\n    const body = clip(plain(m.payload), 3000).trim();\n    return { from: header('from'), subject: header('subject'), date: header('date'),\n      snippet: clip(m.snippet, 500), body };\n  });\n  if (json.messages.length > messages.length) incomplete = true;\n  threads.push(messages);\n}\nconst failed = search.error || $input.all().find(item => item.json.error)?.json.error;\nconst disconnected = failed && /401|invalid.grant|revoked|unauthorized|refresh.token/i.test(JSON.stringify(failed));\nconst status = disconnected ? 'Gmail disconnected. Reconnect your Google account in n8n.'\n  : failed || incomplete || (search.threads?.length ?? search.resultSizeEstimate) !== threads.length\n    ? 'Incomplete Gmail results. Narrow the search or retry.'\n    : threads.length ? 'Gmail results' : 'No matching Gmail threads.';\nreturn [{ json: { output: JSON.stringify({ status, threads }) } }];\r\n"
+      },
+      "id": "fbab3d7a-8639-449e-86d3-09fc2eb06370",
+      "name": "Format Gmail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1150,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { output: $json.output } }}",
+        "options": {}
+      },
+      "id": "78080f51-5946-4dc5-84e0-5e57aa7582f4",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1380,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Jarvis Prompt": {
+      "main": [
+        [
+          {
+            "node": "Search Gmail Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Gmail Threads": {
+      "main": [
+        [
+          {
+            "node": "Found threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found threads": {
+      "main": [
+        [
+          {
+            "node": "Select Thread IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Thread IDs": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Gmail Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Gmail Threads": {
+      "main": [
+        [
+          {
+            "node": "Format Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Gmail": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}

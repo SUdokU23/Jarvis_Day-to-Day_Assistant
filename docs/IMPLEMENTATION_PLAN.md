@@ -222,3 +222,11 @@ These need their own issues and acceptance criteria before being treated as comm
 ## Resume instructions
 
 Read workspace `AGENTS.md` and `MEMORY.md`, then recheck the live issue and any prerequisite PRs. For each issue, fetch origin, switch to `main`, and run `git pull --ff-only origin main`. Branch from that updated `main`, implement and verify, then push and open a draft PR targeting `main`. Preserve the root architecture specification. Do not begin Gmail/search/voice/export work by inferring it from placeholders. Keep main/preload security and owned/external runtime separation intact throughout.
+
+## Week 3
+
+W3-01 [#36](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36)
+is in progress on `feat/36-gmail-thread-view`. Explicit Gmail searches and
+local thread opening bypass model recall. See [Gmail setup](GMAIL_SETUP.md)
+for the synthetic Windows verification still required. This does not resolve
+the natural-language follow-up regression in #30 or complete #27.

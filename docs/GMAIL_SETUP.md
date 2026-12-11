@@ -20,3 +20,32 @@ Import [gmail_readonly.json](../workflows/gmail_readonly.json) into the local n8
 - To disconnect, remove the OAuth app's access from the test account's Google Account third-party connections. Unassign the credential from both workflow nodes and delete it from n8n when it is no longer needed.
 - To reconnect, open or recreate the credential, confirm the read-only scope, connect the test account, and select the credential in both nodes again.
 - With no credential selected, n8n flags the nodes in the editor. Select and connect the credential in both nodes before running. If Google rejects a token or the refresh fails, the workflow stops with a reconnect instruction. For an External OAuth app in Testing, Google can expire the refresh token after seven days. [Google OAuth token expiration](https://developers.google.com/identity/protocols/oauth2#expiration)
+
+## Search and open threads in desktop chat
+
+Import `workflows/gmail_chat.json` alongside Jarvis Local AI. This separate
+workflow handles only the explicit Gmail command. Keep n8n on loopback.
+On **Jarvis Prompt**, select the Header Auth credential for
+`X-Jarvis-Webhook-Token` matching the file configured by
+`JARVIS_N8N_WEBHOOK_SECRET_FILE`. On **Search Gmail Threads** and
+**Retrieve Gmail Threads**, select the same Google OAuth2 API credential
+with only `gmail.readonly`. Publish the workflow and restart Jarvis if the
+token configuration changed.
+
+Try these searches in Windows chat with a synthetic test thread.
+
+- `/gmail subject:"Jarvis OAuth smoke"`
+- `/gmail from:alice@example.org`
+- `/gmail after:2026/12/01 before:2026/12/12`
+
+Expand a result or enter `/gmail open 1` in the same chat. Check message
+order, sender, date, subject and snippet against the test mailbox. A new
+chat must ask for a search before opening a result. Opening uses the latest
+search snapshot in that conversation. Repeat the search to refresh it.
+
+Search returns up to five threads and the first ten messages per thread.
+Jarvis shows the first plain-text part (up to 3,000 characters), falling
+back to the snippet for HTML-only mail. It never renders email markup.
+Check that a nonexistent subject reports no matches, a broad search with
+more pages reports incomplete results, and rejected OAuth credentials
+produce a reconnect message. Keep real mailbox data out of test reports.
