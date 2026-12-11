@@ -230,5 +230,7 @@ is in progress on `feat/36-gmail-thread-view`. Explicit Gmail searches and
 local thread opening bypass model recall. On 2026-12-11, the Windows desktop retrieved a single-message synthetic
 thread through the published n8n workflow and Gmail. Expansion, same-chat
 `/gmail open 1` and fresh-chat isolation passed. A separate webhook search
-returned no matches as expected. Multi-message order remains fixture-tested. This does not resolve
-the natural-language follow-up regression in #30 or complete #27.
+returned no matches as expected. On 2026-12-11, the user confirmed that
+expanding a separate live two-message thread and using `/gmail open 1`
+both showed the original before the reply. Natural-language follow-up
+remains separate under #30 and #27.
