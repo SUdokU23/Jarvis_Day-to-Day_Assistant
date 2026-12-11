@@ -227,6 +227,8 @@ Read workspace `AGENTS.md` and `MEMORY.md`, then recheck the live issue and any 
 
 W3-01 [#36](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36)
 is in progress on `feat/36-gmail-thread-view`. Explicit Gmail searches and
-local thread opening bypass model recall. See [Gmail setup](GMAIL_SETUP.md)
-for the synthetic Windows verification still required. This does not resolve
+local thread opening bypass model recall. On 2026-12-11, the Windows desktop retrieved a single-message synthetic
+thread through the published n8n workflow and Gmail. Expansion, same-chat
+`/gmail open 1` and fresh-chat isolation passed. A separate webhook search
+returned no matches as expected. Multi-message order remains fixture-tested. This does not resolve
 the natural-language follow-up regression in #30 or complete #27.
