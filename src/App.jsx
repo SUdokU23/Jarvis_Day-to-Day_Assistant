@@ -5,6 +5,7 @@ import ChatInput from './components/ChatInput.jsx';
 
 import { gmailReply } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
+import GmailComposer from './components/GmailComposer.jsx';
 
 const initialConversation = { id: 'initial', title: 'New conversation', messages: [] };
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
@@ -58,6 +59,7 @@ async function unavailablePrompt() {
 }
 
 export default function App({ sendPrompt = unavailablePrompt }) {
+  const [mail, setMail] = useState(null);
   const [conversations, setConversations] = useState([initialConversation]);
   const [activeId, setActiveId] = useState(initialConversation.id);
   const [drafts, setDrafts] = useState({});
@@ -215,6 +217,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
+          <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
         <div ref={history} className="history" role="log" aria-label="Chat history" tabIndex={0}>
           <div className="messages">
@@ -229,7 +232,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               <article key={message.id} className={`message ${message.role}`} aria-label={message.role === 'user' ? 'You' : 'Jarvis'}>
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
-                  {typeof message.content === 'object' ? <GmailResults result={message.content} /> :
+                  {typeof message.content === 'object' ? <GmailResults result={message.content} onReply={setMail} /> :
                     <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
@@ -251,6 +254,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           onSubmit={submit}
         />
       </main>
+      {mail && <GmailComposer message={mail} onClose={() => setMail(null)} />}
       <dialog ref={settings} className="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <p>Local service settings will be available when the services are connected.</p>

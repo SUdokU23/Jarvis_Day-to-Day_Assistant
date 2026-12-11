@@ -234,3 +234,10 @@ returned no matches as expected. On 2026-12-11, the user confirmed that
 expanding a separate live two-message thread and using `/gmail open 1`
 both showed the original before the reply. Natural-language follow-up
 remains separate under #30 and #27.
+
+W3-02 [#37](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/37)
+is in progress on `feat/37-gmail-send` from updated main (`f293fda`) with
+the open #39 prerequisite. Compose and reply use a native confirmation
+and a separate Gmail send workflow. Windows Electron and isolated n8n
+fixture checks passed on 2026-12-11. Live send and reply verification
+remain pending. See [Gmail setup](GMAIL_SETUP.md#compose-and-reply-in-windows-chat-37).

@@ -5,6 +5,7 @@ const { OllamaSidecar } = require('./sidecars.js');
 
 const { createN8nSidecar } = require('./n8n.cjs');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
+const { createGmailHandler } = require('./gmail-send.cjs');
 const { createChatSmokeFixture } = require('./chat-smoke.cjs');
 
 const smoke = process.argv.includes('--smoke-test');
@@ -153,6 +154,15 @@ async function createWindow() {
   const fixture = smoke ? await createChatSmokeFixture() : null;
   try {
     window.webContents.ipc.handle('send-prompt', fixture?.handler(rendererUrl) ?? createPromptHandler(rendererUrl));
+    if (!smoke) {
+      window.webContents.ipc.handle('gmail:review', createGmailHandler(rendererUrl, async (detail, reply) => {
+        const { response } = await dialog.showMessageBox(window, {
+          type: 'question', message: reply ? 'Send this Gmail reply?' : 'Send this Gmail message?',
+          detail, buttons: ['Cancel', 'Send'], defaultId: 0, cancelId: 0,
+        });
+        return response === 1;
+      }));
+    }
     if (devUrl) await window.loadURL(rendererUrl);
     else await window.loadFile(builtPage);
     if (fixture) await runSmoke(window, fixture);
@@ -189,7 +199,7 @@ async function runSmoke(window, fixture) {
       };
     })()`);
     if (security.inlineScriptRan !== Boolean(devUrl) || !security.popupDenied
-        || security.bridgeKeys !== 'getServiceStatus,onServiceStatus,platform,sendPrompt') {
+        || security.bridgeKeys !== 'getServiceStatus,onServiceStatus,platform,reviewGmail,sendPrompt') {
       throw new Error('Renderer CSP, popup denial or preload surface check failed.');
     }
     const preferences = window.webContents.getLastWebPreferences();

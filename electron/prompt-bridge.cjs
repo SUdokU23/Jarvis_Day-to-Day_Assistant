@@ -102,4 +102,4 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
   };
 }
 
-module.exports = { createPromptHandler };
+module.exports = { createPromptHandler, readResponse };
