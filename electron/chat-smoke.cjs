@@ -3,7 +3,7 @@ const { once } = require('node:events');
 const http = require('node:http');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
 
-async function createChatSmokeFixture() {
+async function createChatSmokeFixture({ restore = false } = {}) {
   const requests = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
@@ -20,9 +20,9 @@ async function createChatSmokeFixture() {
       response.writeHead(400).end();
       return;
     }
-    if (requests.length === 1) return; // Let the client deadline expire.
-    if (requests.length === 2) await reply.promise;
-    if (requests.length === 3) {
+    if (!restore && requests.length === 1) return; // Let the client deadline expire.
+    if (!restore && requests.length === 2) await reply.promise;
+    if (!restore && requests.length === 4) {
       await failure.promise;
       response.writeHead(500).end();
       return;
@@ -37,6 +37,78 @@ async function createChatSmokeFixture() {
       env: { JARVIS_N8N_PORT: String(server.address().port) },
       timeoutMs: 1500,
     }),
+    async checkRestored(contents) {
+      const activeId = await contents.executeJavaScript(
+        "JSON.parse(localStorage.getItem('jarvis.chat-history.v1')).activeId");
+      const exchange = (prompt) => [
+        { role: 'user', content: prompt.slice(0, 1200) },
+        { role: 'assistant', content: 'Jarvis smoke fixture reply' },
+      ];
+      const history = [...exchange('Jarvis smoke fixture prompt'), ...exchange('Jarvis smoke fixture prompt')];
+      async function submit(prompt, count) {
+        await contents.executeJavaScript(`(async () => {
+          const deadline = Date.now() + 5000;
+          async function waitFor(predicate) {
+            while (!predicate()) {
+              if (Date.now() >= deadline) throw new Error('Restart follow-up timed out');
+              await new Promise(resolve => setTimeout(resolve, 30));
+            }
+          }
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === ${count});
+          const input = document.querySelector('textarea');
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(prompt)});
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await waitFor(() => !document.querySelector('.send-button').disabled);
+          input.form.requestSubmit();
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === ${count + 1});
+        })()`);
+        assert.equal(requests.at(-1).prompt, prompt);
+      }
+      for (let turn = 0; turn < 6; turn++) {
+        const prompt = turn === 1 ? 'x'.repeat(1201) : 'Follow-up ' + turn;
+        await submit(prompt, turn + 2);
+        assert.equal(requests.at(-1).conversationId, activeId);
+        assert.deepEqual(requests.at(-1).recentHistory, history.slice(-10));
+        history.push(...exchange(prompt));
+      }
+      await contents.executeJavaScript("document.querySelector('aside .new-chat').click()");
+      await submit('Fresh chat', 0);
+      assert.notEqual(requests.at(-1).conversationId, activeId);
+      assert.deepEqual(requests.at(-1).recentHistory, []);
+      assert.equal(requests.length, 7);
+      await contents.executeJavaScript(`(async () => {
+        const saved = () => JSON.parse(localStorage.getItem('jarvis.chat-history.v1'));
+        const original = saved();
+        const dialog = document.querySelector('.delete-dialog');
+        async function remove(index, confirm) {
+          document.querySelectorAll('.delete-chat')[index].click();
+          await new Promise(requestAnimationFrame);
+          if (!dialog.open || document.activeElement !== dialog.querySelector('button')) {
+            throw new Error('Deletion must default to Cancel');
+          }
+          const closed = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
+          dialog.querySelector(confirm ? '.confirm-delete' : 'button').click();
+          await closed;
+          await new Promise(requestAnimationFrame);
+        }
+        await remove(0, false);
+        if (JSON.stringify(saved()) !== JSON.stringify(original)) throw new Error('Cancel changed history');
+        await remove(1, true);
+        if (saved().activeId !== original.activeId || saved().conversations.length !== 2
+          || saved().conversations.some(chat => chat.id === original.conversations[1].id)) {
+          throw new Error('Deleting an inactive chat changed the wrong conversation');
+        }
+        await remove(0, true);
+        if (saved().activeId !== original.conversations[2].id || saved().conversations.length !== 1) {
+          throw new Error('Did not switch to the remaining chat');
+        }
+        await remove(0, true);
+        const fresh = saved();
+        if (fresh.conversations.length !== 1 || fresh.conversations[0].messages.length
+          || original.conversations.some(chat => chat.id === fresh.activeId)
+          || fresh.activeId !== fresh.conversations[0].id) throw new Error('Expected one fresh chat');
+      })()`);
+    },
     async check(contents) {
       const runInComposer = (body) => contents.executeJavaScript(`(async () => {
         async function waitFor(predicate, description) {
@@ -100,6 +172,7 @@ async function createChatSmokeFixture() {
           await waitFor(thinking, 'Retry did not enter loading state');
           if (animation() !== 'none') throw new Error('Thinking status ignored reduced motion');
           const origin = document.querySelector('.conversation-list [aria-current=true]');
+          if (!origin.nextElementSibling.disabled) throw new Error('Pending conversation can be deleted');
           document.querySelector('.new-chat').click();
           await waitFor(() => input.value === '' && !thinking(), 'New conversation inherited the pending state');
           const other = document.querySelector('.conversation-list [aria-current=true]');
@@ -113,11 +186,18 @@ async function createChatSmokeFixture() {
       }
       reply.resolve();
       await runInComposer(`
-        const findOrigin = () => [...document.querySelectorAll('.conversation-list button')]
+        const findOrigin = () => [...document.querySelectorAll('.open-chat')]
           .find(button => button.textContent.trim() === prompt);
         await waitFor(findOrigin, 'Originating conversation did not receive its reply');
+        const origin = findOrigin();
         if (document.querySelector('main').textContent.includes(replyText)) throw new Error('Reply appeared in the wrong conversation');
-        findOrigin().click();
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'New conversation did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelector('main').textContent.includes(replyText)
+          && !document.querySelector('.pending'), 'New conversation did not receive its reply');
+        origin.click();
         await waitFor(() => document.querySelector('main').textContent.includes(replyText)
           && !document.querySelector('.pending'), 'Retry reply did not render');
         if (input.value || document.querySelector('[role=alert]')) throw new Error('Retry did not clear the composer');
@@ -131,7 +211,30 @@ async function createChatSmokeFixture() {
         await waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('HTTP 500')
           && !thinking(), 'HTTP error did not clear the thinking status or show an error');
       `);
-      assert.equal(requests.length, 3);
+      assert.equal(requests.length, 4);
+      assert.match(requests[0].conversationId, /^[0-9a-f-]{36}$/);
+      assert.equal(requests[0].conversationId, requests[1].conversationId);
+      assert.match(requests[2].conversationId, /^[0-9a-f-]{36}$/);
+      assert.notEqual(requests[0].conversationId, requests[2].conversationId);
+      assert.deepEqual(requests[2].recentHistory, []);
+      assert.equal(requests[3].conversationId, requests[0].conversationId);
+      assert.deepEqual(requests[3].recentHistory.map(({ role }) => role), ['user', 'assistant']);
+
+      const loaded = once(contents, 'did-finish-load');
+      contents.reload();
+      await loaded;
+      await runInComposer(`
+        await waitFor(() => document.querySelectorAll('.open-chat').length === 2
+          && document.querySelector('.message.assistant')?.textContent.includes(replyText),
+          'Saved chats and active transcript did not restore after reload');
+        fill();
+        await waitFor(() => !document.querySelector('.send-button').disabled, 'Restored chat did not accept the prompt');
+        input.form.requestSubmit();
+        await waitFor(() => document.querySelectorAll('.message.assistant').length === 2,
+          'Restored chat did not receive a follow-up reply');
+      `);
+      assert.equal(requests[4].conversationId, requests[0].conversationId);
+      assert.deepEqual(requests[4].recentHistory, requests[3].recentHistory);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);

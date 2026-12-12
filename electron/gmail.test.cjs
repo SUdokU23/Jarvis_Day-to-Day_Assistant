@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { gmailReply } = require('../src/gmail.mjs');
+const { gmailReply, textMessages } = require('../src/gmail.mjs');
+
+test('excludes Gmail queries and results from saved history and model context', () => {
+  const before = [{ content: 'hello' }, { content: 'hi' }];
+  const mail = [{ content: '/gmail private' }, { content: { threads: [] } }];
+  const after = [{ content: 'next' }, { content: 'ok' }];
+  assert.deepEqual(textMessages([...before, ...mail, ...after]), [...before, ...after]);
+});
 const flow = require('../workflows/gmail_chat.json');
 const code = flow.nodes.find(node => node.name === 'Format Gmail').parameters.jsCode;
 const run = new Function('$', '$input', code);
