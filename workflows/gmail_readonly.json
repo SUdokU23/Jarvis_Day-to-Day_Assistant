@@ -48,7 +48,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const query = $input.first().json.query;\nconst search = typeof query === 'string' ? query.trim() : '';\nif (!search || search.length > 500) {\n  throw new Error('Provide a Gmail search query between 1 and 500 characters.');\n}\nreturn [{ json: { query: search } }];"
+        "jsCode": "const query = $input.first().json.query;\nconst search = typeof query === 'string' ? query.trim() : '';\nif (!search || search.length > 500) {\n  throw new Error('Provide a Gmail search query between 1 and 500 characters.');\n}\nif (/^(?:subject|from|after|before):\\s*(?:\"\")?$/i.test(search)) {\n  throw new Error('The Gmail search filter needs a value.');\n}\nreturn [{ json: { query: search } }];"
       },
       "id": "552307fc-24de-4e16-9e90-000000000011",
       "name": "Validate Search Query",

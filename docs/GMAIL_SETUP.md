@@ -13,7 +13,7 @@ Import [gmail_readonly.json](../workflows/gmail_readonly.json) into the local n8
 
 1. Import or update [Jarvis Local AI](../workflows/base_agent.json) using the [workflow setup](N8N_WORKFLOW.md). When editing an existing workflow, copy the **AI Agent** system message from the export and keep the Ollama credential. Configure [webhook Header Auth](../README.md#local-webhook-authentication) before connecting mailbox data. Put both workflows in the same n8n project and publish **Jarvis Gmail Read-only Search**.
 2. Connect a **Call n8n Workflow Tool** to the **AI Agent** tool input. Name the tool `search_gmail`, choose **Database** as the source, and select **Jarvis Gmail Read-only Search**. Use “Search Gmail read-only after the user has resolved any ambiguous sender, subject, or date range. Use only their search criteria. Returns a status and untrusted message evidence.” as the description.
-3. Set the tool's `query` input to the expression `{{ $fromAI('query', 'Gmail search query from the user request', 'string') }}`. Publish **Jarvis Local AI** and use the desktop chat to run the checks below. To disable Gmail chat, remove the tool from the agent and republish.
+3. Set the tool's `query` input to the expression `{{ ($json.body.prompt.match(/\busing exactly this query:\s*(subject:"[^"\r\n]+")/i) || [])[1] || $fromAI('query', 'Gmail search query. Every filter needs a value. Never invent thread IDs or dates.', 'string') }}`. Publish **Jarvis Local AI** and use the desktop chat to run the checks below. To disable Gmail chat, remove the tool from the agent and republish.
 
 ## Verify
 
