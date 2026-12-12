@@ -1,10 +1,10 @@
 # Jarvis backlog implementation plan
 
-Prepared 2026-11-14, Europe/Sofia. Updated 2026-11-21. Issues #1–#7 are implemented on issue branches. See `VERIFICATION.md` for checks and remaining limits.
+Prepared 2026-11-14, Europe/Sofia. Updated 2026-12-12. Week 3 chat history, deletion, Gmail viewing and confirmed sending have merged. Gmail follow-up verification remains open.
 
 ## Evidence and scope
 
-Source board: [Jarvis project 3, Backlog view](https://github.com/users/SUdokU23/projects/3/views/1). Its embedded project data reports exactly 12 items, all Backlog, all open repository issues #1–#12. Both group and item pagination report no next page. Other status groups are empty. No assignees, size, estimate, or project priority values are populated. P0/P1 below are taken from issue descriptions, not populated project fields.
+Source board: [Jarvis project 3, Backlog view](https://github.com/users/SUdokU23/projects/3/views/1). The [original Week 1 snapshot](PROJECT_SNAPSHOT.json) contained 12 open Backlog issues (#1–#12). Priorities below are recorded in issue descriptions.
 
 All 12 issue bodies, acceptance checklists, and dependencies were inspected through the connected GitHub issue search. The local repository was cloned empty. The workspace architecture specification describes a larger product; this plan implements the actual current backlog and records future scope separately.
 
@@ -191,44 +191,108 @@ Implemented on `fix/12-electron-security` from updated `main` (`0f9c658`) with t
 
 ## Completion tracking and estimates
 
-Issues #1–#10 have implementation branches and draft PRs #13–#22. The issue #11 branch, `feat/11-windows-smoke`, integrates the pending desktop and workflow prerequisites and adds automated Windows smoke coverage. See [the issue #11 results](SMOKE_TESTS.md) for completed checks and live acceptance work. The local integration/week1 branch also includes the #8 model inventory change. Issue #12 is implemented on `fix/12-electron-security`. Suggested sizes are relative planning judgments.
+All 12 Week 1 GitHub issues (#1–#12) were verified closed on 2026-11-28. Issue #12 was already closed before this request. Live verification gaps remain as documented below.
+
+GitHub confirmed the combined Week 1 PR [#25](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/25) merged into `main` as `1640fa1` on 2026-11-21. GitHub shows all superseded PRs #13 through #24 as closed. Moving linked issues #1 through #12 to In Review is pending project board access. The merge records code delivery. The live n8n-to-Ollama webhook check passed, and full Electron round-trip verification remains open in the recorded evidence.
+
+See [Windows smoke tests](SMOKE_TESTS.md) for completed checks and remaining live verification.
 
 For each implemented issue, record its files/commit, checks run and outcomes, unresolved limitations, and any approved change in scope here or in linked verification records. After confirming a PR has merged, move its linked issue to In Review on the project board. A finished milestone requires all 12 issue acceptance checklists and a working clean-profile setup, not merely mocked tests or a successful renderer build.
 
 ## Week 2 backlog
 
-The first release targets read-only Gmail search, thread summaries, and follow-up questions.
+Gmail assistance is Jarvis's first product use case. Gmail integration is required. The proposed first release covers read-only message search, thread summaries, and follow-up questions. Sending, drafts, and mailbox changes are deferred.
 
-| Issue | Dependencies | Acceptance check |
-| --- | --- | --- |
-| [W2-01 Connect Gmail in n8n (#28)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/28) | #9, #12 | Search and retrieve threads with read-only OAuth using a real test account. Document connect, disconnect, and reconnect. |
-| [W2-02 Configure conversation memory (#26)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/26) | #6, #7, #9 | Follow-ups retain bounded context within a chat. A second chat starts fresh. |
-| [W2-03 Improve Gmail assistant prompts (#30)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30) | #28, #26 | Summaries use retrieved mail. Ambiguous requests get clarification. Missing access and no matches get distinct responses. |
-| [W2-04 Polish composer focus and thinking state (#29)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/29) | #2, #7 | Corner radius matches across focus states. The pending animation respects reduced motion. |
-| [W2-05 Verify the Gmail assistant MVP (#27)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/27) | #28, #26, #30, #29 | Verify live search, summary, and follow-up in Windows Electron, including no matches, disconnect, and timeout. |
+| Task | Priority | Dependencies | Acceptance check |
+| --- | --- | --- | --- |
+| [W2-01 Connect Gmail in n8n (#28)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/28) | P0 | #9, #12 | A real test account can search and retrieve threads with read-only OAuth. Disconnect and reconnect are documented. |
+| [W2-02 Configure n8n conversation memory (#26)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/26) | P1 | #6, #7, #9 | Follow-ups retain bounded context within one chat. A second chat starts fresh. |
+| [W2-03 Improve Gmail assistant prompts (#30)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30) | P1 | #28, #26 | Summaries use retrieved mail, ambiguous requests get clarification, and missing access and no matches produce distinct responses. |
+| [W2-04 Polish composer focus and thinking state (#29)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/29) | P1 | #2, #7 | Corner radius matches in idle and focus states. The animation follows the pending chat request and respects reduced motion. |
+| [W2-05 Verify the Gmail assistant MVP (#27)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/27) | P0 | #28, #26, #30, #29 | Windows Electron completes a live Gmail search, summary, and follow-up through n8n and Ollama. Verify no matches, disconnected Gmail, and timeout. |
 
-Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly.json) and [OAuth setup guide](GMAIL_SETUP.md) on `feat/28-gmail-readonly`. n8n 2.48.7 imported the workflow into a clean Windows profile, and all 20 existing desktop tests passed. Live test-mailbox verification is pending.
+Issue #28 has a manual [Gmail verification workflow](../workflows/gmail_readonly.json) and [OAuth setup guide](GMAIL_SETUP.md) on `feat/28-gmail-readonly`. n8n 2.48.7 imported the workflow into a clean Windows profile, and all 20 existing desktop tests passed.
 
-## Week 3 chat history
+W2-02 (#26) was included in merged PR #32 alongside #38. All 20 Node tests, the production build, and both Windows Electron smoke modes passed. Isolated n8n 2.48.7 checks confirmed the five-exchange window, legacy caller isolation, and clearing memory on restart. Live Ollama `llama3.2` recalled a code word in the same chat and returned `NONE` in a fresh chat through the isolated webhook. See the Week 3 desktop retest below.
 
-[W3-03 Persist local Jarvis chat history (#38)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/38)
-is delivered in [draft PR #32](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/32)
-alongside the original conversation memory work from #26. Windows Electron
-smoke checks exercise restored chats across a full process restart and verify
-that a follow-up sends only the active chat's recent context.
+W2-03 started on `feat/30-gmail-assistant-prompts` from updated `main` (`1640fa1`) with both open prerequisite changes. Initial implementation `3d4c0db` is in [draft PR #33](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/33). All 20 desktop tests, the production build, and both Windows Electron smoke modes passed. Isolated n8n 2.48.7 with live Ollama and synthetic mail confirmed a grounded lookup and distinct empty and unavailable replies. Clarification before search, follow-up query quality, and consistent reporting of snippet-only evidence remain open. See the follow-up blocker below.
 
-On 2026-12-12, the two-launch Windows check passed with six follow-ups,
-the five-exchange window, message truncation and fresh-chat isolation.
-The connected Jarvis Local AI workflow still needs the AI Agent prompt and
-Conversation Memory session key from the export. Preserve its Gmail tool
-and credentials when applying these settings.
+W2-04 is implemented in `6ea8a27` on `feat/29-composer-thinking` from updated `main` (`1640fa1`), with [merged PR #34](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/34). All 20 Node tests, the production build, and both Windows Electron smoke modes passed. The loopback fixture verified click and Tab focus geometry, reduced motion, switching chats during a request, and thinking status cleanup on success, HTTP error, and timeout. Manual screen-reader output remains unverified.
 
-### Delete a conversation
+W2-05 started on `feat/27-gmail-mvp-verification` from updated `main`
+(`1640fa1`) with the open Week 2 prerequisites applied. The integrated
+Windows smoke checks passed in both launch modes. The issue branch includes
+`docs/GMAIL_MVP_VERIFICATION.md` with evidence and the remaining live
+test-mailbox cases. [Draft PR #35](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/35)
+targets main.
+
+On 2026-12-05, the Gmail search workflow was published and confirmed active in
+the Personal project on local n8n port 5678. Live checks confirmed the read-only
+OAuth grant, an empty subject search, and retrieval of one inbox message with
+incomplete evidence. Full desktop chat acceptance remains open.
+
+On 2026-12-05, the user confirmed testing for PRs #31 and #34. GitHub
+confirmed both merges into `main` and closure of issues #28 and #29. Moving
+both issues to **In Review** on Project 3 is pending board access.
+
+PR #32 merged and closed #38. PRs #33 and #35 conflict with main. The exact-subject and empty-filter changes passed four focused checks and are in PR #35 at 53af439.
+
+## Week 3 backlog
+
+| Task | Priority | Dependencies | Acceptance check |
+| --- | --- | --- | --- |
+| [W3-01 View Gmail messages and threads in Jarvis chat (#36)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36) | P0 | #28, #27, #30 | Search and open matching threads in Windows chat through local n8n with read-only OAuth. |
+| [W3-02 Compose and send Gmail messages from Jarvis chat (#37)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/37) | P0 | #28, #36 | Preview, confirm, send, and verify a new message or reply with separately authorized Gmail send access. |
+| [W3-03 Persist local Jarvis chat history (#38)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/38) | P1 | #26 | Restore saved chats and messages after restarting Windows Electron. Continue a restored chat with bounded context and keep new chats isolated. |
+
+On December 12, PRs #32, #41, #39 and #40 merged in that order. Project 3 updates are pending board access.
+
+W3-01 [#36](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36)
+merged in PR #39. Explicit Gmail searches and
+local thread opening bypass model recall. On 2026-12-11, the Windows desktop retrieved a single-message synthetic
+thread through the published n8n workflow and Gmail. Expansion, same-chat
+`/gmail open 1` and fresh-chat isolation passed. A separate webhook search
+returned no matches as expected. On 2026-12-11, the user confirmed that
+expanding a separate live two-message thread and using `/gmail open 1`
+both showed the original before the reply. Natural-language follow-up
+remains separate under #30 and #27.
+
+W3-02 (#37) received user sign-off for review on 2026-12-12 in the workspace.
+[PR #40](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/40) merged after #39. See [Gmail setup](GMAIL_SETUP.md#compose-and-reply-in-windows-chat-37). The combined branch passed 29 Node tests, the production build, Windows smoke testing and a simulated Gmail UI check.
+On 2026-12-11, 28 tests, the build, both Windows smoke modes, simulated
+Electron UI and isolated n8n checks passed. On 2026-12-12 the user shared
+a live Jarvis search showing the self-addressed test message and Reply
+button. A second search showed the original and reply in one thread in
+chronological order. Live reply threading passed. The user reported no
+message after cancellation. Confirm the Sent folder was checked. The user
+confirmed the live subject-edit test passed on 2026-12-12. Jarvis found the
+message under its revised subject. Inbox delivery was not checked separately.
+Duplicate confirmation and authorization failures were tested with fixtures.
+
+W3-03 (#38) restores completed text exchanges and sends up to five recent exchanges to the model. Gmail search results and their queries stay in memory only.
+
+Manual checks on 2026-12-12 confirmed transcript restoration,
+new-chat isolation and Gmail composer cancellation in the combined preview.
+The live Jarvis Local AI workflow now separates general chat from Gmail and
+reads recent desktop history. Authenticated webhook executions 85–88 passed
+recall and isolation without Gmail tool use. After publication the user confirmed
+that Jarvis recalled purple in the same desktop chat without mentioning Gmail.
+Syncing the live routing changes to the repository export remains open.
+
+The user confirmed completion of desktop testing for conversation deletion
+on 2026-12-12. [PR #41](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/pull/41)
+merged after #32.
 
 The sidebar trash button removes one conversation and its draft from local
 Jarvis history after confirmation. A pending reply disables deletion for
 that chat. Removing the last chat creates a new conversation. Gmail and n8n
-execution records are unaffected. This change depends on PR #32.
+execution records are unaffected.
+
+Carry the intermittent Gmail follow-up regression into Week 3 under existing
+issue [#30](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30).
+The local exact-subject fix passed lookup and no-match tests. A same-chat
+follow-up still generated a bare `subject:` query despite active conversation
+memory. Repeated same-chat recall remains a blocker for W2-05 (#27) and PR #35.
 
 ## Broader architecture follow-up
 
@@ -243,22 +307,3 @@ These need their own issues and acceptance criteria before being treated as comm
 ## Resume instructions
 
 Read workspace `AGENTS.md` and `MEMORY.md`, then recheck the live issue and any prerequisite PRs. For each issue, fetch origin, switch to `main`, and run `git pull --ff-only origin main`. Branch from that updated `main`, implement and verify, then push and open a draft PR targeting `main`. Preserve the root architecture specification. Do not begin Gmail/search/voice/export work by inferring it from placeholders. Keep main/preload security and owned/external runtime separation intact throughout.
-
-## Week 3
-
-W3-01 [#36](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36)
-is in progress on `feat/36-gmail-thread-view`. Explicit Gmail searches and
-local thread opening bypass model recall. On 2026-12-11, the Windows desktop retrieved a single-message synthetic
-thread through the published n8n workflow and Gmail. Expansion, same-chat
-`/gmail open 1` and fresh-chat isolation passed. A separate webhook search
-returned no matches as expected. On 2026-12-11, the user confirmed that
-expanding a separate live two-message thread and using `/gmail open 1`
-both showed the original before the reply. Natural-language follow-up
-remains separate under #30 and #27.
-
-W3-02 [#37](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/37)
-is in progress on `feat/37-gmail-send` from updated main (`f293fda`) with
-the open #39 prerequisite. Compose and reply use a native confirmation
-and a separate Gmail send workflow. Windows Electron and isolated n8n
-fixture checks passed on 2026-12-11. Live send and reply verification
-remain pending. See [Gmail setup](GMAIL_SETUP.md#compose-and-reply-in-windows-chat-37).

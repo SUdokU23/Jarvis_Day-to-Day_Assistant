@@ -1,0 +1,1727 @@
+﻿{
+    "capturedOn":  "2026-11-14",
+    "source":  "https://github.com/users/SUdokU23/projects/3/views/1",
+    "memex-data":  {
+                       "closedAt":  null,
+                       "createdAt":  "2026-11-14T13:07:05Z",
+                       "description":  null,
+                       "id":  28204432,
+                       "number":  3,
+                       "public":  true,
+                       "shortDescription":  null,
+                       "shortDescriptionHtml":  "",
+                       "title":  "Jarvis Day-to-Day Assistant",
+                       "titleHtml":  "Jarvis Day-to-Day Assistant",
+                       "updatedAt":  "2026-11-14T13:13:17Z",
+                       "isTemplate":  false,
+                       "templateId":  null,
+                       "defaultIssueCreateRepository":  null
+                   },
+    "memex-paginated-items-data":  {
+                                       "groups":  {
+                                                      "nodes":  [
+                                                                    {
+                                                                        "groupValue":  "Backlog",
+                                                                        "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKdCYWNrbG9n",
+                                                                        "groupMetadata":  {
+                                                                                              "id":  "f75ad846",
+                                                                                              "name":  "Backlog",
+                                                                                              "nameHtml":  "Backlog",
+                                                                                              "color":  "GREEN",
+                                                                                              "description":  "This item hasn\u0027t been started",
+                                                                                              "descriptionHtml":  "This item hasn\u0027t been started"
+                                                                                          },
+                                                                        "totalCount":  {
+                                                                                           "value":  12,
+                                                                                           "isApproximate":  false
+                                                                                       },
+                                                                        "fieldMetrics":  [
+                                                                                             {
+                                                                                                 "fieldId":  444063162,
+                                                                                                 "value":  0.0,
+                                                                                                 "metricType":  "sum"
+                                                                                             }
+                                                                                         ]
+                                                                    },
+                                                                    {
+                                                                        "groupValue":  "In progress",
+                                                                        "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKtJbiBwcm9ncmVzcw==",
+                                                                        "groupMetadata":  {
+                                                                                              "id":  "47fc9ee4",
+                                                                                              "name":  "In progress",
+                                                                                              "nameHtml":  "In progress",
+                                                                                              "color":  "YELLOW",
+                                                                                              "description":  "This is actively being worked on",
+                                                                                              "descriptionHtml":  "This is actively being worked on"
+                                                                                          },
+                                                                        "totalCount":  {
+                                                                                           "value":  0,
+                                                                                           "isApproximate":  false
+                                                                                       },
+                                                                        "fieldMetrics":  [
+                                                                                             {
+                                                                                                 "fieldId":  444063162,
+                                                                                                 "value":  0.0,
+                                                                                                 "metricType":  "sum"
+                                                                                             }
+                                                                                         ]
+                                                                    },
+                                                                    {
+                                                                        "groupValue":  "In review",
+                                                                        "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKlJbiByZXZpZXc=",
+                                                                        "groupMetadata":  {
+                                                                                              "id":  "df73e18b",
+                                                                                              "name":  "In review",
+                                                                                              "nameHtml":  "In review",
+                                                                                              "color":  "PURPLE",
+                                                                                              "description":  "This item is in review",
+                                                                                              "descriptionHtml":  "This item is in review"
+                                                                                          },
+                                                                        "totalCount":  {
+                                                                                           "value":  0,
+                                                                                           "isApproximate":  false
+                                                                                       },
+                                                                        "fieldMetrics":  [
+                                                                                             {
+                                                                                                 "fieldId":  444063162,
+                                                                                                 "value":  0.0,
+                                                                                                 "metricType":  "sum"
+                                                                                             }
+                                                                                         ]
+                                                                    },
+                                                                    {
+                                                                        "groupValue":  "Done",
+                                                                        "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKREb25l",
+                                                                        "groupMetadata":  {
+                                                                                              "id":  "98236657",
+                                                                                              "name":  "Done",
+                                                                                              "nameHtml":  "Done",
+                                                                                              "color":  "ORANGE",
+                                                                                              "description":  "This has been completed",
+                                                                                              "descriptionHtml":  "This has been completed"
+                                                                                          },
+                                                                        "totalCount":  {
+                                                                                           "value":  0,
+                                                                                           "isApproximate":  false
+                                                                                       },
+                                                                        "fieldMetrics":  [
+                                                                                             {
+                                                                                                 "fieldId":  444063162,
+                                                                                                 "value":  0.0,
+                                                                                                 "metricType":  "sum"
+                                                                                             }
+                                                                                         ]
+                                                                    }
+                                                                ],
+                                                      "pageInfo":  {
+                                                                       "endCursor":  "Y3Vyc29yOnYyOoGmYnVja2V0pERvbmU=",
+                                                                       "hasNextPage":  false,
+                                                                       "hasPreviousPage":  false
+                                                                   }
+                                                  },
+                                       "groupedItems":  [
+                                                            {
+                                                                "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKdCYWNrbG9n",
+                                                                "nodes":  [
+                                                                              {
+                                                                                  "contentId":  6243074366,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923265,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000001.0",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:27Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:37Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-01 Set up Electron + React + Vite + Tailwind",
+                                                                                                                                                   "html":  "W1-01 Set up Electron + React + Vite + Tailwind"
+                                                                                                                                               },
+                                                                                                                                     "number":  1,
+                                                                                                                                     "issueId":  6243074366,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/1",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243074366,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/1"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243074818,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923268,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.5",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:39Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-02 Build responsive Gemini-inspired chat shell",
+                                                                                                                                                   "html":  "W1-02 Build responsive Gemini-inspired chat shell"
+                                                                                                                                               },
+                                                                                                                                     "number":  2,
+                                                                                                                                     "issueId":  6243074818,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/2",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243074818,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/2"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243075236,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923270,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.3333333333333333",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:41Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-03 Implement managed Ollama sidecar lifecycle",
+                                                                                                                                                   "html":  "W1-03 Implement managed Ollama sidecar lifecycle"
+                                                                                                                                               },
+                                                                                                                                     "number":  3,
+                                                                                                                                     "issueId":  6243075236,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/3",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243075236,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/3"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243075747,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923273,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.25",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:43Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-04 Implement managed n8n sidecar lifecycle",
+                                                                                                                                                   "html":  "W1-04 Implement managed n8n sidecar lifecycle"
+                                                                                                                                               },
+                                                                                                                                     "number":  4,
+                                                                                                                                     "issueId":  6243075747,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/4",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243075747,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/4"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243076118,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923275,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.2",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:44Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-05 Surface live sidecar health in React sidebar",
+                                                                                                                                                   "html":  "W1-05 Surface live sidecar health in React sidebar"
+                                                                                                                                               },
+                                                                                                                                     "number":  5,
+                                                                                                                                     "issueId":  6243076118,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/5",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243076118,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/5"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243076787,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923276,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.1666666666666666",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:47Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-06 Implement validated prompt IPC and n8n HTTP bridge",
+                                                                                                                                                   "html":  "W1-06 Implement validated prompt IPC and n8n HTTP bridge"
+                                                                                                                                               },
+                                                                                                                                     "number":  6,
+                                                                                                                                     "issueId":  6243076787,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/6",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243076787,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/6"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243077234,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923279,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.1428571428571428",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:49Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-07 Wire chat composer and assistant replies end-to-end",
+                                                                                                                                                   "html":  "W1-07 Wire chat composer and assistant replies end-to-end"
+                                                                                                                                               },
+                                                                                                                                     "number":  7,
+                                                                                                                                     "issueId":  6243077234,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/7",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243077234,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/7"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243077550,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923281,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.125",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:28Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:50Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-08 Set up local Ollama model and model checks",
+                                                                                                                                                   "html":  "W1-08 Set up local Ollama model and model checks"
+                                                                                                                                               },
+                                                                                                                                     "number":  8,
+                                                                                                                                     "issueId":  6243077550,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/8",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243077550,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/8"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243077916,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923282,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.1111111111111111",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:29Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:52Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-09 Create n8n Webhook → AI Agent → Ollama → Response workflow",
+                                                                                                                                                   "html":  "W1-09 Create n8n Webhook → AI Agent → Ollama → Response workflow"
+                                                                                                                                               },
+                                                                                                                                     "number":  9,
+                                                                                                                                     "issueId":  6243077916,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/9",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243077916,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/9"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243078311,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923285,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.1",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:29Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:54Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-10 Export and document n8n workflow",
+                                                                                                                                                   "html":  "W1-10 Export and document n8n workflow"
+                                                                                                                                               },
+                                                                                                                                     "number":  10,
+                                                                                                                                     "issueId":  6243078311,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/10",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243078311,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/10"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243078643,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923288,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.0909090909090909",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:29Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:55Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-11 Test startup, IPC, Ollama response and clean shutdown",
+                                                                                                                                                   "html":  "W1-11 Test startup, IPC, Ollama response and clean shutdown"
+                                                                                                                                               },
+                                                                                                                                     "number":  11,
+                                                                                                                                     "issueId":  6243078643,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/11",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243078643,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/11"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              },
+                                                                              {
+                                                                                  "contentId":  6243079129,
+                                                                                  "contentType":  "Issue",
+                                                                                  "contentRepositoryId":  1448247965,
+                                                                                  "id":  304923289,
+                                                                                  "priority":  null,
+                                                                                  "virtualPriority":  "00000000.0833333333333333",
+                                                                                  "updatedAt":  "2026-11-14T13:07:31Z",
+                                                                                  "createdAt":  "2026-11-14T13:07:29Z",
+                                                                                  "agentTasks":  null,
+                                                                                  "issueCreatedAt":  "2026-11-06T12:58:58Z",
+                                                                                  "state":  "open",
+                                                                                  "memexProjectColumnValues":  [
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Title",
+                                                                                                                       "value":  {
+                                                                                                                                     "title":  {
+                                                                                                                                                   "raw":  "W1-12 Harden Electron security and local developer configuration",
+                                                                                                                                                   "html":  "W1-12 Harden Electron security and local developer configuration"
+                                                                                                                                               },
+                                                                                                                                     "number":  12,
+                                                                                                                                     "issueId":  6243079129,
+                                                                                                                                     "state":  "open",
+                                                                                                                                     "url":  "https://github.com/153085658/1448247965/issues/12",
+                                                                                                                                     "stateReason":  null
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Assignees",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Repository",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  1448247965,
+                                                                                                                                     "isForked":  false,
+                                                                                                                                     "isPublic":  true,
+                                                                                                                                     "isArchived":  false,
+                                                                                                                                     "hasIssues":  true,
+                                                                                                                                     "name":  "Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "owner":  "SUdokU23",
+                                                                                                                                     "nameWithOwner":  "SUdokU23/Jarvis_Day-to-Day_Assistant",
+                                                                                                                                     "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063162,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Status",
+                                                                                                                       "value":  {
+                                                                                                                                     "id":  "f75ad846"
+                                                                                                                                 }
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Linked pull requests",
+                                                                                                                       "value":  [
+
+                                                                                                                                 ]
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  "Sub-issues progress",
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063160,
+                                                                                                                       "value":  null
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "memexProjectColumnId":  444063161,
+                                                                                                                       "value":  null
+                                                                                                                   }
+                                                                                                               ],
+                                                                                  "content":  {
+                                                                                                  "id":  6243079129,
+                                                                                                  "url":  "https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/12"
+                                                                                              },
+                                                                                  "planningStatus":  null
+                                                                              }
+                                                                          ],
+                                                                "pageInfo":  {
+                                                                                 "startCursor":  "Y3Vyc29yOnYyOpPLQI9AAAAAAACqMDAwMDAwMDEuMM4SLMKB",
+                                                                                 "endCursor":  "Y3Vyc29yOnYyOpPLQI9AAAAAAAC5MDAwMDAwMDAuMDgzMzMzMzMzMzMzMzMzM84SLMKZ",
+                                                                                 "hasNextPage":  false,
+                                                                                 "hasPreviousPage":  false
+                                                                             }
+                                                            },
+                                                            {
+                                                                "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKtJbiBwcm9ncmVzcw==",
+                                                                "nodes":  [
+
+                                                                          ],
+                                                                "pageInfo":  {
+                                                                                 "hasNextPage":  false,
+                                                                                 "hasPreviousPage":  false
+                                                                             }
+                                                            },
+                                                            {
+                                                                "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKlJbiByZXZpZXc=",
+                                                                "nodes":  [
+
+                                                                          ],
+                                                                "pageInfo":  {
+                                                                                 "hasNextPage":  false,
+                                                                                 "hasPreviousPage":  false
+                                                                             }
+                                                            },
+                                                            {
+                                                                "groupId":  "Y3Vyc29yOnYyOpLOGnfdPKREb25l",
+                                                                "nodes":  [
+
+                                                                          ],
+                                                                "pageInfo":  {
+                                                                                 "hasNextPage":  false,
+                                                                                 "hasPreviousPage":  false
+                                                                             }
+                                                            }
+                                                        ],
+                                       "totalCount":  {
+                                                          "value":  12,
+                                                          "isApproximate":  false
+                                                      }
+                                   },
+    "memex-columns-data":  {
+                               "value":  [
+                                             {
+                                                 "dataType":  "title",
+                                                 "id":  "Title",
+                                                 "databaseId":  444063034,
+                                                 "name":  "Title",
+                                                 "nameSlug":  "title",
+                                                 "position":  1,
+                                                 "userDefined":  false,
+                                                 "visible":  true,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "assignees",
+                                                 "id":  "Assignees",
+                                                 "databaseId":  444063035,
+                                                 "name":  "Assignees",
+                                                 "nameSlug":  "assignees",
+                                                 "position":  2,
+                                                 "userDefined":  false,
+                                                 "visible":  true,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "singleSelect",
+                                                 "id":  "Status",
+                                                 "databaseId":  444063036,
+                                                 "name":  "Status",
+                                                 "nameSlug":  "status",
+                                                 "position":  3,
+                                                 "userDefined":  false,
+                                                 "visible":  true,
+                                                 "settings":  {
+                                                                  "options":  [
+                                                                                  {
+                                                                                      "id":  "f75ad846",
+                                                                                      "name":  "Backlog",
+                                                                                      "nameHtml":  "Backlog",
+                                                                                      "color":  "GREEN",
+                                                                                      "description":  "This item hasn\u0027t been started",
+                                                                                      "descriptionHtml":  "This item hasn\u0027t been started"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "47fc9ee4",
+                                                                                      "name":  "In progress",
+                                                                                      "nameHtml":  "In progress",
+                                                                                      "color":  "YELLOW",
+                                                                                      "description":  "This is actively being worked on",
+                                                                                      "descriptionHtml":  "This is actively being worked on"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "df73e18b",
+                                                                                      "name":  "In review",
+                                                                                      "nameHtml":  "In review",
+                                                                                      "color":  "PURPLE",
+                                                                                      "description":  "This item is in review",
+                                                                                      "descriptionHtml":  "This item is in review"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "98236657",
+                                                                                      "name":  "Done",
+                                                                                      "nameHtml":  "Done",
+                                                                                      "color":  "ORANGE",
+                                                                                      "description":  "This has been completed",
+                                                                                      "descriptionHtml":  "This has been completed"
+                                                                                  }
+                                                                              ]
+                                                              },
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "labels",
+                                                 "id":  "Labels",
+                                                 "databaseId":  444063037,
+                                                 "name":  "Labels",
+                                                 "nameSlug":  "labels",
+                                                 "position":  4,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "linkedPullRequests",
+                                                 "id":  "Linked pull requests",
+                                                 "databaseId":  444063038,
+                                                 "name":  "Linked pull requests",
+                                                 "nameSlug":  "linked-pull-requests",
+                                                 "position":  5,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "milestone",
+                                                 "id":  "Milestone",
+                                                 "databaseId":  444063039,
+                                                 "name":  "Milestone",
+                                                 "nameSlug":  "milestone",
+                                                 "position":  6,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "repository",
+                                                 "id":  "Repository",
+                                                 "databaseId":  444063040,
+                                                 "name":  "Repository",
+                                                 "nameSlug":  "repository",
+                                                 "position":  7,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "reviewers",
+                                                 "id":  "Reviewers",
+                                                 "databaseId":  444063042,
+                                                 "name":  "Reviewers",
+                                                 "nameSlug":  "reviewers",
+                                                 "position":  9,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "parentIssue",
+                                                 "id":  "Parent issue",
+                                                 "databaseId":  444063043,
+                                                 "name":  "Parent issue",
+                                                 "nameSlug":  "parent-issue",
+                                                 "position":  10,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "subIssuesProgress",
+                                                 "id":  "Sub-issues progress",
+                                                 "databaseId":  444063044,
+                                                 "name":  "Sub-issues progress",
+                                                 "nameSlug":  "sub-issues-progress",
+                                                 "position":  11,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "created",
+                                                 "id":  "Created",
+                                                 "databaseId":  444063045,
+                                                 "name":  "Created",
+                                                 "nameSlug":  "created",
+                                                 "position":  12,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "updated",
+                                                 "id":  "Updated",
+                                                 "databaseId":  444063046,
+                                                 "name":  "Updated",
+                                                 "nameSlug":  "updated",
+                                                 "position":  13,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "closed",
+                                                 "id":  "Closed",
+                                                 "databaseId":  444063047,
+                                                 "name":  "Closed",
+                                                 "nameSlug":  "closed",
+                                                 "position":  14,
+                                                 "userDefined":  false,
+                                                 "visible":  false,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "singleSelect",
+                                                 "id":  444063160,
+                                                 "databaseId":  444063160,
+                                                 "name":  "Priority",
+                                                 "nameSlug":  "priority",
+                                                 "position":  15,
+                                                 "userDefined":  true,
+                                                 "visible":  true,
+                                                 "settings":  {
+                                                                  "options":  [
+                                                                                  {
+                                                                                      "id":  "79628723",
+                                                                                      "name":  "P0",
+                                                                                      "nameHtml":  "P0",
+                                                                                      "color":  "RED",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "0a877460",
+                                                                                      "name":  "P1",
+                                                                                      "nameHtml":  "P1",
+                                                                                      "color":  "ORANGE",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "da944a9c",
+                                                                                      "name":  "P2",
+                                                                                      "nameHtml":  "P2",
+                                                                                      "color":  "YELLOW",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  }
+                                                                              ]
+                                                              },
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "singleSelect",
+                                                 "id":  444063161,
+                                                 "databaseId":  444063161,
+                                                 "name":  "Size",
+                                                 "nameSlug":  "size",
+                                                 "position":  16,
+                                                 "userDefined":  true,
+                                                 "visible":  true,
+                                                 "settings":  {
+                                                                  "options":  [
+                                                                                  {
+                                                                                      "id":  "6c6483d2",
+                                                                                      "name":  "XS",
+                                                                                      "nameHtml":  "XS",
+                                                                                      "color":  "GREEN",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "f784b110",
+                                                                                      "name":  "S",
+                                                                                      "nameHtml":  "S",
+                                                                                      "color":  "PURPLE",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "7515a9f1",
+                                                                                      "name":  "M",
+                                                                                      "nameHtml":  "M",
+                                                                                      "color":  "RED",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "817d0097",
+                                                                                      "name":  "L",
+                                                                                      "nameHtml":  "L",
+                                                                                      "color":  "YELLOW",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "db339eb2",
+                                                                                      "name":  "XL",
+                                                                                      "nameHtml":  "XL",
+                                                                                      "color":  "PINK",
+                                                                                      "description":  "",
+                                                                                      "descriptionHtml":  ""
+                                                                                  }
+                                                                              ]
+                                                              },
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "number",
+                                                 "id":  444063162,
+                                                 "databaseId":  444063162,
+                                                 "name":  "Estimate",
+                                                 "nameSlug":  "estimate",
+                                                 "position":  17,
+                                                 "userDefined":  true,
+                                                 "visible":  true,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "date",
+                                                 "id":  444063164,
+                                                 "databaseId":  444063164,
+                                                 "name":  "Start date",
+                                                 "nameSlug":  "start-date",
+                                                 "position":  18,
+                                                 "userDefined":  true,
+                                                 "visible":  true,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             },
+                                             {
+                                                 "dataType":  "date",
+                                                 "id":  444063165,
+                                                 "databaseId":  444063165,
+                                                 "name":  "Target date",
+                                                 "nameSlug":  "target-date",
+                                                 "position":  19,
+                                                 "userDefined":  true,
+                                                 "visible":  true,
+                                                 "settings":  null,
+                                                 "issueFieldId":  null
+                                             }
+                                         ],
+                               "Count":  18
+                           },
+    "memex-views":  {
+                        "value":  [
+                                      {
+                                          "id":  52669750,
+                                          "number":  1,
+                                          "name":  "Backlog",
+                                          "groupBy":  [
+
+                                                      ],
+                                          "sortBy":  [
+                                                         [
+                                                             444063160,
+                                                             "asc"
+                                                         ]
+                                                     ],
+                                          "visibleFields":  [
+                                                                444063034,
+                                                                444063035,
+                                                                444063036,
+                                                                444063038,
+                                                                444063044,
+                                                                444063160,
+                                                                444063162,
+                                                                444063161
+                                                            ],
+                                          "filter":  null,
+                                          "layout":  "board_layout",
+                                          "priority":  9223372036854775907,
+                                          "createdAt":  "2026-11-14T13:07:06Z",
+                                          "updatedAt":  "2026-11-14T13:07:27Z",
+                                          "verticalGroupBy":  [
+
+                                                              ],
+                                          "aggregationSettings":  {
+                                                                      "hideItemsCount":  false,
+                                                                      "sum":  [
+                                                                                  444063162
+                                                                              ]
+                                                                  },
+                                          "layoutSettings":  {
+                                                                 "board":  {
+                                                                               "columnLimits":  {
+                                                                                                    "444063036":  {
+                                                                                                                      "47fc9ee4":  3,
+                                                                                                                      "df73e18b":  5,
+                                                                                                                      "f75ad846":  5
+                                                                                                                  }
+                                                                                                }
+                                                                           }
+                                                             },
+                                          "sliceBy":  {
+
+                                                      }
+                                      },
+                                      {
+                                          "id":  52669769,
+                                          "number":  2,
+                                          "name":  "Priority board",
+                                          "groupBy":  [
+                                                          444063160
+                                                      ],
+                                          "sortBy":  [
+
+                                                     ],
+                                          "visibleFields":  [
+                                                                444063034,
+                                                                444063035,
+                                                                444063036,
+                                                                444063038,
+                                                                444063044,
+                                                                444063161,
+                                                                444063162
+                                                            ],
+                                          "filter":  null,
+                                          "layout":  "board_layout",
+                                          "priority":  9223372036854776007,
+                                          "createdAt":  "2026-11-14T13:07:27Z",
+                                          "updatedAt":  "2026-11-14T13:07:27Z",
+                                          "verticalGroupBy":  [
+
+                                                              ],
+                                          "aggregationSettings":  {
+                                                                      "hideItemsCount":  false,
+                                                                      "sum":  [
+                                                                                  444063162
+                                                                              ]
+                                                                  },
+                                          "layoutSettings":  {
+                                                                 "board":  {
+                                                                               "columnLimits":  {
+                                                                                                    "444063036":  {
+                                                                                                                      "47fc9ee4":  3,
+                                                                                                                      "df73e18b":  5,
+                                                                                                                      "f75ad846":  5
+                                                                                                                  }
+                                                                                                }
+                                                                           },
+                                                                 "table":  {
+                                                                               "hierarchy":  {
+                                                                                                 "enabled":  true
+                                                                                             }
+                                                                           }
+                                                             },
+                                          "sliceBy":  {
+
+                                                      }
+                                      },
+                                      {
+                                          "id":  52669770,
+                                          "number":  3,
+                                          "name":  "Team items",
+                                          "groupBy":  [
+                                                          444063036
+                                                      ],
+                                          "sortBy":  [
+
+                                                     ],
+                                          "visibleFields":  [
+                                                                444063034,
+                                                                444063036,
+                                                                444063038,
+                                                                444063044,
+                                                                444063161,
+                                                                444063162,
+                                                                444063160,
+                                                                444063164,
+                                                                444063165
+                                                            ],
+                                          "filter":  null,
+                                          "layout":  "table_layout",
+                                          "priority":  9223372036854776107,
+                                          "createdAt":  "2026-11-14T13:07:27Z",
+                                          "updatedAt":  "2026-11-14T13:07:27Z",
+                                          "verticalGroupBy":  [
+
+                                                              ],
+                                          "aggregationSettings":  {
+                                                                      "hideItemsCount":  false,
+                                                                      "sum":  [
+                                                                                  444063162
+                                                                              ]
+                                                                  },
+                                          "layoutSettings":  {
+                                                                 "table":  {
+                                                                               "hierarchy":  {
+                                                                                                 "enabled":  true
+                                                                                             }
+                                                                           }
+                                                             },
+                                          "sliceBy":  {
+                                                          "field":  444063035,
+                                                          "filter":  ""
+                                                      }
+                                      },
+                                      {
+                                          "id":  52669771,
+                                          "number":  4,
+                                          "name":  "Roadmap",
+                                          "groupBy":  [
+
+                                                      ],
+                                          "sortBy":  [
+
+                                                     ],
+                                          "visibleFields":  [
+                                                                444063034,
+                                                                444063035,
+                                                                444063036
+                                                            ],
+                                          "filter":  null,
+                                          "layout":  "roadmap_layout",
+                                          "priority":  9223372036854776207,
+                                          "createdAt":  "2026-11-14T13:07:28Z",
+                                          "updatedAt":  "2026-11-14T13:07:28Z",
+                                          "verticalGroupBy":  [
+
+                                                              ],
+                                          "aggregationSettings":  {
+                                                                      "hideItemsCount":  false,
+                                                                      "sum":  [
+
+                                                                              ]
+                                                                  },
+                                          "layoutSettings":  {
+                                                                 "table":  {
+                                                                               "hierarchy":  {
+                                                                                                 "enabled":  true
+                                                                                             }
+                                                                           },
+                                                                 "roadmap":  {
+                                                                                 "dateFields":  [
+                                                                                                    444063164,
+                                                                                                    444063165
+                                                                                                ]
+                                                                             }
+                                                             },
+                                          "sliceBy":  {
+
+                                                      }
+                                      },
+                                      {
+                                          "id":  52669772,
+                                          "number":  5,
+                                          "name":  "My items",
+                                          "groupBy":  [
+
+                                                      ],
+                                          "sortBy":  [
+
+                                                     ],
+                                          "visibleFields":  [
+                                                                444063034,
+                                                                444063160,
+                                                                444063038,
+                                                                444063044,
+                                                                444063161,
+                                                                444063162
+                                                            ],
+                                          "filter":  "assignee:@me",
+                                          "layout":  "table_layout",
+                                          "priority":  9223372036854776307,
+                                          "createdAt":  "2026-11-14T13:07:28Z",
+                                          "updatedAt":  "2026-11-14T13:07:28Z",
+                                          "verticalGroupBy":  [
+
+                                                              ],
+                                          "aggregationSettings":  {
+                                                                      "hideItemsCount":  false,
+                                                                      "sum":  [
+
+                                                                              ]
+                                                                  },
+                                          "layoutSettings":  {
+                                                                 "table":  {
+                                                                               "hierarchy":  {
+                                                                                                 "enabled":  true
+                                                                                             }
+                                                                           }
+                                                             },
+                                          "sliceBy":  {
+                                                          "field":  444063036,
+                                                          "filter":  ""
+                                                      }
+                                      }
+                                  ],
+                        "Count":  5
+                    }
+}
