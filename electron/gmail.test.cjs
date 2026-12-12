@@ -34,6 +34,21 @@ test('preserves order, text and snippet fallback within one chat', () => {
   assert.throws(() => gmailReply([], undefined, '{"status":"ok","threads":[[{}]]}'));
 });
 
+test('opening a thread preserves reply metadata from the selected message', () => {
+  const headers = [
+    { name: 'Message-ID', value: '<one@example.org>' },
+    { name: 'Reply-To', value: 'team@example.org' },
+  ];
+  const content = search({ threads: [{ id: 'abc' }] }, [{ id: 'abc', messages: [{ payload: { headers } }] }]);
+  const [message] = gmailReply([{ content }], '1').threads[0];
+  assert.equal(message.threadId, 'abc');
+  assert.equal(message.messageId, '<one@example.org>');
+  assert.equal(message.replyTo, 'team@example.org');
+  headers.push({ name: 'Subject', value: 'x'.repeat(301) });
+  const clipped = search({ threads: [{ id: 'abc' }] }, [{ id: 'abc', messages: [{ payload: { headers } }] }]);
+  assert.equal(clipped.threads[0][0].messageId, '');
+});
+
 test('separates empty, disconnected and incomplete searches without upstream details', () => {
   assert.match(search({ resultSizeEstimate: 0 }).status, /No matching/);
   const revoked = search({ error: '401 secret' });

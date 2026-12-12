@@ -49,3 +49,40 @@ back to the snippet for HTML-only mail. It never renders email markup.
 Check that a nonexistent subject reports no matches, a broad search with
 more pages reports incomplete results, and rejected OAuth credentials
 produce a reconnect message. Keep real mailbox data out of test reports.
+
+## Compose and reply in Windows chat (#37)
+
+1. Update and republish the existing **Gmail Chat** workflow from
+   [gmail_chat.json](../workflows/gmail_chat.json). Keep its read-only
+   credential. Refresh the search in Jarvis to load the reply metadata.
+2. Import [gmail_send.json](../workflows/gmail_send.json) separately.
+   Bind **Confirmed Gmail** to the Jarvis Header Auth credential. Keep
+   `/webhook/jarvis-gmail-send` local. Anyone with this token and endpoint
+   access can submit mail. Never expose it as an AI tool.
+3. Use a separate Google OAuth2 API credential on **Send Gmail** with only
+   `https://www.googleapis.com/auth/gmail.send`. Follow the OAuth client
+   steps above with a separate client and the same dedicated test mailbox.
+   Check the account before publishing. Keep retries and execution saving
+   disabled. Unpublish the send workflow and revoke its grant to disconnect.
+
+Select **Compose Gmail** or expand a message and select **Reply**.
+Reply uses Reply-To when present, otherwise From. Resolve ambiguous names
+by entering explicit addresses. Check all recipients, including any suggested
+by incoming mail. Replies preserve the thread subject and use the selected
+message as the parent. Missing Message-ID or clipped headers disable replies.
+See Google's [thread requirements](https://developers.google.com/workspace/gmail/api/guides/threads)
+and [message format](https://developers.google.com/workspace/gmail/api/guides/sending).
+
+### Dedicated mailbox acceptance check
+
+- Use only an approved test recipient. Try an empty recipient and a name.
+  Verify that neither reaches confirmation. Cancel a valid preview and
+  verify no message in Sent.
+- Cancel the native confirmation, edit the body and review again. Confirm
+  the new text once. Check that repeated clicks create one message in Sent
+  and that only the edited version arrives.
+- Reply to a synthetic received message. Verify the recipient and check
+  that Gmail groups the reply with the original thread.
+- Disconnect the test send credential and verify the authorization error.
+  Simulate a lost acknowledgment with a fixture. Check Sent before any new
+  attempt. Jarvis does not retry or deduplicate separately composed mail.

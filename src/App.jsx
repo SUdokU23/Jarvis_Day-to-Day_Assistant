@@ -5,6 +5,7 @@ import ChatInput from './components/ChatInput.jsx';
 
 import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
+import GmailComposer from './components/GmailComposer.jsx';
 
 function createConversation() {
   return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
@@ -85,6 +86,7 @@ async function unavailablePrompt() {
 }
 
 export default function App({ sendPrompt = unavailablePrompt }) {
+  const [mail, setMail] = useState(null);
   const [savedHistory] = useState(loadHistory);
   const [conversations, setConversations] = useState(savedHistory.conversations);
   const [activeId, setActiveId] = useState(savedHistory.activeId);
@@ -284,6 +286,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
+          <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
         {historyError && <p role="status">{historyError}</p>}
         <div ref={history} className="history" role="log" aria-label="Chat history" tabIndex={0}>
@@ -299,7 +302,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               <article key={message.id} className={`message ${message.role}`} aria-label={message.role === 'user' ? 'You' : 'Jarvis'}>
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
-                  {typeof message.content === 'object' ? <GmailResults result={message.content} /> :
+                  {typeof message.content === 'object' ? <GmailResults result={message.content} onReply={setMail} /> :
                     <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
@@ -321,6 +324,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           onSubmit={submit}
         />
       </main>
+      {mail && <GmailComposer message={mail} onClose={() => setMail(null)} />}
       <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
         aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
         <h2 id="delete-title">Delete conversation?</h2>

@@ -151,3 +151,14 @@ button:disabled { cursor: default; }
 .gmail summary { cursor: pointer; color: #a0e3c4; }
 .gmail summary span { display: block; color: #c4cdc8; font-size: .9em; }
 .gmail section p { white-space: pre-wrap; margin-top: .5rem; }
+.mail-action { border: 1px solid #78bc9c; color: #a0e3c4; border-radius: 9px; padding: 6px 12px; }
+.mail-action:hover:enabled { background: #294438; }
+.chat-header .mail-action { margin-left: auto; flex: none; }
+.gmail .mail-action { margin-top: 12px; }
+.mail-dialog { width: min(560px, calc(100% - 32px)); }
+.mail-dialog label { display: block; margin-top: 14px; color: #c4cdc8; }
+.mail-dialog input, .mail-dialog textarea {
+  display: block; margin-top: 4px; padding: 9px; width: 100%; color: #edf0ed;
+  background: #141916; border: 1px solid #48524c; border-radius: 8px; resize: vertical;
+}
+.mail-dialog footer { display: flex; gap: 16px; justify-content: flex-end; }
