@@ -1,12 +1,39 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, X } from 'lucide-react';
+import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, Trash2, X } from 'lucide-react';
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
-import { gmailReply } from './gmail.mjs';
+import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
 
-const initialConversation = { id: 'initial', title: 'New conversation', messages: [] };
+function createConversation() {
+  return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
+}
+
+const historyKey = 'jarvis.chat-history.v1';
+
+function loadHistory() {
+  const initial = createConversation();
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(historyKey));
+    if (saved) {
+      const { conversations, activeId } = saved;
+      if (!Array.isArray(conversations)
+        || !conversations.every((chat) => typeof chat?.id === 'string' && typeof chat.title === 'string'
+          && Array.isArray(chat.messages) && chat.messages.every((message) =>
+            typeof message?.id === 'string' && typeof message.content === 'string'
+            && ['user', 'assistant'].includes(message.role)))
+        || !conversations.some(({ id }) => id === activeId)) {
+        return { conversations: [initial], activeId: initial.id, readFailed: true };
+      }
+      return { conversations, activeId };
+    }
+  } catch {
+    return { conversations: [initial], activeId: initial.id, readFailed: true };
+  }
+  return { conversations: [initial], activeId: initial.id };
+}
+
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
 const statusLabels = { starting: 'Starting', ready: 'Ready', failed: 'Failed', stopped: 'Stopped' };
 
@@ -58,8 +85,11 @@ async function unavailablePrompt() {
 }
 
 export default function App({ sendPrompt = unavailablePrompt }) {
-  const [conversations, setConversations] = useState([initialConversation]);
-  const [activeId, setActiveId] = useState(initialConversation.id);
+  const [savedHistory] = useState(loadHistory);
+  const [conversations, setConversations] = useState(savedHistory.conversations);
+  const [activeId, setActiveId] = useState(savedHistory.activeId);
+  const [historyError, setHistoryError] = useState(savedHistory.readFailed
+    ? 'Could not open saved chats. Chat history will stay in this session.' : '');
   const [drafts, setDrafts] = useState({});
   const [requests, setRequests] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 720px)').matches);
@@ -68,6 +98,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const composer = useRef(null);
   const inFlight = useRef(new Set());
   const settings = useRef(null);
+  const deleteDialog = useRef(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const menu = useRef(null);
   const dismiss = useRef(null);
   const resize = useRef(null);
@@ -75,6 +107,16 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const active = conversations.find(({ id }) => id === activeId);
   const draft = drafts[activeId] ?? '';
   const request = requests[activeId];
+
+  useLayoutEffect(() => {
+    if (savedHistory.readFailed) return;
+    try {
+      window.localStorage.setItem(historyKey, JSON.stringify({ conversations: conversations.map(chat => ({ ...chat, messages: textMessages(chat.messages) })), activeId }));
+      setHistoryError('');
+    } catch {
+      setHistoryError('Could not save chat history on this device.');
+    }
+  }, [conversations, activeId, savedHistory]);
 
   useEffect(() => {
     const narrow = window.matchMedia('(max-width: 720px)');
@@ -94,9 +136,26 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }
 
   function newConversation() {
-    const id = crypto.randomUUID();
-    setConversations((all) => [{ ...initialConversation, id }, ...all]);
-    selectConversation(id);
+    const conversation = createConversation();
+    setConversations((all) => [conversation, ...all]);
+    selectConversation(conversation.id);
+  }
+
+  useLayoutEffect(() => {
+    if (deleteTarget) deleteDialog.current.showModal();
+  }, [deleteTarget]);
+
+  function deleteConversation() {
+    const { id } = deleteTarget;
+    if (inFlight.current.has(id)) return;
+    const remaining = conversations.filter(chat => chat.id !== id);
+    if (!remaining.length) remaining.push(createConversation());
+    setConversations(remaining);
+    setDrafts(({ [id]: removed, ...rest }) => rest);
+    setRequests(({ [id]: removed, ...rest }) => rest);
+    deleteDialog.current.close();
+    if (activeId === id) selectConversation(remaining[0].id);
+    else dismiss.current?.focus();
   }
 
   function toggleSidebar() {
@@ -122,7 +181,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       if (conversation.id !== id) return conversation;
       return {
         ...conversation,
-        title: conversation.messages.length === 0 ? prompt.slice(0, 60) : conversation.title,
+        title: conversation.messages.length === 0 && typeof output === 'object' ? 'Gmail' : conversation.messages.length === 0 ? prompt.slice(0, 60) : conversation.title,
         messages: [...conversation.messages, ...messages],
       };
     }));
@@ -141,7 +200,10 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     try {
       const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
       const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
-      const result = open ? { success: true } : await sendPrompt(prompt);
+      const recentHistory = textMessages(active.messages).slice(-10).map(({ role, content }) => ({
+        role, content: content.slice(0, 1200),
+      }));
+      const result = open ? { success: true } : await sendPrompt(prompt, id, gmail ? [] : recentHistory);
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
@@ -158,7 +220,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
 
   return (
     <div className="shell" onKeyDown={(event) => {
-      if (event.key === 'Escape' && !settings.current.open && sidebarOpen && window.matchMedia('(max-width: 720px)').matches) toggleSidebar();
+      if (event.key === 'Escape' && !deleteTarget && !settings.current.open && sidebarOpen && window.matchMedia('(max-width: 720px)').matches) toggleSidebar();
     }} style={{ '--sidebar-width': `${sidebarWidth}px` }}>
       {sidebarOpen && (
         <aside className="sidebar" id={sidebarId} aria-label="Chat sidebar">
@@ -170,9 +232,16 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           <nav className="conversation-list" aria-label="Conversations">
             <h2>Conversations</h2>
             {conversations.map(({ id, title }) => (
-              <button key={id} type="button" aria-current={id === activeId ? 'true' : undefined} onClick={() => selectConversation(id)}>
-                <MessageSquare size={16} aria-hidden="true" /><span>{title}</span>
-              </button>
+              <div className="conversation-row" key={id}>
+                <button className="open-chat" type="button" aria-current={id === activeId ? 'true' : undefined} onClick={() => selectConversation(id)}>
+                  <MessageSquare size={16} aria-hidden="true" /><span>{title}</span>
+                </button>
+                <button className="delete-chat" type="button" aria-label={`Delete conversation: ${title}`}
+                  title={requests[id]?.pending ? 'Wait for the reply before deleting' : 'Delete conversation'}
+                  disabled={requests[id]?.pending} onClick={() => setDeleteTarget({ id, title })}>
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
+              </div>
             ))}
           </nav>
           <div className="sidebar-footer">
@@ -216,6 +285,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           </button>
           <span>{active.title}</span>
         </header>
+        {historyError && <p role="status">{historyError}</p>}
         <div ref={history} className="history" role="log" aria-label="Chat history" tabIndex={0}>
           <div className="messages">
             {active.messages.length === 0 && !request?.pending && (
@@ -251,6 +321,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           onSubmit={submit}
         />
       </main>
+      <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
+        aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
+        <h2 id="delete-title">Delete conversation?</h2>
+        <p id="delete-description">Remove “{deleteTarget?.title}” and its draft from Jarvis on this device? This can’t be undone.</p>
+        <footer>
+          <button type="button" onClick={() => deleteDialog.current.close()}>Cancel</button>
+          <button type="button" className="confirm-delete" onClick={deleteConversation}>Delete</button>
+        </footer>
+      </dialog>
       <dialog ref={settings} className="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <p>Local service settings will be available when the services are connected.</p>

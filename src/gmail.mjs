@@ -1,3 +1,12 @@
+// Keep complete text exchanges only. Gmail searches and results stay in memory.
+export function textMessages(messages) {
+  const history = [];
+  for (let i = 0; i + 1 < messages.length; i += 2) {
+    if (typeof messages[i + 1].content === 'string') history.push(messages[i], messages[i + 1]);
+  }
+  return history;
+}
+
 export function gmailReply(messages, number, output) {
   if (number) {
     const latest = messages.findLast(({ content }) => content?.threads && !content.open);
