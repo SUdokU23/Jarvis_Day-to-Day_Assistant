@@ -76,6 +76,38 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       assert.notEqual(requests.at(-1).conversationId, activeId);
       assert.deepEqual(requests.at(-1).recentHistory, []);
       assert.equal(requests.length, 7);
+      await contents.executeJavaScript(`(async () => {
+        const saved = () => JSON.parse(localStorage.getItem('jarvis.chat-history.v1'));
+        const original = saved();
+        const dialog = document.querySelector('.delete-dialog');
+        async function remove(index, confirm) {
+          document.querySelectorAll('.delete-chat')[index].click();
+          await new Promise(requestAnimationFrame);
+          if (!dialog.open || document.activeElement !== dialog.querySelector('button')) {
+            throw new Error('Deletion must default to Cancel');
+          }
+          const closed = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
+          dialog.querySelector(confirm ? '.confirm-delete' : 'button').click();
+          await closed;
+          await new Promise(requestAnimationFrame);
+        }
+        await remove(0, false);
+        if (JSON.stringify(saved()) !== JSON.stringify(original)) throw new Error('Cancel changed history');
+        await remove(1, true);
+        if (saved().activeId !== original.activeId || saved().conversations.length !== 2
+          || saved().conversations.some(chat => chat.id === original.conversations[1].id)) {
+          throw new Error('Deleting an inactive chat changed the wrong conversation');
+        }
+        await remove(0, true);
+        if (saved().activeId !== original.conversations[2].id || saved().conversations.length !== 1) {
+          throw new Error('Did not switch to the remaining chat');
+        }
+        await remove(0, true);
+        const fresh = saved();
+        if (fresh.conversations.length !== 1 || fresh.conversations[0].messages.length
+          || original.conversations.some(chat => chat.id === fresh.activeId)
+          || fresh.activeId !== fresh.conversations[0].id) throw new Error('Expected one fresh chat');
+      })()`);
     },
     async check(contents) {
       const runInComposer = (body) => contents.executeJavaScript(`(async () => {
@@ -140,6 +172,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
           await waitFor(thinking, 'Retry did not enter loading state');
           if (animation() !== 'none') throw new Error('Thinking status ignored reduced motion');
           const origin = document.querySelector('.conversation-list [aria-current=true]');
+          if (!origin.nextElementSibling.disabled) throw new Error('Pending conversation can be deleted');
           document.querySelector('.new-chat').click();
           await waitFor(() => input.value === '' && !thinking(), 'New conversation inherited the pending state');
           const other = document.querySelector('.conversation-list [aria-current=true]');
@@ -153,7 +186,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       }
       reply.resolve();
       await runInComposer(`
-        const findOrigin = () => [...document.querySelectorAll('.conversation-list button')]
+        const findOrigin = () => [...document.querySelectorAll('.open-chat')]
           .find(button => button.textContent.trim() === prompt);
         await waitFor(findOrigin, 'Originating conversation did not receive its reply');
         const origin = findOrigin();
@@ -191,7 +224,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       contents.reload();
       await loaded;
       await runInComposer(`
-        await waitFor(() => document.querySelectorAll('.conversation-list button').length === 2
+        await waitFor(() => document.querySelectorAll('.open-chat').length === 2
           && document.querySelector('.message.assistant')?.textContent.includes(replyText),
           'Saved chats and active transcript did not restore after reload');
         fill();
