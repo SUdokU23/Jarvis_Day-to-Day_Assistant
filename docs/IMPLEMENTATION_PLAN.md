@@ -223,6 +223,13 @@ The connected Jarvis Local AI workflow still needs the AI Agent prompt and
 Conversation Memory session key from the export. Preserve its Gmail tool
 and credentials when applying these settings.
 
+### Delete a conversation
+
+The sidebar trash button removes one conversation and its draft from local
+Jarvis history after confirmation. A pending reply disables deletion for
+that chat. Removing the last chat creates a new conversation. Gmail and n8n
+execution records are unaffected. This change depends on PR #32.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.

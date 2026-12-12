@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, X } from 'lucide-react';
+import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, Trash2, X } from 'lucide-react';
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
@@ -94,6 +94,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const composer = useRef(null);
   const inFlight = useRef(new Set());
   const settings = useRef(null);
+  const deleteDialog = useRef(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const menu = useRef(null);
   const dismiss = useRef(null);
   const resize = useRef(null);
@@ -133,6 +135,23 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const conversation = createConversation();
     setConversations((all) => [conversation, ...all]);
     selectConversation(conversation.id);
+  }
+
+  useLayoutEffect(() => {
+    if (deleteTarget) deleteDialog.current.showModal();
+  }, [deleteTarget]);
+
+  function deleteConversation() {
+    const { id } = deleteTarget;
+    if (inFlight.current.has(id)) return;
+    const remaining = conversations.filter(chat => chat.id !== id);
+    if (!remaining.length) remaining.push(createConversation());
+    setConversations(remaining);
+    setDrafts(({ [id]: removed, ...rest }) => rest);
+    setRequests(({ [id]: removed, ...rest }) => rest);
+    deleteDialog.current.close();
+    if (activeId === id) selectConversation(remaining[0].id);
+    else dismiss.current?.focus();
   }
 
   function toggleSidebar() {
@@ -195,7 +214,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
 
   return (
     <div className="shell" onKeyDown={(event) => {
-      if (event.key === 'Escape' && !settings.current.open && sidebarOpen && window.matchMedia('(max-width: 720px)').matches) toggleSidebar();
+      if (event.key === 'Escape' && !deleteTarget && !settings.current.open && sidebarOpen && window.matchMedia('(max-width: 720px)').matches) toggleSidebar();
     }} style={{ '--sidebar-width': `${sidebarWidth}px` }}>
       {sidebarOpen && (
         <aside className="sidebar" id={sidebarId} aria-label="Chat sidebar">
@@ -207,9 +226,16 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           <nav className="conversation-list" aria-label="Conversations">
             <h2>Conversations</h2>
             {conversations.map(({ id, title }) => (
-              <button key={id} type="button" aria-current={id === activeId ? 'true' : undefined} onClick={() => selectConversation(id)}>
-                <MessageSquare size={16} aria-hidden="true" /><span>{title}</span>
-              </button>
+              <div className="conversation-row" key={id}>
+                <button className="open-chat" type="button" aria-current={id === activeId ? 'true' : undefined} onClick={() => selectConversation(id)}>
+                  <MessageSquare size={16} aria-hidden="true" /><span>{title}</span>
+                </button>
+                <button className="delete-chat" type="button" aria-label={`Delete conversation: ${title}`}
+                  title={requests[id]?.pending ? 'Wait for the reply before deleting' : 'Delete conversation'}
+                  disabled={requests[id]?.pending} onClick={() => setDeleteTarget({ id, title })}>
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
+              </div>
             ))}
           </nav>
           <div className="sidebar-footer">
@@ -288,6 +314,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           onSubmit={submit}
         />
       </main>
+      <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
+        aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
+        <h2 id="delete-title">Delete conversation?</h2>
+        <p id="delete-description">Remove “{deleteTarget?.title}” and its draft from Jarvis on this device? This can’t be undone.</p>
+        <footer>
+          <button type="button" onClick={() => deleteDialog.current.close()}>Cancel</button>
+          <button type="button" className="confirm-delete" onClick={deleteConversation}>Delete</button>
+        </footer>
+      </dialog>
       <dialog ref={settings} className="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <p>Local service settings will be available when the services are connected.</p>

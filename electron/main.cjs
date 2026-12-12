@@ -163,7 +163,7 @@ async function createWindow() {
       await window.webContents.executeJavaScript(`new Promise((resolve, reject) => {
         const deadline = Date.now() + 5000;
         function check() {
-          if (document.querySelectorAll('.conversation-list button').length === 2
+          if (document.querySelectorAll('.open-chat').length === 2
             && document.querySelectorAll('.message.assistant').length === 2) resolve();
           else if (Date.now() >= deadline) reject(new Error('Chat history did not survive an app restart'));
           else setTimeout(check, 30);

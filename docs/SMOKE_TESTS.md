@@ -53,7 +53,10 @@ the context sent for a follow-up. The second launch checks that the two chats
 and selected transcript survived process exit. It submits six follow-ups and
 checks the conversation ID, ordered five-exchange window and 1,200-character
 message limit at the loopback webhook. A new chat must send an empty history
-and a different ID.
+and a different ID. The second launch then checks cancellation, deletion of
+inactive and active chats, and replacement of the last chat with a fresh one.
+Run `npm.cmd run smoke` again before removing the profile variable to verify
+that a third process starts with just that empty conversation.
 
 Use a Windows test account or a dedicated test profile, with free loopback
 ports and n8n and Ollama installed. Prepare the production workflow following

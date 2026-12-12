@@ -51,7 +51,17 @@ button:disabled { cursor: default; }
 .new-chat:hover, .send-button:hover:enabled { background: #b7efd4; }
 .conversation-list { min-height: 0; flex: 1; overflow: auto; padding: 4px; }
 .conversation-list h2 { margin: 0 0 8px 8px; color: #b4c1b8; font-size: .85rem; }
-.conversation-list button { width: 100%; text-align: left; padding: 9px; border-radius: 9px; }
+.conversation-row { display: flex; align-items: center; gap: 4px; }
+.conversation-list button { text-align: left; padding: 9px; border-radius: 9px; }
+.open-chat { min-width: 0; flex: 1; }
+.conversation-list .delete-chat { flex: none; padding: 11px; color: #b4c1b8; }
+.delete-chat:disabled { opacity: .4; }
+.conversation-list .delete-chat:hover:enabled, .delete-chat:focus-visible { background: #522d30; color: #ffc2bc; }
+.delete-dialog p { overflow-wrap: anywhere; }
+.delete-dialog footer { display: flex; justify-content: flex-end; gap: 12px; }
+.delete-dialog button { padding: 9px 16px; border-radius: 9px; background: #343e38; }
+.delete-dialog .confirm-delete { background: #ffaaa4; color: #39100f; font-weight: 650; }
+.delete-dialog button:hover { filter: brightness(1.12); }
 .conversation-list svg { flex: none; }
 .conversation-list span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .conversation-list [aria-current="true"] { background: #304238; }
