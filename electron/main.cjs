@@ -8,6 +8,9 @@ const { createPromptHandler } = require('./prompt-bridge.cjs');
 const { createChatSmokeFixture } = require('./chat-smoke.cjs');
 
 const smoke = process.argv.includes('--smoke-test');
+const smokeProfile = smoke && process.env.JARVIS_SMOKE_PROFILE;
+const smokeRestore = smokeProfile && process.argv.includes('--smoke-restore-chat');
+if (smokeProfile) app.setPath('userData', smokeProfile);
 const smokeOllamaStartup = smoke ? Promise.withResolvers() : null;
 let smokeOllamaHealth = 'ready';
 const ollama = new OllamaSidecar(smoke ? {
@@ -142,6 +145,7 @@ async function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
+      ...(smoke && !smokeProfile && { partition: 'jarvis-smoke' }),
     },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -150,12 +154,25 @@ async function createWindow() {
   window.webContents.on('will-attach-webview', (event) => event.preventDefault());
   windows.add(window);
   window.once('closed', () => windows.delete(window));
-  const fixture = smoke ? await createChatSmokeFixture() : null;
+  const fixture = smoke ? await createChatSmokeFixture({ restore: smokeRestore }) : null;
   try {
     window.webContents.ipc.handle('send-prompt', fixture?.handler(rendererUrl) ?? createPromptHandler(rendererUrl));
     if (devUrl) await window.loadURL(rendererUrl);
     else await window.loadFile(builtPage);
-    if (fixture) await runSmoke(window, fixture);
+    if (smokeRestore) {
+      await window.webContents.executeJavaScript(`new Promise((resolve, reject) => {
+        const deadline = Date.now() + 5000;
+        function check() {
+          if (document.querySelectorAll('.conversation-list button').length === 2
+            && document.querySelectorAll('.message.assistant').length === 2) resolve();
+          else if (Date.now() >= deadline) reject(new Error('Chat history did not survive an app restart'));
+          else setTimeout(check, 30);
+        }
+        check();
+      })`);
+      await fixture.checkRestored(window.webContents);
+      console.log('SMOKE PASS: restored context, five-exchange window and fresh chat isolation');
+    } else if (fixture) await runSmoke(window, fixture);
   } finally {
     await fixture?.close();
   }
