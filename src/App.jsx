@@ -3,6 +3,9 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import ChatInput from './components/ChatInput.jsx';
 
+import { gmailReply, textMessages } from './gmail.mjs';
+import GmailResults from './components/GmailResults.jsx';
+
 function createConversation() {
   return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
 }
@@ -30,6 +33,7 @@ function loadHistory() {
   }
   return { conversations: [initial], activeId: initial.id };
 }
+
 const localServices = [['n8n', 'n8n'], ['ollama', 'Ollama']];
 const statusLabels = { starting: 'Starting', ready: 'Ready', failed: 'Failed', stopped: 'Stopped' };
 
@@ -107,7 +111,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   useLayoutEffect(() => {
     if (savedHistory.readFailed) return;
     try {
-      window.localStorage.setItem(historyKey, JSON.stringify({ conversations, activeId }));
+      window.localStorage.setItem(historyKey, JSON.stringify({ conversations: conversations.map(chat => ({ ...chat, messages: textMessages(chat.messages) })), activeId }));
       setHistoryError('');
     } catch {
       setHistoryError('Could not save chat history on this device.');
@@ -177,7 +181,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       if (conversation.id !== id) return conversation;
       return {
         ...conversation,
-        title: conversation.messages.length === 0 ? prompt.slice(0, 60) : conversation.title,
+        title: conversation.messages.length === 0 && typeof output === 'object' ? 'Gmail' : conversation.messages.length === 0 ? prompt.slice(0, 60) : conversation.title,
         messages: [...conversation.messages, ...messages],
       };
     }));
@@ -194,12 +198,14 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
     try {
-      const recentHistory = active.messages.slice(-10).map(({ role, content }) => ({
+      const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
+      const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
+      const recentHistory = textMessages(active.messages).slice(-10).map(({ role, content }) => ({
         role, content: content.slice(0, 1200),
       }));
-      const result = await sendPrompt(prompt, id, recentHistory);
+      const result = open ? { success: true } : await sendPrompt(prompt, id, gmail ? [] : recentHistory);
       if (result.success) {
-        appendExchange(id, requestId, prompt, result.data.output);
+        appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
       } else {
         error = result.error.message;
@@ -286,14 +292,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
               <section className="welcome">
                 <div className="welcome-icon"><AudioLines size={31} aria-hidden="true" /></div>
                 <h1>How can I help?</h1>
-                <p>Start a conversation with Jarvis.</p>
+                <p>Ask Jarvis or search mail with /gmail subject:"Project update".</p>
               </section>
             )}
             {active.messages.map((message) => (
               <article key={message.id} className={`message ${message.role}`} aria-label={message.role === 'user' ? 'You' : 'Jarvis'}>
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
-                  <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>
+                  {typeof message.content === 'object' ? <GmailResults result={message.content} /> :
+                    <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
             ))}

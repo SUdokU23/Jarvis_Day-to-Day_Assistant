@@ -243,3 +243,15 @@ These need their own issues and acceptance criteria before being treated as comm
 ## Resume instructions
 
 Read workspace `AGENTS.md` and `MEMORY.md`, then recheck the live issue and any prerequisite PRs. For each issue, fetch origin, switch to `main`, and run `git pull --ff-only origin main`. Branch from that updated `main`, implement and verify, then push and open a draft PR targeting `main`. Preserve the root architecture specification. Do not begin Gmail/search/voice/export work by inferring it from placeholders. Keep main/preload security and owned/external runtime separation intact throughout.
+
+## Week 3
+
+W3-01 [#36](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/36)
+is in progress on `feat/36-gmail-thread-view`. Explicit Gmail searches and
+local thread opening bypass model recall. On 2026-12-11, the Windows desktop retrieved a single-message synthetic
+thread through the published n8n workflow and Gmail. Expansion, same-chat
+`/gmail open 1` and fresh-chat isolation passed. A separate webhook search
+returned no matches as expected. On 2026-12-11, the user confirmed that
+expanding a separate live two-message thread and using `/gmail open 1`
+both showed the original before the reply. Natural-language follow-up
+remains separate under #30 and #27.

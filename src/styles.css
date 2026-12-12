@@ -145,3 +145,9 @@ button:disabled { cursor: default; }
   .composer { flex-wrap: wrap; justify-content: end; }
   .composer textarea { flex-basis: 100%; }
 }
+
+.gmail { min-width: 0; overflow-wrap: anywhere; }
+.gmail details, .gmail section { padding: .75rem 0; border-top: 1px solid #48524c; }
+.gmail summary { cursor: pointer; color: #a0e3c4; }
+.gmail summary span { display: block; color: #c4cdc8; font-size: .9em; }
+.gmail section p { white-space: pre-wrap; margin-top: .5rem; }

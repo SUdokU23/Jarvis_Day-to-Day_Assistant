@@ -37,7 +37,7 @@ async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, 
       signal: controller.signal,
     });
     if (response.status === 404) {
-      return failure('WEBHOOK_NOT_FOUND', 'Activate the jarvis-prompt workflow in n8n, then retry.', true);
+      return failure('WEBHOOK_NOT_FOUND', 'Activate the ' + url.split('/').pop() + ' workflow in n8n, then retry.', true);
     }
     if (response.status === 401 || response.status === 403) {
       return failure('WEBHOOK_AUTH_FAILED', 'Check the n8n Header Auth credential and the Jarvis webhook secret file.');
@@ -103,6 +103,11 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
     }
     if (secretFile && !/^[\x21-\x7e]{1,256}$/.test(secret)) {
       return failure('INVALID_WEBHOOK_SECRET', 'Set the Jarvis webhook secret file to a valid token and restart Jarvis.');
+    }
+    if (/^\/gmail(?:\s|$)/i.test(prompt)) {
+      if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for Gmail.');
+      if (prompt.length === 6) return failure('INVALID_PROMPT', 'Enter a Gmail query after /gmail.');
+      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-gmail'), prompt, undefined, undefined, timeoutMs, secret);
     }
     const context = recentHistory?.map(({ role, content }) => ({ role, content }));
     return sendToN8n(url, prompt, conversationId, context, timeoutMs, secret);

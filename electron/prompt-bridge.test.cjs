@@ -144,3 +144,24 @@ test('rejects an unreadable configured token file before contacting n8n', () => 
   });
   assert.equal(handle(sender, 'Hello').error.code, 'INVALID_WEBHOOK_SECRET');
 });
+
+test('routes Gmail only to the authenticated Gmail webhook', async (t) => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'jarvis-mail-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const file = path.join(folder, 'token');
+  await writeFile(file, 'fixture-token');
+  const handle = await withWebhook(t, async (request, response) => {
+    assert.equal(request.url, '/webhook/jarvis-gmail');
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    assert.deepEqual(Object.keys(JSON.parse(body)).sort(), ['prompt', 'timestamp']);
+    assert.equal(request.headers['x-jarvis-webhook-token'], 'fixture-token');
+    response.end(JSON.stringify({ output: 'fixture' }));
+  }, { env: { JARVIS_N8N_WEBHOOK_SECRET_FILE: file } });
+  assert.equal(handle(sender, '/gmail').error.code, 'INVALID_PROMPT');
+  const history = [{ role: 'user', content: 'private' }, { role: 'assistant', content: 'ok' }];
+  assert.equal((await handle(sender, '/gmail from:test@example.org',
+    '12345678-1234-4234-8234-123456789abc', history)).data.output, 'fixture');
+  const unauthenticated = createPromptHandler(rendererUrl, { env: {} });
+  assert.equal(unauthenticated(sender, '/gmail newer_than:1d').error.code, 'INVALID_WEBHOOK_SECRET');
+});
