@@ -154,7 +154,7 @@ async function createWindow() {
   window.webContents.on('will-attach-webview', (event) => event.preventDefault());
   windows.add(window);
   window.once('closed', () => windows.delete(window));
-  const fixture = smoke ? await createChatSmokeFixture() : null;
+  const fixture = smoke ? await createChatSmokeFixture({ restore: smokeRestore }) : null;
   try {
     window.webContents.ipc.handle('send-prompt', fixture?.handler(rendererUrl) ?? createPromptHandler(rendererUrl));
     if (devUrl) await window.loadURL(rendererUrl);
@@ -170,7 +170,8 @@ async function createWindow() {
         }
         check();
       })`);
-      console.log('SMOKE PASS: chat history survived a full restart');
+      await fixture.checkRestored(window.webContents);
+      console.log('SMOKE PASS: restored context, five-exchange window and fresh chat isolation');
     } else if (fixture) await runSmoke(window, fixture);
   } finally {
     await fixture?.close();

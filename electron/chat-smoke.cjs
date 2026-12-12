@@ -3,7 +3,7 @@ const { once } = require('node:events');
 const http = require('node:http');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
 
-async function createChatSmokeFixture() {
+async function createChatSmokeFixture({ restore = false } = {}) {
   const requests = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
@@ -20,9 +20,9 @@ async function createChatSmokeFixture() {
       response.writeHead(400).end();
       return;
     }
-    if (requests.length === 1) return; // Let the client deadline expire.
-    if (requests.length === 2) await reply.promise;
-    if (requests.length === 4) {
+    if (!restore && requests.length === 1) return; // Let the client deadline expire.
+    if (!restore && requests.length === 2) await reply.promise;
+    if (!restore && requests.length === 4) {
       await failure.promise;
       response.writeHead(500).end();
       return;
@@ -37,6 +37,46 @@ async function createChatSmokeFixture() {
       env: { JARVIS_N8N_PORT: String(server.address().port) },
       timeoutMs: 1500,
     }),
+    async checkRestored(contents) {
+      const activeId = await contents.executeJavaScript(
+        "JSON.parse(localStorage.getItem('jarvis.chat-history.v1')).activeId");
+      const exchange = (prompt) => [
+        { role: 'user', content: prompt.slice(0, 1200) },
+        { role: 'assistant', content: 'Jarvis smoke fixture reply' },
+      ];
+      const history = [...exchange('Jarvis smoke fixture prompt'), ...exchange('Jarvis smoke fixture prompt')];
+      async function submit(prompt, count) {
+        await contents.executeJavaScript(`(async () => {
+          const deadline = Date.now() + 5000;
+          async function waitFor(predicate) {
+            while (!predicate()) {
+              if (Date.now() >= deadline) throw new Error('Restart follow-up timed out');
+              await new Promise(resolve => setTimeout(resolve, 30));
+            }
+          }
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === ${count});
+          const input = document.querySelector('textarea');
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(prompt)});
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await waitFor(() => !document.querySelector('.send-button').disabled);
+          input.form.requestSubmit();
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === ${count + 1});
+        })()`);
+        assert.equal(requests.at(-1).prompt, prompt);
+      }
+      for (let turn = 0; turn < 6; turn++) {
+        const prompt = turn === 1 ? 'x'.repeat(1201) : 'Follow-up ' + turn;
+        await submit(prompt, turn + 2);
+        assert.equal(requests.at(-1).conversationId, activeId);
+        assert.deepEqual(requests.at(-1).recentHistory, history.slice(-10));
+        history.push(...exchange(prompt));
+      }
+      await contents.executeJavaScript("document.querySelector('aside .new-chat').click()");
+      await submit('Fresh chat', 0);
+      assert.notEqual(requests.at(-1).conversationId, activeId);
+      assert.deepEqual(requests.at(-1).recentHistory, []);
+      assert.equal(requests.length, 7);
+    },
     async check(contents) {
       const runInComposer = (body) => contents.executeJavaScript(`(async () => {
         async function waitFor(predicate, description) {

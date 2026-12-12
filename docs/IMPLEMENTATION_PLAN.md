@@ -217,6 +217,12 @@ alongside the original conversation memory work from #26. Windows Electron
 smoke checks exercise restored chats across a full process restart and verify
 that a follow-up sends only the active chat's recent context.
 
+On 2026-12-12, the two-launch Windows check passed with six follow-ups,
+the five-exchange window, message truncation and fresh-chat isolation.
+The connected Jarvis Local AI workflow still needs the AI Agent prompt and
+Conversation Memory session key from the export. Preserve its Gmail tool
+and credentials when applying these settings.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
