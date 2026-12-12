@@ -288,11 +288,15 @@ Jarvis history after confirmation. A pending reply disables deletion for
 that chat. Removing the last chat creates a new conversation. Gmail and n8n
 execution records are unaffected.
 
-Carry the intermittent Gmail follow-up regression into Week 3 under existing
-issue [#30](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30).
-The local exact-subject fix passed lookup and no-match tests. A same-chat
-follow-up still generated a bare `subject:` query despite active conversation
-memory. Repeated same-chat recall remains a blocker for W2-05 (#27) and PR #35.
+### Gmail follow-up retest for [#30](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/30)
+The exact-subject lookup and no-match tests passed. An earlier follow-up
+generated an empty `subject:` filter despite active conversation memory.
+On 2026-12-12 the user verified the lookup, summary and correct room
+follow-up in two separate chats. Before the second lookup, the new chat
+correctly reported no demo information without revealing the room.
+The repeated recall and isolation checks passed on the local setup.
+The transcripts do not identify which change fixed the observed behavior.
+Disconnected Gmail and live timeout recovery remain unverified for #27.
 
 ## Broader architecture follow-up
 
