@@ -1,0 +1,122 @@
+{
+  "name": "Jarvis - Search provider trial",
+  "nodes": [
+    {
+      "name": "Manual trial",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "472cfe74-daf3-4f20-a582-775c7fce44a0"
+    },
+    {
+      "name": "Prepare trials",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const scopes = {\n  general: [],\n  nyt: ['nytimes.com'],\n  telegraph: ['telegraph.co.uk'],\n  bbc: ['bbc.com', 'bbc.co.uk'],\n  reuters: ['reuters.com'],\n};\n\nreturn Object.entries(scopes).map(([publisher, domains]) => ({\n  json: {\n    publisher,\n    request: {\n      query: 'artificial intelligence',\n      search_depth: 'basic',\n      max_results: 5,\n      include_answer: false,\n      include_raw_content: false,\n      include_usage: true,\n      ...(domains.length ? { include_domains: domains, include_domains_mode: 'restrict' } : {}),\n    },\n  },\n}));"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "472cfe74-daf3-4f20-a582-775c7fce44a1"
+    },
+    {
+      "name": "Search once per trial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "472cfe74-daf3-4f20-a582-775c7fce44a2",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Inspect ranked links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { URL } = require('url');\nconst { publisher, request } = $('Prepare trials').item.json;\nconst { statusCode, body } = $json;\nconst trial = { publisher, statusCode, samples: [] };\nif (statusCode !== 200 || !Array.isArray(body?.results)) {\n  return { json: { ...trial, status: 'unavailable' } };\n}\n\nconst ranked = body.results.slice(0, request.max_results);\nconst seen = new Set();\nconst rejectedRanks = [];\nfor (const [index, result] of ranked.entries()) {\n  const rank = index + 1;\n  let url;\n  try {\n    if (typeof result?.url !== 'string') throw new Error();\n    url = new URL(result.url);\n  } catch {\n    rejectedRanks.push(rank);\n    continue;\n  }\n  const inScope = !request.include_domains || request.include_domains.some(domain =>\n    url.hostname === domain || url.hostname === 'www.' + domain);\n  if (!inScope || url.protocol !== 'https:' || url.port || url.username || url.password ||\n      (publisher === 'bbc' && !url.pathname.startsWith('/news/'))) {\n    rejectedRanks.push(rank);\n    continue;\n  }\n  url.hash = '';\n  if (seen.has(url.href)) continue;\n  seen.add(url.href);\n  trial.samples.push({\n    rank, url: url.href,\n    title: typeof result.title === 'string' ? result.title.slice(0, 200) : '',\n    snippet: typeof result.content === 'string' ? result.content.slice(0, 300) : '',\n  });\n}\n\nreturn { json: {\n  ...trial, rejectedRanks,\n  status: !ranked.length ? 'empty' : rejectedRanks.length ? 'invalid-results' :\n    trial.samples.length < 2 ? 'insufficient' : 'review',\n  seconds: body.response_time,\n  credits: body.usage?.credits,\n} };"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "472cfe74-daf3-4f20-a582-775c7fce44a3"
+    }
+  ],
+  "connections": {
+    "Manual trial": {
+      "main": [
+        [
+          {
+            "node": "Prepare trials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare trials": {
+      "main": [
+        [
+          {
+            "node": "Search once per trial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search once per trial": {
+      "main": [
+        [
+          {
+            "node": "Inspect ranked links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}

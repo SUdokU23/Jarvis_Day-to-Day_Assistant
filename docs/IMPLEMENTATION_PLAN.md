@@ -298,6 +298,14 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 search
+
+W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on
+`feat/44-web-search` from refreshed main `23af34f`. The [provider trial](SEARCH_TRIAL.md)
+ran against controlled responses in isolated n8n. General search is blocked on live
+provider verification. No publishers are approved. After a successful trial, verify
+bounded article retrieval and redirect handling before connecting chat and citations.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
