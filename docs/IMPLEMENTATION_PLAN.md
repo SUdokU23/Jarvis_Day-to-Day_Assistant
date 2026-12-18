@@ -302,8 +302,9 @@ Disconnected Gmail and live timeout recovery remain unverified for #27.
 
 W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on
 `feat/44-web-search` from refreshed main `23af34f`. The [provider trial](SEARCH_TRIAL.md)
-ran against controlled responses in isolated n8n. General search is blocked on live
-provider verification. No publishers are approved. After a successful trial, verify
+ran against controlled responses in isolated n8n and live Tavily on 2026-12-18.
+General ranking worked, but no restricted trial passed. Search remains blocked
+under #44 until a publisher passes. After a successful trial, verify
 bounded article retrieval and redirect handling before connecting chat and citations.
 
 ## Broader architecture follow-up

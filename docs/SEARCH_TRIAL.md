@@ -33,9 +33,36 @@ the [BBC Technology feed](https://feeds.bbci.co.uk/news/technology/rss.xml) retu
 This supports testing recent headlines separately. Article access remains unverified.
 Do not use the feed as a search fallback.
 
-## Run the pending Tavily trial
+## Live Tavily trial on 2026-12-18
 
-No Tavily credential was available. No live Tavily requests were made.
+The unpublished manual workflow ran once in local n8n with a saved Header Auth
+credential. Five Basic POSTs for “artificial intelligence” returned HTTP 200 and
+used five credits total. Times are provider-reported. No article was fetched.
+
+| Domain restriction | Seconds | Credits | Outcome |
+| --- | ---: | ---: | --- |
+| None | 0.49 | 1 | Five distinct relevant links from three hosts |
+| nytimes.com | 0.90 | 1 | Empty |
+| telegraph.co.uk | 0.89 | 1 | Empty |
+| bbc.com, bbc.co.uk | 0.43 | 1 | All five ranks rejected by URL or news scope checks |
+| reuters.com | 0.91 | 1 | Empty |
+
+General results in provider order, with shortened titles
+
+1. [Understanding Artificial Intelligence](https://mmcalumni.ca/blog/understanding-the-concept-of-artificial-intelligence-exploring-the-capabilities-and-impact-of-ai)
+2. [What is Artificial Intelligence](https://mmcalumni.ca/blog/understanding-artificial-intelligence-unraveling-the-enigma-that-transforms-industries-and-enhances-human-life)
+3. [What Is Artificial Intelligence (AI)?](https://www.builtin.com/artificial-intelligence)
+4. [A Brief Explanation](https://mmcalumni.ca/blog/understanding-artificial-intelligence-a-brief-explanation-of-this-revolutionary-technology)
+5. [Artificial Intelligence Explained](https://searchatlas.com/blog/what-is-artificial-intelligence)
+
+Snippets supplied definitions and examples, with repeated material from one host.
+The report kept rejected ranks only, so the exact BBC rejection reasons are unknown.
+Empty results establish only what happened for this query. No publisher qualified.
+Before another trial, distinguish host, path and malformed URL rejections in the
+report. Keep the publisher restrictions intact.
+
+## Reproducing the Tavily trial
+
 The [free plan](https://docs.tavily.com/documentation/api-credits) lists one credit
 per Basic request. One execution makes five requests. Check remaining free credits
 and disable paid usage first.
