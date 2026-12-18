@@ -127,6 +127,6 @@ execution and item pairing. It does not verify provider behavior or article safe
 Run `node --test electron/*.test.cjs` with Node 24. Tests exercise the exported Code
 nodes, including a two-result cutoff, duplicate URLs, publisher mismatches and failures.
 The [retrieval checks](ARTICLE_RETRIEVAL.md) cover redirects and timeouts separately.
-Synthesis, citation checks and Windows Electron integration remain pending.
+See [synthesis and citation handling](ARTICLE_RETRIEVAL.md#synthesis-and-citations).
 The probe checks URL scope for reporting only. Never
 use these results directly as download or navigation targets.

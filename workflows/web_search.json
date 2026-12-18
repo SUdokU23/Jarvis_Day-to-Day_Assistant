@@ -73,13 +73,82 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nreturn sources.length ? reply('results', sources) : reply('unusable');"
+        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher, request } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
       },
       "position": [
         720,
         0
       ],
       "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc333"
+    },
+    {
+      "name": "Has evidence",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc335",
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!$json.request }}",
+              "value2": true,
+              "operation": "equal"
+            }
+          ]
+        },
+        "combineOperation": "all"
+      }
+    },
+    {
+      "name": "Summarize locally",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc336",
+      "position": [
+        1200,
+        -130
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { ...$json.request, model: 'llama3.2' } }}",
+        "options": {
+          "timeout": 70000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Check citations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc337",
+      "position": [
+        1440,
+        -130
+      ],
+      "parameters": {
+        "jsCode": "const { finishSummary } = require('jarvis-articles');\nconst { sources } = $('Read articles').first().json;\nreturn [{ json: finishSummary($input.first().json, sources) }];"
+      }
     },
     {
       "name": "Return web results",
@@ -91,7 +160,7 @@
         "options": {}
       },
       "position": [
-        960,
+        1680,
         0
       ],
       "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc334"
@@ -132,6 +201,46 @@
       ]
     },
     "Read articles": {
+      "main": [
+        [
+          {
+            "node": "Has evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has evidence": {
+      "main": [
+        [
+          {
+            "node": "Summarize locally",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return web results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize locally": {
+      "main": [
+        [
+          {
+            "node": "Check citations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check citations": {
       "main": [
         [
           {

@@ -61,12 +61,13 @@ test('workflow distinguishes provider errors, empty results and unusable results
   assert.deepEqual(calls, [{ name: 'jarvis-articles', args: { results, limit: 2, publisher: 'techcrunch' } }]);
 });
 
-test('renderer contract rejects forged ranks and hosts and strips URLs and internal metadata', () => {
+test('main rejects forged ranks and hosts and discards internal metadata before binding citations', () => {
   const request = { limit: 2, publisher: 'techcrunch' };
-  const source = { rank: 2, url: 'https://techcrunch.com/2026/12/18/story', text: 'sample', access: 'snippet' };
-  const response = sources => webResult({ kind: 'web', status: 'results', sources }, request);
+  const source = { rank: 2, url: 'https://techcrunch.com/2026/12/18/story', access: 'snippet' };
+  const segments = [{ text: 'Sample claim.', rank: 2 }];
+  const response = sources => webResult({ kind: 'web', status: 'results', sources, segments }, request);
   assert.deepEqual(response([{ ...source, extra: 'sensitive' }]).sources,
-    [{ rank: 2, host: 'techcrunch.com', access: 'snippet', text: 'sample' }]);
+    [{ ...source, host: 'techcrunch.com' }]);
   assert.equal(response([source, source]), null);
   for (const patch of [{ rank: 3 }, { url: 'https://techcrunch.com.evil.org/' }, { url: 'file:///local' },
     { url: 'https://techcrunch.com/category/ai/' },
@@ -80,4 +81,25 @@ test('web results stay out of chat memory and preserve the latest Gmail result',
     { content: '/web private' }, { content: { kind: 'web', status: 'empty', sources: [] } }];
   assert.deepEqual(textMessages(messages), []);
   assert.deepEqual(gmailReply(messages, '1').threads, [thread]);
+});
+
+test('only usable data reaches a fixed, tool-free Ollama request and the workflow checks its reply', async () => {
+  const [branch, model, check] = flow.nodes.slice(4);
+  assert.equal(flow.connections[branch.name].main[1][0].node, 'Return web results');
+  assert.equal(model.parameters.url, 'http://127.0.0.1:11434/api/chat');
+  assert.equal(model.parameters.options.redirect.redirect.followRedirects, false);
+  assert.equal(model.retryOnFail, false);
+  assert.equal(model.parameters.authentication, undefined);
+  const source = { rank: 1, url: 'https://news.org/story', access: 'snippet', text: 'Museum opens at ten.' };
+  const articles = Object.assign(async () => [source], require('../workflows/jarvis-articles/summary.cjs'));
+  const [row] = await collect({ first: () => ({ json: { statusCode: 200, body: { results: [source] } } }) },
+    () => ({ first: () => ({ json: { limit: 1, request: { query: 'Museum hours' } } }) }), () => articles);
+  assert.equal(row.json.request.tools, undefined);
+  assert.equal(row.json.sources[0].text, undefined);
+  const finish = new Function('$input', '$', 'require', check.parameters.jsCode);
+  const run = json => finish({ first: () => ({ json }) }, () => ({ first: () => row }), () => articles)[0].json;
+  assert.equal(run({ error: 'timed out' }).status, 'summary-failed');
+  const segments = [{ text: 'Museum opens at ten.', rank: 1 }];
+  const result = run({ statusCode: 200, body: { done: true, message: { content: JSON.stringify({ segments }) } } });
+  assert.deepEqual(webResult(result, { limit: 1 }).segments, segments);
 });

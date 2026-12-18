@@ -164,8 +164,11 @@ n8n sends the query to Tavily and requests eligible article pages. Do not put
 sensitive information in search terms. The desktop omits the conversation ID,
 timestamp and history. Web exchanges stay out of saved messages and subsequent
 chat context. A web-first conversation uses the generic title **Web search**.
-The preview displays plain-text excerpts and labels snippet-only results.
-Summaries and clickable citations are pending.
+Local Ollama summarizes up to five sources in one to three sentences. Select
+a numbered citation to open its source in your default browser. Source labels
+identify snippet-only evidence and inaccessible articles. Check important claims
+against the linked pages. Jarvis validates citation IDs, but the model can still
+misinterpret a source.
 
 1. Use a dedicated loopback n8n instance with the [article module](docs/ARTICLE_RETRIEVAL.md#integration-contract)
    installed and allowed. The managed launcher does not enable this module.
@@ -173,7 +176,10 @@ Summaries and clickable citations are pending.
    the local Header Auth credential for `X-Jarvis-Webhook-Token` described above.
 3. On **Search Tavily**, bind a separate Header Auth credential for
    `Authorization` with value `Bearer <key>` restricted to `api.tavily.com`.
-   Publish the workflow on the configured n8n instance. Each accepted command
+4. **Summarize locally** uses `llama3.2` at `http://127.0.0.1:11434/api/chat`.
+   If you use another local model, set its name in that node's JSON body.
+   The workflow does not inherit the desktop model setting. Restart the runner
+   after updating the article module, then publish the workflow. Each accepted command
    makes one Basic search with no retry, pagination or replacement queries.
 
 ## Prompt IPC

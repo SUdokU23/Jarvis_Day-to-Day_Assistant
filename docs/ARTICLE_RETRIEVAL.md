@@ -15,7 +15,7 @@ on this runner can call the module. Never allowlist test helpers or enable insec
 runner mode on a shared instance. The managed launcher and personal n8n settings
 have not been changed.
 
-The next step's workflow should supply the original ranked provider array,
+The [web workflow](../workflows/web_search.json) supplies the original ranked provider array,
 the validated limit and the publisher from the user request. Keep the provider
 response separate from those trusted filters. Omit publisher for general search.
 The only accepted restricted value is `techcrunch`. Do not pass an already filtered
@@ -80,5 +80,21 @@ socket destination to the fixture with its own certificate trust. No Tavily call
   third TechCrunch URL returned 403. Full TechCrunch article access remains
   unverified. A successful search result does not guarantee article access.
 
-The chat command, model synthesis, citation controls and end-to-end Electron
-tests are later steps in #44.
+## Synthesis and citations
+
+The workflow calls `prepareSummary` with the query and retrieved items. Only the
+first 500 query characters and up to 1,400 characters of each usable excerpt go
+into the user message, along with rank and access labels. Ollama receives no tools,
+mail, history or separate URL fields. Empty evidence skips the model. The fixed
+loopback request has a 70-second timeout and no retry or redirects.
+
+`finishSummary` checks the structured response and joins claims to original
+source ranks. Invalid replies produce a summary error. Raw excerpts stay out of
+the renderer. The main process rechecks the structure, keeps source URLs in a
+per-window map and supplies random result and citation IDs. Deleting a chat
+releases its results. Reload, renderer loss and window destruction clear the map.
+
+A click checks the current frame, result membership, HTTPS URL, publisher scope
+and public IPv4 answers before handing the URL to the default browser. Browser
+DNS resolution and subsequent redirects are outside Jarvis control. The desktop
+still blocks embedded navigation, images and ordinary Markdown links.

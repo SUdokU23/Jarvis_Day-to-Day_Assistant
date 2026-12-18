@@ -100,6 +100,9 @@ button:disabled { cursor: default; }
 .message.assistant { align-self: start; display: flex; gap: 12px; max-width: 100%; background: #202622; }
 .message.assistant > svg { flex: none; margin-top: 3px; color: #a0e3c4; }
 .markdown { min-width: 0; }
+.citation { color: #a0e3c4; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.citation:hover { color: #d3ffe8; }
+.markdown .web-sources { padding: 0; list-style: none; font-size: .88rem; color: #c6cfc9; }
 .markdown > * + * { margin-top: .7em; }
 .markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 650; line-height: 1.25; }
 .markdown h1 { font-size: 1.5em; }

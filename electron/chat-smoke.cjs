@@ -12,6 +12,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
   await writeFile(tokenFile, 'local-smoke');
   const requests = [];
   const searches = [];
+  const opened = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
   const server = http.createServer(async (request, response) => {
@@ -21,8 +22,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       searches.push(JSON.parse(raw));
       response.end(JSON.stringify({ kind: 'web', status: 'results', sources: [{
         rank: 1, url: 'https://techcrunch.com/2026/12/18/sample', access: 'snippet',
-        text: '<img src="https://example.org/"> private-evidence',
-      }] }));
+      }], segments: [{ rank: 1, text: 'A private-evidence summary.' }] }));
       return;
     }
     if (request.method !== 'POST' || request.url !== '/webhook/jarvis-prompt') {
@@ -50,7 +50,12 @@ async function createChatSmokeFixture({ restore = false } = {}) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   return {
-    handler: (rendererUrl) => createPromptHandler(rendererUrl, {
+    citationOptions: {
+      resolve: async () => ['93.184.216.34'],
+      openExternal: async url => { opened.push(url); },
+    },
+    handler: (rendererUrl, citations) => createPromptHandler(rendererUrl, {
+      citations,
       env: { JARVIS_N8N_PORT: String(server.address().port), JARVIS_N8N_WEBHOOK_SECRET_FILE: tokenFile },
       timeoutMs: 1500,
     }),
@@ -250,7 +255,12 @@ async function createChatSmokeFixture({ restore = false } = {}) {
             /private-query|private-evidence/.test(localStorage.getItem('jarvis.chat-history.v1'))) {
           throw new Error('Unsafe or persisted web exchange');
         }
+        if (await window.jarvis.openCitation('forged', 'https://example.org/')) throw new Error('Forged link opened');
+        web().querySelector('.citation').click();
       `);
+      const deadline = Date.now() + 3000;
+      while (!opened.length && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 30));
+      assert.deepEqual(opened, ['https://techcrunch.com/2026/12/18/sample']);
       assert.deepEqual(searches, [{ terms: 'private-query', limit: 2, publisher: 'techcrunch' }]);
       const loaded = once(contents, 'did-finish-load');
       contents.reload();

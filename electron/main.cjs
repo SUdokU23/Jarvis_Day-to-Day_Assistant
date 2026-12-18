@@ -1,4 +1,5 @@
-const { app, BrowserWindow, dialog, ipcMain, session } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, session, shell } = require('electron');
+const { createCitations } = require('./citations.cjs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { OllamaSidecar } = require('./sidecars.js');
@@ -157,7 +158,12 @@ async function createWindow() {
   window.once('closed', () => windows.delete(window));
   const fixture = smoke ? await createChatSmokeFixture({ restore: smokeRestore }) : null;
   try {
-    window.webContents.ipc.handle('send-prompt', fixture?.handler(rendererUrl) ?? createPromptHandler(rendererUrl));
+    const citations = createCitations(window.webContents, rendererUrl,
+      fixture?.citationOptions ?? { openExternal: url => shell.openExternal(url) });
+    window.webContents.ipc.handle('web:open', citations.open);
+    window.webContents.ipc.handle('web:release', citations.release);
+    window.webContents.ipc.handle('send-prompt',
+      fixture?.handler(rendererUrl, citations) ?? createPromptHandler(rendererUrl, { citations }));
     if (!smoke) {
       window.webContents.ipc.handle('gmail:review', createGmailHandler(rendererUrl, async (detail, reply) => {
         const { response } = await dialog.showMessageBox(window, {
@@ -216,7 +222,7 @@ async function runSmoke(window, fixture) {
       };
     })()`);
     if (security.inlineScriptRan !== Boolean(devUrl) || !security.popupDenied
-        || security.bridgeKeys !== 'getServiceStatus,onServiceStatus,platform,reviewGmail,sendPrompt') {
+        || security.bridgeKeys !== 'getServiceStatus,onServiceStatus,openCitation,platform,releaseCitations,reviewGmail,sendPrompt') {
       throw new Error('Renderer CSP, popup denial or preload surface check failed.');
     }
     const preferences = window.webContents.getLastWebPreferences();

@@ -24,7 +24,7 @@ async function readResponse(body) {
   return JSON.parse(parts.join(''));
 }
 
-async function sendToN8n(url, body, timeoutMs, secret, web = false) {
+async function sendToN8n(url, body, timeoutMs, secret, web) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -50,7 +50,8 @@ async function sendToN8n(url, body, timeoutMs, secret, web = false) {
 
     const result = await readResponse(response.body);
     if (web) {
-      const output = webResult(result, body);
+      const validated = webResult(result, body);
+      const output = validated?.status === 'results' ? web.bindLinks?.(validated) : validated;
       return output ? { success: true, data: { output } }
         : failure('INVALID_RESPONSE', 'The web search workflow returned an invalid response.');
     }
@@ -73,7 +74,7 @@ async function sendToN8n(url, body, timeoutMs, secret, web = false) {
   }
 }
 
-function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_000 } = {}) {
+function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_000, citations } = {}) {
   const port = readN8nPort(env);
   const url = `http://127.0.0.1:${port}/webhook/jarvis-prompt`;
   const secretFile = env.JARVIS_N8N_WEBHOOK_SECRET_FILE;
@@ -115,7 +116,8 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       if (!request) return failure('INVALID_WEB_SEARCH',
         'Use /web [--publisher techcrunch] [--limit N] search terms. Enter a positive whole number for N.');
       if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for web search.');
-      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-web'), request, timeoutMs, secret, true);
+      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-web'), request, timeoutMs, secret,
+        { bindLinks: citations?.begin(request.publisher) });
     }
     const body = { prompt, timestamp: new Date().toISOString() };
     if (/^\/gmail(?:\s|$)/i.test(prompt)) {

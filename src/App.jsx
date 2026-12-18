@@ -151,6 +151,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   function deleteConversation() {
     const { id } = deleteTarget;
     if (inFlight.current.has(id)) return;
+    for (const { content } of conversations.find(chat => chat.id === id).messages) {
+      if (content?.kind === 'web' && content.resultId) window.jarvis.releaseCitations(content.resultId);
+    }
     const remaining = conversations.filter(chat => chat.id !== id);
     if (!remaining.length) remaining.push(createConversation());
     setConversations(remaining);

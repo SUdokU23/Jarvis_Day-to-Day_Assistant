@@ -322,8 +322,21 @@ HTTP 500 from n8n validation. No live Tavily call or personal deployment.
 All 42 desktop tests, seven article tests, the production build and both
 Windows Electron smoke modes passed. Electron logged cache access warnings.
 The fixture checked inert snippets, saved-history exclusion and ordinary chat
-after reload. Next add grounded synthesis and citations, then run full live
-Windows acceptance checks. Time-windowed news belongs to #45.
+after reload. Time-windowed news belongs to #45.
+
+On 2026-12-19, [step 3](ARTICLE_RETRIEVAL.md#synthesis-and-citations) added
+structured Ollama summaries and numbered citations. Isolated n8n with a fixture
+provider, controlled DNS and live llama3.2 returned the expected opening time
+and admission fee with ranks 1 and 2. A separate live Ollama check preserved
+nonconsecutive ranks 1 and 3. No new Tavily searches or personal deployment.
+
+All 46 desktop tests and 11 article tests passed. The production build, both
+Windows Electron smoke modes in fresh profiles and the five-target n8n HTTPS
+fixture passed. Electron checked the exact destination with a mock browser
+opener. Tests cover invalid model replies, inaccessible ranks, wrong frames,
+cross-window and expired links and cancellation during DNS. Next review privacy
+and failure handling, then verify the complete live Windows flow including a
+real browser click. Keep #44 open.
 
 ## Broader architecture follow-up
 
