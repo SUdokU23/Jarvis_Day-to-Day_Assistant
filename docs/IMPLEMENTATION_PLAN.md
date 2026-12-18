@@ -342,8 +342,13 @@ Invalid input now returns a static HTTP 400. Provider and model errors fail clos
 isolated n8n checks passed. The desktop excludes web exchanges from history,
 but n8n 2.48.7 retained the incoming token and query in soft-deleted execution
 rows. The composer warns about query retention. Protect the n8n profile and
-backups. No personal deployment or Tavily calls. Next verify the complete live
-Windows flow including a real browser click. Keep #44 open.
+backups. Step 4 used no personal deployment or Tavily calls.
+
+Step 5 passed [live Windows checks](SMOKE_TESTS.md#live-web-search-on-windows)
+on 2026-12-19. Published the separate web workflow on local n8n. Two Tavily
+Basic searches exercised general and restricted results with local llama3.2.
+Chrome opened a citation. Restart, chat isolation and simulated Gmail cancellation
+passed. Summaries repeated the first source. Keep #44 open for review in PR #49.
 
 ## Broader architecture follow-up
 

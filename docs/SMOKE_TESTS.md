@@ -148,3 +148,25 @@ credentials and no personal profile. It leaves the test profile for inspection.
   A web-first chat kept a generic title. The Gmail fixture still opened the correct
   thread after an intervening search. Switching chats, reloading and restarting
   did not expose the test exchanges. The Electron checks use a mock browser opener.
+
+## Live web search on Windows
+
+On 2026-12-19, the built Electron app at `532bd0c` ran with an isolated desktop
+profile against local n8n 2.48.7, Tavily Basic and Ollama llama3.2. Publishing
+Jarvis Web Search left the four existing workflow versions unchanged. Invalid
+authentication returned 403 and invalid input returned 400.
+
+- `/web artificial intelligence` took about 36 seconds. The summary cited a
+  full article. It repeated similar definitions from the first source.
+- `/web --publisher techcrunch --limit 2 artificial intelligence` took about
+  14 seconds. Both results were from TechCrunch and labeled Snippet only.
+  The summary cited the first result and included sentence fragments. Clicking
+  a citation opened the corresponding TechCrunch article in Chrome.
+- Switching chats cleared the visible web results. The stored chat history
+  contained no test search terms, publisher or citation IDs after restart.
+  Ordinary chat recalled a test word within the chat and omitted it in a new one.
+- The test intercepted the native Gmail confirmation request and returned
+  Cancel. The app showed Send canceled. No email was sent.
+
+The desktop history check does not cover n8n retention. See [Web search
+privacy](#web-search-privacy). Repeating these searches uses provider credits.
