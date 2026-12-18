@@ -305,8 +305,11 @@ W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) s
 ran against controlled responses in isolated n8n and live Tavily on 2026-12-18.
 General ranking and a separate TechCrunch news query passed the provider check.
 Only dated article paths on techcrunch.com qualified. The four original publishers
-remain unavailable. Next verify bounded article retrieval and redirect handling
-before connecting chat and citations. Time-windowed news belongs to #45.
+remain unavailable. [Bounded article retrieval](ARTICLE_RETRIEVAL.md) passed
+the five-target isolated n8n test on 2026-12-18. Live Built In extraction worked.
+TechCrunch refused full article access and requires snippet fallback when available.
+Next connect private web requests through n8n, then add synthesis, citations and
+Windows acceptance checks. Time-windowed news belongs to #45.
 
 ## Broader architecture follow-up
 
