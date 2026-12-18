@@ -1,13 +1,30 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const http = require('node:http');
+const { mkdtemp, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
 
 async function createChatSmokeFixture({ restore = false } = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'jarvis-chat-smoke-'));
+  const tokenFile = join(folder, 'token');
+  await writeFile(tokenFile, 'local-smoke');
   const requests = [];
+  const searches = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
   const server = http.createServer(async (request, response) => {
+    if (request.url === '/webhook/jarvis-web' && request.headers['x-jarvis-webhook-token'] === 'local-smoke') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      searches.push(JSON.parse(raw));
+      response.end(JSON.stringify({ kind: 'web', status: 'results', sources: [{
+        rank: 1, url: 'https://techcrunch.com/2026/12/18/sample', access: 'snippet',
+        text: '<img src="https://example.org/"> private-evidence',
+      }] }));
+      return;
+    }
     if (request.method !== 'POST' || request.url !== '/webhook/jarvis-prompt') {
       response.writeHead(404).end();
       return;
@@ -34,7 +51,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
   await once(server, 'listening');
   return {
     handler: (rendererUrl) => createPromptHandler(rendererUrl, {
-      env: { JARVIS_N8N_PORT: String(server.address().port) },
+      env: { JARVIS_N8N_PORT: String(server.address().port), JARVIS_N8N_WEBHOOK_SECRET_FILE: tokenFile },
       timeoutMs: 1500,
     }),
     async checkRestored(contents) {
@@ -220,6 +237,21 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       assert.equal(requests[3].conversationId, requests[0].conversationId);
       assert.deepEqual(requests[3].recentHistory.map(({ role }) => role), ['user', 'assistant']);
 
+      await runInComposer(`
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input,
+          '/web --limit 2 --publisher techcrunch private-query');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() => input.value.includes('private-query'), 'Web draft missing');
+        await new Promise(requestAnimationFrame);
+        input.form.requestSubmit();
+        const web = () => document.querySelector('[aria-label="Web search results"]');
+        await waitFor(() => web()?.textContent.includes('private-evidence'), 'Search did not render');
+        if (web().querySelector('img, a') || !web().textContent.includes('Snippet only') ||
+            /private-query|private-evidence/.test(localStorage.getItem('jarvis.chat-history.v1'))) {
+          throw new Error('Unsafe or persisted web exchange');
+        }
+      `);
+      assert.deepEqual(searches, [{ terms: 'private-query', limit: 2, publisher: 'techcrunch' }]);
       const loaded = once(contents, 'did-finish-load');
       contents.reload();
       await loaded;
@@ -240,13 +272,14 @@ async function createChatSmokeFixture({ restore = false } = {}) {
         assert.equal(new Date(timestamp).toISOString(), timestamp);
       }
     },
-    close() {
+    async close() {
       reply.resolve();
       failure.resolve();
-      return new Promise((resolve) => {
+      await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();
       });
+      await rm(folder, { recursive: true, force: true });
     },
   };
 }

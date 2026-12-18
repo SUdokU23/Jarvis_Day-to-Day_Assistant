@@ -152,6 +152,30 @@ Only the main process reads the token. Keep credentials, token files, and
 execution exports out of source control.
 [n8n Webhook documentation](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
 
+## Web search preview
+
+Use `/web solar energy`, `/web --limit 2 solar energy` or
+`/web --publisher techcrunch --limit 2 AI startups`. Put flags before the search
+terms. Positive whole numbers above five are capped at five. TechCrunch is the
+only supported publisher. An unsupported filter stops the search locally.
+
+The command sends your terms and filters to local n8n at `/webhook/jarvis-web`.
+n8n sends the query to Tavily and requests eligible article pages. Do not put
+sensitive information in search terms. The desktop omits the conversation ID,
+timestamp and history. Web exchanges stay out of saved messages and subsequent
+chat context. A web-first conversation uses the generic title **Web search**.
+The preview displays plain-text excerpts and labels snippet-only results.
+Summaries and clickable citations are pending.
+
+1. Use a dedicated loopback n8n instance with the [article module](docs/ARTICLE_RETRIEVAL.md#integration-contract)
+   installed and allowed. The managed launcher does not enable this module.
+2. Import [Jarvis Web Search](workflows/web_search.json). On **Jarvis web**, bind
+   the local Header Auth credential for `X-Jarvis-Webhook-Token` described above.
+3. On **Search Tavily**, bind a separate Header Auth credential for
+   `Authorization` with value `Bearer <key>` restricted to `api.tavily.com`.
+   Publish the workflow on the configured n8n instance. Each accepted command
+   makes one Basic search with no retry, pagination or replacement queries.
+
 ## Prompt IPC
 
 `window.jarvis.sendPrompt(prompt, conversationId)` accepts a prompt string and an optional conversation UUID from the Jarvis window.
@@ -160,7 +184,7 @@ Electron trims it, checks the 10,000-character limit, and POSTs
 The port uses the same `JARVIS_N8N_PORT` setting as the n8n supervisor.
 The request has a 120-second deadline and a 1 MiB response limit.
 
-An active workflow should return a non-empty JSON string or a JSON object with a non-empty `output` string.
+The ordinary chat workflow should return a non-empty JSON string or a JSON object with a non-empty `output` string.
 The bridge returns `{success:true,data:{output}}` or
 `{success:false,error:{code,message,retryable}}`. Jarvis does not log prompt
 contents or upstream response bodies.

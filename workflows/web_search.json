@@ -1,0 +1,155 @@
+{
+  "name": "Jarvis Web Search",
+  "nodes": [
+    {
+      "name": "Jarvis web",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jarvis-web",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc330",
+      "webhookId": "c55382ab-d3fc-4ed1-bf17-7bd2fe066738"
+    },
+    {
+      "name": "Validate web search",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\nif (!input || typeof input !== 'object' || Array.isArray(input) ||\n    Object.keys(input).some(key => !['terms', 'limit', 'publisher'].includes(key)) ||\n    typeof input.terms !== 'string' || !input.terms.trim() || input.terms.length > 10000 ||\n    /(?:^|\\s)--/.test(input.terms) ||\n    !Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 5 ||\n    (input.publisher !== undefined && input.publisher !== 'techcrunch')) {\n  throw new Error('Invalid web search request');\n}\nconst { publisher, limit } = input;\nconst request = {\n  query: input.terms.trim(), max_results: limit, search_depth: 'basic',\n  include_answer: false, include_raw_content: false,\n  ...(publisher ? {\n    topic: 'news', include_domains: ['techcrunch.com'], include_domains_mode: 'restrict',\n  } : {}),\n};\nreturn [{ json: { request, limit, ...(publisher && { publisher }) } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc331"
+    },
+    {
+      "name": "Search Tavily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc332",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Read articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nreturn sources.length ? reply('results', sources) : reply('unusable');"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc333"
+    },
+    {
+      "name": "Return web results",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc334"
+    }
+  ],
+  "connections": {
+    "Jarvis web": {
+      "main": [
+        [
+          {
+            "node": "Validate web search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate web search": {
+      "main": [
+        [
+          {
+            "node": "Search Tavily",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Tavily": {
+      "main": [
+        [
+          {
+            "node": "Read articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read articles": {
+      "main": [
+        [
+          {
+            "node": "Return web results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

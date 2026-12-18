@@ -1,4 +1,4 @@
-// Keep complete text exchanges only. Gmail searches and results stay in memory.
+// Keep complete text exchanges only. Gmail and web searches stay in memory.
 export function textMessages(messages) {
   const history = [];
   for (let i = 0; i + 1 < messages.length; i += 2) {

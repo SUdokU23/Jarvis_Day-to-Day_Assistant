@@ -308,7 +308,21 @@ Only dated article paths on techcrunch.com qualified. The four original publishe
 remain unavailable. [Bounded article retrieval](ARTICLE_RETRIEVAL.md) passed
 the five-target isolated n8n test on 2026-12-18. Live Built In extraction worked.
 TechCrunch refused full article access and requires snippet fallback when available.
-Next connect private web requests through n8n, then add synthesis, citations and
+
+On 2026-12-19, [web command routing](../README.md#web-search-preview) reached
+the authenticated n8n workflow on the #44 branch. The desktop sends only terms,
+limit and optional publisher. Results render as session-only plain text.
+Isolated n8n 2.48.7 used fixture credentials, a loopback provider and controlled
+DNS to exercise snippet fallback. Eight entries yielded five or two results.
+Provider requests contained the expected filters and no Jarvis token or chat
+context. Empty and HTTP 429 replies produced distinct states. A bad token
+and an extra history field both stopped before search. The latter returned
+HTTP 500 from n8n validation. No live Tavily call or personal deployment.
+
+All 42 desktop tests, seven article tests, the production build and both
+Windows Electron smoke modes passed. Electron logged cache access warnings.
+The fixture checked inert snippets, saved-history exclusion and ordinary chat
+after reload. Next add grounded synthesis and citations, then run full live
 Windows acceptance checks. Time-windowed news belongs to #45.
 
 ## Broader architecture follow-up
