@@ -48,6 +48,29 @@ test('validated claims keep evidence ranks, snippet labels and inaccessible sour
   assert.equal(finishSummary(reply([]), metadata).status, 'unusable');
 });
 
+test('one AI definition survives across sources with the original citations intact', () => {
+  const metadata = sources.map(s => ({ ...s, access: 'article' }));
+  const definition = 'refers to the development of computer systems that can perform tasks that typically require human intelligence.';
+  const first = { rank: 1, text: 'Artificial Intelligence (AI) ' + definition };
+  const repeated = { rank: 2, text: 'Artificial intelligence, often abbreviated as AI, ' + definition };
+  const detail = { rank: 3, text: 'Artificial intelligence enables machines to learn from experience.' };
+  assert.deepEqual(finishSummary(reply([first, repeated, detail]), metadata),
+    { kind: 'web', status: 'results', segments: [first, detail], sources: metadata });
+  assert.equal(finishSummary(reply([first, repeated]), sources).status, 'summary-failed');
+});
+
+test('remove repeated sentences within one source without losing amounts or negation', () => {
+  const claim = text => ({ rank: 1, text });
+  const fee = claim('Admission costs $10.50.');
+  const different = claim('Admission costs $10.05.');
+  const negative = claim('Admission does not cost $10.50.');
+  const units = [claim('Output is 1 MW.'), claim('Output is 1 mW.')];
+  assert.deepEqual(finishSummary(reply(units), sources).segments, units);
+  assert.deepEqual(finishSummary(reply([fee, different, negative]), sources).segments, [fee, different, negative]);
+  assert.deepEqual(finishSummary(reply([fee, different, claim('  Admission  costs $10.50. ')]), sources).segments,
+    [fee, different]);
+});
+
 test('model failures, tool calls, unsupported ranks and model links fail closed', () => {
   const valid = reply([{ text: 'Cedar opens at 10.', rank: 1 }]).body;
   const invalid = [

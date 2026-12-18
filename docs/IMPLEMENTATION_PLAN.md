@@ -350,6 +350,14 @@ Basic searches exercised general and restricted results with local llama3.2.
 Chrome opened a citation. Restart, chat isolation and simulated Gmail cancellation
 passed. Summaries repeated the first source. Keep #44 open for review in PR #49.
 
+On 2026-12-19 the #44 follow-up prompted for distinct facts and filtered
+repeated sentences after validating every citation. Two new regression tests
+failed before the fix. All 13 module tests, 47 desktop tests and the build
+passed afterward. Replaying the reported AI example as three excerpts with
+local llama3.2 kept one definition and one detail at ranks 1 and 3. The local
+n8n module was updated and readiness returned 200. No new provider request
+was made. Differently worded paraphrases may still repeat an idea.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
