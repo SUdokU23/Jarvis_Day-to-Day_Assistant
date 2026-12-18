@@ -55,6 +55,7 @@ test('workflow distinguishes provider errors, empty results and unusable results
   }
   assert.equal(await run(429, { results: [] }), 'unavailable');
   assert.equal(await run(200, {}), 'unavailable');
+  assert.equal(await run(200, { error: 'provider error', results: [] }), 'unavailable');
   assert.equal(await run(200, { results: [] }), 'empty');
   const results = [{ url: 'https://other.org/' }];
   assert.equal(await run(200, { results, answer: 'ignored' }), 'unusable');

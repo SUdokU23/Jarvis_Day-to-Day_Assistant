@@ -49,7 +49,11 @@ test('validated claims keep evidence ranks, snippet labels and inaccessible sour
 });
 
 test('model failures, tool calls, unsupported ranks and model links fail closed', () => {
+  const valid = reply([{ text: 'Cedar opens at 10.', rank: 1 }]).body;
   const invalid = [
+    { statusCode: 200, body: { ...valid, error: 'model failure' } },
+    { statusCode: 200, body: { ...valid, done_reason: 'error' } },
+    { statusCode: 200, body: { ...valid, message: { ...valid.message, tool_calls: {} } } },
     { statusCode: 500 }, {}, { statusCode: 200, body: { done: true, message: { content: 'bad json' } } },
     { statusCode: 200, body: { done: true, message: { tool_calls: [{}], content: '{"segments":[]}' } } },
     reply([{ rank: 2, text: 'Missing article.' }]), reply([{ rank: 1, text: 'Claim', url: 'https://other.org' }]),

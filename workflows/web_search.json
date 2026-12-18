@@ -30,7 +30,8 @@
         240,
         0
       ],
-      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc331"
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc331",
+      "onError": "continueErrorOutput"
     },
     {
       "name": "Search Tavily",
@@ -73,7 +74,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher, request } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
+        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || body?.error != null || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher, request } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
       },
       "position": [
         720,
@@ -164,6 +165,23 @@
         0
       ],
       "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc334"
+    },
+    {
+      "name": "Reject invalid search",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\":\"Invalid web search request\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "position": [
+        480,
+        220
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc338"
     }
   ],
   "connections": {
@@ -183,6 +201,13 @@
         [
           {
             "node": "Search Tavily",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid search",
             "type": "main",
             "index": 0
           }

@@ -3,6 +3,7 @@ import { ArrowUp, Mic } from 'lucide-react';
 
 export default function ChatInput({ inputRef, draft, pending, error, onChange, onSubmit }) {
   const composing = useRef(false);
+  const web = /^\s*\/web(?:\s|$)/i.test(draft);
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -13,12 +14,16 @@ export default function ChatInput({ inputRef, draft, pending, error, onChange, o
   return (
     <form className="composer-area" onSubmit={onSubmit}>
       {error && <p className="request-error" role="alert">{error}</p>}
+      {web && <p className="web-privacy" id="web-privacy">
+        Tavily receives your search terms. Local n8n may retain them. Leave out sensitive details.
+      </p>}
       <div className="composer">
         <textarea
           ref={inputRef}
           rows={1}
           value={draft}
           aria-label="Message Jarvis"
+          aria-describedby={web ? 'web-privacy' : undefined}
           placeholder="Message Jarvis"
           onChange={(event) => onChange(event.target.value)}
           onCompositionStart={() => { composing.current = true; }}

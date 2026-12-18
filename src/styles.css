@@ -124,6 +124,7 @@ button:disabled { cursor: default; }
 }
 .composer-area { width: min(100%, 800px); margin-inline: auto; padding: 12px 24px 24px; }
 .request-error { margin-bottom: 8px; color: #ffc0b5; }
+.web-privacy { margin-bottom: 10px; font-size: .88rem; color: #c6cfc9; }
 .composer { display: flex; align-items: end; gap: 8px; padding: 8px; border: 1px solid #4b5a50; border-radius: 18px; background: #202622; }
 .composer:focus-within { outline: 2px solid #a0e3c4; outline-offset: 3px; }
 .composer textarea { flex: 1; min-width: 0; min-height: 42px; max-height: min(160px, 30dvh); padding: 9px 10px; resize: none; line-height: 24px; }

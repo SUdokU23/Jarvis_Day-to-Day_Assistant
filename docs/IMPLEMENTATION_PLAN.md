@@ -334,9 +334,16 @@ All 46 desktop tests and 11 article tests passed. The production build, both
 Windows Electron smoke modes in fresh profiles and the five-target n8n HTTPS
 fixture passed. Electron checked the exact destination with a mock browser
 opener. Tests cover invalid model replies, inaccessible ranks, wrong frames,
-cross-window and expired links and cancellation during DNS. Next review privacy
-and failure handling, then verify the complete live Windows flow including a
-real browser click. Keep #44 open.
+cross-window and expired links and cancellation during DNS.
+
+Step 4 on 2026-12-19 covered [privacy and failure handling](SMOKE_TESTS.md#web-search-privacy).
+Invalid input now returns a static HTTP 400. Provider and model errors fail closed.
+47 desktop tests, 11 module tests, build, both Windows smoke modes, restart and
+isolated n8n checks passed. The desktop excludes web exchanges from history,
+but n8n 2.48.7 retained the incoming token and query in soft-deleted execution
+rows. The composer warns about query retention. Protect the n8n profile and
+backups. No personal deployment or Tavily calls. Next verify the complete live
+Windows flow including a real browser click. Keep #44 open.
 
 ## Broader architecture follow-up
 

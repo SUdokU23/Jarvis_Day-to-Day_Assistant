@@ -12,10 +12,19 @@ async function createChatSmokeFixture({ restore = false } = {}) {
   await writeFile(tokenFile, 'local-smoke');
   const requests = [];
   const searches = [];
+  const mail = [];
   const opened = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
   const server = http.createServer(async (request, response) => {
+    if (request.url === '/webhook/jarvis-gmail' && request.headers['x-jarvis-webhook-token'] === 'local-smoke') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      mail.push(JSON.parse(raw));
+      const message = { from: 'fixture', date: '', subject: 'private-mail', snippet: '', body: 'private-body' };
+      response.end(JSON.stringify({ output: JSON.stringify({ status: 'Found one', threads: [[message]] }) }));
+      return;
+    }
     if (request.url === '/webhook/jarvis-web' && request.headers['x-jarvis-webhook-token'] === 'local-smoke') {
       let raw = '';
       for await (const chunk of request) raw += chunk;
@@ -277,6 +286,49 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       `);
       assert.equal(requests[4].conversationId, requests[0].conversationId);
       assert.deepEqual(requests[4].recentHistory, requests[3].recentHistory);
+      await runInComposer(`
+        const origin = document.querySelector('.open-chat[aria-current=true]');
+        document.querySelector('aside .new-chat').click();
+        await waitFor(() => !document.querySelector('.message'), 'New chat inherited prior messages');
+        async function send(command) {
+          const count = document.querySelectorAll('.message.assistant').length;
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, command);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await waitFor(() => !document.querySelector('.send-button').disabled, 'Command not ready');
+          if (Boolean(document.querySelector('#web-privacy')) !== command.startsWith('/web')) {
+            throw new Error('Search privacy notice did not match the command');
+          }
+          input.form.requestSubmit();
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === count + 1,
+            'Missing session-only response');
+        }
+        await send('/web first-private-query');
+        const temporary = document.querySelector('.open-chat[aria-current=true]');
+        if (temporary.textContent.trim() !== 'Web search') throw new Error('Search terms exposed in title');
+        await send('/gmail private-mail');
+        await send('/web --limit 1 second-private-query');
+        await send('/gmail open 1');
+        if (!document.querySelector('.message.assistant:last-of-type details[open]')?.textContent.includes('private-body')) {
+          throw new Error('Web search disrupted Gmail result selection');
+        }
+        const saved = localStorage.getItem('jarvis.chat-history.v1');
+        if (['private-', '/gmail', '/web'].some(marker => saved.includes(marker))) {
+          throw new Error('Private exchange persisted');
+        }
+        origin.click();
+        await waitFor(() => origin.getAttribute('aria-current') === 'true', 'Chat switch failed');
+        if (document.querySelector('.history').textContent.includes('private-')) throw new Error('Cross-chat disclosure');
+        temporary.nextElementSibling.click();
+        await waitFor(() => document.querySelector('.delete-dialog').open, 'Missing delete dialog');
+        document.querySelector('.confirm-delete').click();
+        await waitFor(() => !temporary.isConnected, 'Temporary chat was not deleted');
+      `);
+      assert.equal(mail.length, 1);
+      assert.equal(mail[0].prompt, '/gmail private-mail');
+      assert.deepEqual(searches.slice(1), [
+        { terms: 'first-private-query', limit: 5 }, { terms: 'second-private-query', limit: 1 },
+      ]);
+      assert.equal(requests.length, 5);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);

@@ -46,8 +46,11 @@ function validSegments(segments, sources) {
 function finishSummary(response, sources) {
   const failure = { kind: 'web', status: 'summary-failed', sources: [] };
   const { statusCode, body } = response;
-  if (statusCode !== 200 || body?.done !== true || body.done_reason === 'length' ||
-      body.message?.tool_calls?.length || typeof body.message?.content !== 'string' ||
+  const tools = body?.message?.tool_calls;
+  if (statusCode !== 200 || body?.done !== true || body.error !== undefined ||
+      (body.done_reason !== undefined && body.done_reason !== 'stop') ||
+      (tools !== undefined && (!Array.isArray(tools) || tools.length > 0)) ||
+      typeof body.message?.content !== 'string' ||
       body.message.content.length > 5000) return failure;
   let parsed;
   try {

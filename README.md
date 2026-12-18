@@ -170,6 +170,12 @@ identify snippet-only evidence and inaccessible articles. Check important claims
 against the linked pages. Jarvis validates citation IDs, but the model can still
 misinterpret a source.
 
+**Local retention:** n8n 2.48.7 writes incoming webhook data to its database even
+when saving completed executions is disabled. [The isolated privacy check](docs/SMOKE_TESTS.md#web-search-privacy)
+found search terms and the webhook authentication header in rows marked for
+deletion. Restrict access to the profile and backups. Never share the database
+as a diagnostic attachment. Keep searches free of confidential information.
+
 1. Use a dedicated loopback n8n instance with the [article module](docs/ARTICLE_RETRIEVAL.md#integration-contract)
    installed and allowed. The managed launcher does not enable this module.
 2. Import [Jarvis Web Search](workflows/web_search.json). On **Jarvis web**, bind
