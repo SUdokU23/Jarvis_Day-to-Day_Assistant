@@ -12,6 +12,7 @@ const { createPromptHandler } = require('../electron/prompt-bridge.cjs');
 const { createCitations } = require('../electron/citations.cjs');
 const flow = require('../workflows/web_search.json');
 
+const newsDesktop = process.argv[3];
 const searches = [];
 const summaries = [];
 const fixture = http.createServer(async (req, res) => {
@@ -22,6 +23,11 @@ const fixture = http.createServer(async (req, res) => {
   res.setHeader('content-type', 'application/json');
   if (req.url === '/search') {
     searches.push(call);
+    if (body.query === 'The Telegraph AI') return res.end(JSON.stringify({ results: [{
+      url: 'https://www.telegraph.co.uk/business/2026/12/19/sample/',
+      title: 'AI laboratory opens', published_date: new Date(new Date().setHours(0, 0, 0, 0)).toISOString(),
+      content: 'The new laboratory will support local researchers. The building has two floors.',
+    }] }));
     if (body.query === 'timeout') return;
     if (body.query === 'provider error') return res.end('{"error":"private-error","results":[]}');
     if (body.query === 'refused') return res.writeHead(429).end('{"error":"private-error"}');
@@ -34,7 +40,10 @@ const fixture = http.createServer(async (req, res) => {
   }
   if (req.url !== '/chat') return res.writeHead(404).end();
   summaries.push(call);
-  const { query } = JSON.parse(body.messages[1].content);
+  const { query, topic } = JSON.parse(body.messages[1].content);
+  if (topic === 'AI') return res.end(JSON.stringify({
+    done: true, done_reason: 'stop', message: { content: '{"0":0}' },
+  }));
   if (query === 'slow model') return;
   if (query === 'offline') return res.writeHead(503).end('{"error":"private-error"}');
   const rank = query === 'bad rank' ? 6 : 1;
@@ -80,6 +89,11 @@ async function verify(port, tokenFile) {
 
   const history = [{ role: 'user', content: 'private-notes' }, { role: 'assistant', content: 'gmail-secret' }];
   const id = '12345678-1234-4234-8234-123456789abc';
+  const news = await handle(event, '/news telegraph AI', id, history);
+  assert.equal(news.data?.output.sources[0]?.title, 'AI laboratory opens', JSON.stringify(news));
+  assert.ok(news.data.output.sources[0].citationId);
+  assert.deepEqual(searches.at(-1).body.include_domains, ['telegraph.co.uk']);
+  assert.doesNotMatch(JSON.stringify(summaries.at(-1)), /private-|gmail-secret|local-fixture/);
   for (const [terms, status, limit] of [
     ['timeout', 'unavailable'], ['refused', 'unavailable'], ['provider error', 'unavailable'], ['empty', 'empty'],
     ['model error', 'summary-failed'],
@@ -135,14 +149,16 @@ async function smoke() {
   write('jarvis-articles.js',
     'const { createRetriever } = require(' + JSON.stringify(join(articles, 'retrieve.cjs')) + ');\n' +
     'const retrieve = createRetriever({resolver: () => ({ resolve4: () => ["127.0.0.1"] })});\n' +
-    'module.exports = Object.assign(retrieve, require(' + JSON.stringify(join(articles, 'summary.cjs')) + '));');
+    'module.exports = Object.assign(retrieve, require(' + JSON.stringify(join(articles, 'index.cjs')) + '));');
   const api = 'http://127.0.0.1:' + await listen(fixture);
   flow.id = 'JarvisWebTrial44';
   const provider = flow.nodes.find(n => n.name === 'Search Tavily');
   const model = flow.nodes.find(n => n.name === 'Summarize locally');
   provider.parameters.url = api + '/search';
-  model.parameters.url = api + '/chat';
-  provider.parameters.options.timeout = model.parameters.options.timeout = 750;
+  if (!newsDesktop) {
+    model.parameters.url = api + '/chat';
+    provider.parameters.options.timeout = model.parameters.options.timeout = 750;
+  }
   const credentials = [
     { name: 'X-Jarvis-Webhook-Token', value: 'local-fixture' },
     { name: 'Authorization', value: 'Bearer fixture-key' },
@@ -170,7 +186,15 @@ async function smoke() {
       if (child.exitCode !== null || Date.now() >= deadline) throw new Error('Isolated n8n failed to start');
       await wait(500);
     }
-    await verify(port, write('token', 'local-fixture'));
+    const token = write('token', 'local-fixture');
+    if (newsDesktop) {
+      const { stdout } = await promisify(execFile)(resolve(newsDesktop), [resolve('scripts/news-desktop.cjs'),
+        profile, String(port), token], { windowsHide: true, timeout: 150000 });
+      assert.match(stdout, /NEWS PASS/);
+      console.log(stdout);
+      return;
+    }
+    await verify(port, token);
     const db = new DatabaseSync(join(profile, '.n8n', 'database.sqlite'), { readOnly: true });
     try {
       const active = db.prepare('SELECT count(*) AS n FROM execution_entity WHERE deletedAt IS NULL');

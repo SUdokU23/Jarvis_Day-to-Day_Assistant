@@ -5,3 +5,4 @@ const { prepareSummary, finishSummary } = require('./summary.cjs');
 module.exports = createRetriever();
 module.exports.prepareSummary = prepareSummary;
 module.exports.finishSummary = finishSummary;
+module.exports.news = require('./news.cjs');

@@ -298,6 +298,30 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 publisher news
+
+W4-03 [#45](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/45)
+started 2026-12-19 from refreshed main 23af34f. Branch feat/45-publisher-news
+fast-forwarded to the #49 dependency c9a9fd7 before implementation. Review
+the changes after that commit separately until #49 lands.
+
+Implemented the confirmed question and /news flow for The Telegraph and TechCrunch.
+See README for window and evidence limits. Build, 50 desktop and 13 module tests
+passed. Fixtures cover mixed hosts, duplicate URLs and headlines, missing evidence,
+previous-day and undated results, empty windows, sorting and citation validation.
+Isolated n8n privacy checks passed with 12 fixture searches and eight model calls.
+Soft-deleted rows still retained synthetic webhook data.
+
+Windows Electron with isolated n8n and live local llama3.2 passed the Telegraph
+question with simulated confirmation and a fixture provider. After building, run
+`node scripts/web-privacy-smoke.cjs ../.tools/n8n-2.48.7/node_modules/n8n/bin/n8n node_modules/electron/dist/electron.exe`
+with ELECTRON_RUN_AS_NODE unset. Omit the Electron argument for the privacy suite.
+
+Live availability on 2026-12-19 was limited. Public homepage GETs returned HTTP
+402 for The Telegraph and 403 for TechCrunch. This does not establish Tavily
+coverage. No credits used or personal workflow updated. Live dated search
+acceptance remains pending.
+
 ## Week 4 search
 
 W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on

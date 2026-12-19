@@ -201,20 +201,23 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const prompt = draft.trim();
     if (!prompt || inFlight.current.has(id)) return;
 
+    const question = /^what did (?:the )?(?:telegraph|techcrunch) report\b/i.test(prompt);
+    if (question && !window.confirm('Search with Tavily? This sends the publisher and topic to Tavily.')) return;
+
     const requestId = crypto.randomUUID();
     inFlight.current.add(id);
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
     try {
       const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
-      const web = /^\/web(?:\s|$)/i.test(prompt);
+      const web = question || /^\/(web|news)(?:\s|$)/i.test(prompt);
       const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
       const recentHistory = gmail || web ? [] : textMessages(active.messages).slice(-10).map(({ role, content }) => ({
         role, content: content.slice(0, 1200),
       }));
       let result;
       if (open) result = { success: true };
-      else if (web) result = await sendPrompt(prompt);
+      else if (web) result = await sendPrompt(question ? '/news ' + prompt : prompt);
       else result = await sendPrompt(prompt, id, recentHistory);
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
@@ -306,6 +309,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
                 <div className="welcome-icon"><AudioLines size={31} aria-hidden="true" /></div>
                 <h1>How can I help?</h1>
                 <p>Ask Jarvis or search mail with /gmail subject:"Project update".</p>
+                <p>Try <code>/news telegraph AI today</code> or <code>/news techcrunch</code> for the past 24 hours via Tavily.</p>
                 <p>Search with Tavily using <code>/web --limit 2 solar energy</code> or <code>/web --publisher techcrunch AI</code>.</p>
               </section>
             )}

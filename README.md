@@ -152,12 +152,27 @@ Only the main process reads the token. Keep credentials, token files, and
 execution exports out of source control.
 [n8n Webhook documentation](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
 
+## Publisher news preview
+
+Ask “What did The Telegraph report on AI today?” and confirm the Tavily search,
+or use `/news telegraph AI today` or `/news techcrunch` directly. The default is
+the past 24 hours. Use today or yesterday for local calendar days, or append
+a duration such as `past 6 hours` or `last 3 days` (maximum seven days).
+
+Update both the web workflow and its jarvis-articles module using the setup below.
+The same privacy and retention cautions apply. Jarvis checks up to ten Tavily
+news results from the past week for a dated article URL, publication timestamp
+and optional topic phrase in the title or excerpt. It shows up to five newest
+matches with clickable headlines and one public excerpt sentence chosen by
+local Ollama. Coverage is partial. News searches do not fetch full pages or
+switch outlets. Similar coverage with different wording may appear twice.
+
 ## Web search preview
 
 Use `/web solar energy`, `/web --limit 2 solar energy` or
 `/web --publisher techcrunch --limit 2 AI startups`. Put flags before the search
 terms. Positive whole numbers above five are capped at five. TechCrunch is the
-only supported publisher. An unsupported filter stops the search locally.
+only supported publisher for `/web`. An unsupported filter stops the search locally.
 
 The command sends your terms and filters to local n8n at `/webhook/jarvis-web`.
 n8n sends the query to Tavily and requests eligible article pages. Do not put

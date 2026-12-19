@@ -17,6 +17,29 @@ export default function WebResults({ result }) {
     }
   }
 
+  if (result.coverage) {
+    const { publisher, start, end } = result.coverage;
+    const local = time => new Date(time).toLocaleString();
+    return (
+      <section className="markdown" aria-label="Publisher news">
+        <p><strong>{publisher}</strong> · {local(start)} – {local(end)} (local time)</p>
+        <p>Partial coverage from public search excerpts. Undated and headline-only stories are omitted.</p>
+        {result.status !== 'results' ? <p>{result.status === 'empty'
+          ? 'No matching dated excerpts found in this window.' : messages[result.status]}</p> :
+          result.sources.map((source, i) => (
+            <p key={source.rank}>
+              <button type="button" className="citation" onClick={() => open(source)}>
+                [{source.rank}] {source.title}
+              </button><br />
+              <small>{local(source.published)}</small><br />
+              {result.segments[i].text}
+            </p>
+          ))}
+        {failed && <p role="alert">Could not open this source. Run the search again.</p>}
+      </section>
+    );
+  }
+
   return (
     <section className="markdown" aria-label="Web search results">
       {result.status !== 'results' ? <p>{messages[result.status]}</p> : <>
