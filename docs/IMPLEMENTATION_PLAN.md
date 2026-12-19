@@ -319,8 +319,21 @@ with ELECTRON_RUN_AS_NODE unset. Omit the Electron argument for the privacy suit
 
 Live availability on 2026-12-19 was limited. Public homepage GETs returned HTTP
 402 for The Telegraph and 403 for TechCrunch. This does not establish Tavily
-coverage. No credits used or personal workflow updated. Live dated search
-acceptance remains pending.
+coverage. Those probes did not use Tavily.
+
+On 2026-12-19 Windows Electron submitted two approved Basic Tavily searches
+through isolated local n8n with the #45 workflow, simulated confirmation and
+the configured llama3.2 endpoint. Each provider request restricted the domain
+and searched the past week. Jarvis applied the exact local window before inference.
+
+| Query | Europe/Sofia window | Live HTTP 200 results | Desktop |
+| --- | --- | --- | --- |
+| The Telegraph AI | Dec 19 midnight to 05:19:14 | Zero results | Partial coverage, no dated excerpts, zero links |
+| TechCrunch latest news | Dec 18 05:19:21 to Dec 19 05:19:21 | One category page, /category/security, Dec 17 13:45 UTC | Excluded as outside the window and not an article, zero links |
+
+Both empty states passed. Neither response establishes that the publisher
+posted nothing. Neither reached Ollama. A live qualifying story and rendered
+citation remain unverified. The personal workflow was unchanged.
 
 ## Week 4 search
 
