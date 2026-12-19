@@ -335,6 +335,26 @@ Both empty states passed. Neither response establishes that the publisher
 posted nothing. Neither reached Ollama. A live qualifying story and rendered
 citation remain unverified. The personal workflow was unchanged.
 
+### #45 coverage follow-up, 2026-12-19
+
+Manual testing found that a broad 24-hour TechCrunch search returned nothing
+while a seven-day AI search surfaced a recent Anthropic article. The original
+workflow requested ten candidates for the entire week, regardless of the window.
+Regression tests reproduced the week filter and dropped rank eleven.
+
+The fix asks for up to 20 dated results with a day, week or UTC date range,
+then applies exact local bounds to those results and the same publisher's RSS.
+Fixed feeds use pinned public IPv4, TLS, a five-second deadline, a 1 MiB ceiling
+and no redirects. Both sources use the same headline, date, topic and evidence
+checks. Prefer standalone excerpts and deduplicate before choosing five stories.
+
+Windows Electron, isolated n8n and live llama3.2 with an empty fixture search
+and live RSS rendered five linked TechCrunch stories in 24 hours and one linked
+Telegraph story yesterday. A separate feed check found the reported Anthropic
+story first for TechCrunch yesterday. No new Tavily searches were made.
+Live provider support for the revised filters remains unverified. Feed freshness
+and topic coverage vary. A specific article can fall outside the newest five.
+
 ## Week 4 search
 
 W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on

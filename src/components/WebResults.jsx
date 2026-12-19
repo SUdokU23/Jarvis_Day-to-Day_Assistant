@@ -23,9 +23,9 @@ export default function WebResults({ result }) {
     return (
       <section className="markdown" aria-label="Publisher news">
         <p><strong>{publisher}</strong> · {local(start)} – {local(end)} (local time)</p>
-        <p>Partial coverage from public search excerpts. Undated and headline-only stories are omitted.</p>
+        <p>Partial coverage from search and available publisher feeds. Undated and headline-only stories are omitted.</p>
         {result.status !== 'results' ? <p>{result.status === 'empty'
-          ? 'No matching dated excerpts found in this window.' : messages[result.status]}</p> :
+          ? 'No matching dated excerpts found. The publisher may have more stories than these sources returned.' : messages[result.status]}</p> :
           result.sources.map((source, i) => (
             <p key={source.rank}>
               <button type="button" className="citation" onClick={() => open(source)}>

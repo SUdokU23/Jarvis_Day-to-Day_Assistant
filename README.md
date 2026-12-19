@@ -160,9 +160,11 @@ the past 24 hours. Use today or yesterday for local calendar days, or append
 a duration such as `past 6 hours` or `last 3 days` (maximum seven days).
 
 Update both the web workflow and its jarvis-articles module using the setup below.
-The same privacy and retention cautions apply. Jarvis checks up to ten Tavily
-news results from the past week for a dated article URL, publication timestamp
-and optional topic phrase in the title or excerpt. It shows up to five newest
+The same privacy and retention cautions apply. Each request combines one Basic
+Tavily search (up to 20 dated results) with the selected publisher's public RSS
+feed. The publisher receives a fixed feed request without your topic or credentials.
+Jarvis filters both sources by the exact local window, dated article URL and
+optional topic phrase in the title or excerpt. It shows up to five newest
 matches with clickable headlines and one public excerpt sentence chosen by
 local Ollama. Coverage is partial. News searches do not fetch full pages or
 switch outlets. Similar coverage with different wording may appear twice.

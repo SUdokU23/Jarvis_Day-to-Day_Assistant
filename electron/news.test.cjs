@@ -62,3 +62,49 @@ test('empty windows skip inference, cap after sorting and never substitute anoth
   assert.deepEqual(prepare(entries, all).stories.map(s => s.title),
     [7, 6, 5, 4, 3].map(i => entries[i].title));
 });
+
+test('24-hour searches narrow the provider window and retain a recent article below rank ten', () => {
+  const day = parseNews('/news techcrunch', now);
+  const { request } = search(day, +now);
+  assert.equal(request.time_range, 'day');
+  assert.equal(request.filter_by_published_date, true);
+  assert.equal(request.max_results, 20);
+  assert.equal(search(parseNews('/news techcrunch AI last 7 days', now)).request.time_range, 'week');
+  const yesterday = parseNews('/news telegraph yesterday', now);
+  const dates = search(yesterday, +now).request;
+  assert.equal(dates.start_date, new Date(yesterday.start).toISOString().slice(0, 10));
+  assert.equal(dates.end_date, new Date(yesterday.end + 86400000).toISOString().slice(0, 10));
+  assert.equal(dates.time_range, undefined);
+});
+
+test('recent TechCrunch story survives earlier category results and uses standalone evidence', () => {
+  const day = parseNews('/news techcrunch', now);
+  const category = { ...result(0), url: 'https://techcrunch.com/category/security' };
+  const entry = { ...result(1, 7 * 3600000), title: 'Anthropic expansion | TechCrunch',
+    url: 'https://techcrunch.com/2025/12/18/anthropic-expansion/',
+    content: 'On that front, her company launched a project. Anthropic opened a new research institute in London.' };
+  const batch = prepare([...Array(10).fill(category), entry], day);
+  assert.equal(batch.stories?.[0].title, 'Anthropic expansion');
+  assert.deepEqual(batch.stories[0].sentences, ['Anthropic opened a new research institute in London.']);
+});
+
+test('workflow uses only the requested feed even on empty or failed searches', async () => {
+  const flow = require('../workflows/web_search.json');
+  const code = flow.nodes.find(node => node.name === 'Read articles').parameters.jsCode;
+  const collect = new (async () => {}).constructor('$input', '$', 'require', code);
+  const run = async (statusCode, results, feed) => {
+    const [row] = await collect({ first: () => ({ json: { statusCode, body: { results } } }) }, () => ({ first: () => ({ json: { news } }) }), () => ({
+      news: { prepare },
+      publisherFeed: async publisher => {
+        assert.equal(publisher, 'telegraph');
+        return feed;
+      },
+    }));
+    return row.json;
+  };
+  assert.equal((await run(200, [], [result(1)])).stories[0].title, 'AI project 1');
+  assert.equal((await run(503, [], [result(2)])).stories[0].title, 'AI project 2');
+  assert.equal((await run(503, [], null)).status, 'unavailable');
+  assert.equal((await run(200, [result(3)], null)).stories[0].title, 'AI project 3');
+  assert.equal((await run(200, [], null)).status, 'empty');
+});

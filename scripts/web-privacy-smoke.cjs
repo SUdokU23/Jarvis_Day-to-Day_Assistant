@@ -92,6 +92,8 @@ async function verify(port, tokenFile) {
   const news = await handle(event, '/news telegraph AI', id, history);
   assert.equal(news.data?.output.sources[0]?.title, 'AI laboratory opens', JSON.stringify(news));
   assert.ok(news.data.output.sources[0].citationId);
+  assert.equal(searches.at(-1).body.time_range, 'day');
+  assert.equal(searches.at(-1).body.filter_by_published_date, true);
   assert.deepEqual(searches.at(-1).body.include_domains, ['telegraph.co.uk']);
   assert.doesNotMatch(JSON.stringify(summaries.at(-1)), /private-|gmail-secret|local-fixture/);
   for (const [terms, status, limit] of [
@@ -149,7 +151,8 @@ async function smoke() {
   write('jarvis-articles.js',
     'const { createRetriever } = require(' + JSON.stringify(join(articles, 'retrieve.cjs')) + ');\n' +
     'const retrieve = createRetriever({resolver: () => ({ resolve4: () => ["127.0.0.1"] })});\n' +
-    'module.exports = Object.assign(retrieve, require(' + JSON.stringify(join(articles, 'index.cjs')) + '));');
+    'module.exports = Object.assign(retrieve, require(' + JSON.stringify(join(articles, 'index.cjs')) + '));\n' +
+    'module.exports.publisherFeed = async () => null;');
   const api = 'http://127.0.0.1:' + await listen(fixture);
   flow.id = 'JarvisWebTrial44';
   const provider = flow.nodes.find(n => n.name === 'Search Tavily');
