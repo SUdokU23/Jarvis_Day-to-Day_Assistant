@@ -308,6 +308,42 @@ Disconnected Gmail and live timeout recovery remain unverified for #27.
 
 These need their own issues and acceptance criteria before being treated as committed implementation scope. The architecture mentions `/webhook/prompt`; current #6/#9 explicitly specify `/webhook/jarvis-prompt`, which this milestone uses.
 
+## Week 4 · W4-04 · Local conversation notes (#46)
+
+Implemented on `feat/46-conversation-notes` from refreshed main `23af34f`.
+The renderer saves a single optional note in each existing chat history entry.
+After a successful text exchange it considers only the new user statement.
+There is no second model call, transcript backfill or cross-chat injection.
+Open **Note** in the chat header to review, copy, correct or delete it.
+Deleting a note clears it until a future qualifying exchange. Deleting the
+chat removes both. A pending reply respects intervening edits and deletion.
+
+Try “I prefer short answers. Decision: color is blue. TODO: review slides.”
+Then send “Decision: color is green” and “Done: review slides”.
+Unqualified decisions and preferences each have one slot. Use named subjects
+to retain several. Edited lines stay pinned. Older automatic lines drop off
+at 150 words or 2,000 characters. If pinned lines leave insufficient room,
+the previous note is marked stale and the exchange still saves.
+
+Extraction recognizes explicit English forms in `src/notes.mjs`. It skips
+questions, multiline pastes, unrecognized sentences and common sensitive
+patterns. Tool replies and assistant text never enter extraction. Filters
+can miss unlabeled secrets or reject benign phrases. Avoid entering sensitive
+data. Notes share the local transcript's storage and deletion limitations.
+
+Verification on Windows, 2026-12-19
+
+- Production build and 35 Node tests passed, including six note tests.
+- A temporary hidden Electron 45.3.2 harness used the built UI, sandboxed
+  preload, real prompt bridge, local authenticated n8n and Ollama llama3.2.
+  Send blue, green and green again. Relaunch with the same temporary profile
+  and verify just one green decision. Correct it to gold and add a task.
+  Fill all 150 words manually and verify another task marks the note stale
+  with all ten messages intact. Delete the note while waiting for a reply,
+  verify twelve messages and no note, then add a decision and delete the chat.
+  All passed. The harness omitted service status IPC. The regular built and
+  development smoke tests cover the badges separately.
+
 ## Resume instructions
 
 Read workspace `AGENTS.md` and `MEMORY.md`, then recheck the live issue and any prerequisite PRs. For each issue, fetch origin, switch to `main`, and run `git pull --ff-only origin main`. Branch from that updated `main`, implement and verify, then push and open a draft PR targeting `main`. Preserve the root architecture specification. Do not begin Gmail/search/voice/export work by inferring it from placeholders. Keep main/preload security and owned/external runtime separation intact throughout.

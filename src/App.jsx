@@ -6,6 +6,8 @@ import ChatInput from './components/ChatInput.jsx';
 import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
 import GmailComposer from './components/GmailComposer.jsx';
+import { completeExchange } from './notes.mjs';
+import ConversationNote from './components/ConversationNote.jsx';
 
 function createConversation() {
   return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
@@ -26,6 +28,12 @@ function loadHistory() {
             && ['user', 'assistant'].includes(message.role)))
         || !conversations.some(({ id }) => id === activeId)) {
         return { conversations: [initial], activeId: initial.id, readFailed: true };
+      }
+      for (const chat of conversations) {
+        if (chat.note != null && (!Array.isArray(chat.note.lines)
+          || !chat.note.lines.every(line => typeof line?.text === 'string'))) {
+          chat.note = { lines: [], stale: true };
+        }
       }
       return { conversations, activeId };
     }
@@ -181,11 +189,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     ];
     setConversations((all) => all.map((conversation) => {
       if (conversation.id !== id) return conversation;
-      return {
-        ...conversation,
-        title: conversation.messages.length === 0 && typeof output === 'object' ? 'Gmail' : conversation.messages.length === 0 ? prompt.slice(0, 60) : conversation.title,
-        messages: [...conversation.messages, ...messages],
-      };
+      return completeExchange(conversation, messages, active.note);
     }));
   }
 
@@ -286,6 +290,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
+          <ConversationNote key={active.id} chat={active} onChange={note =>
+            setConversations(all => all.map(chat => chat.id === activeId ? { ...chat, note } : chat))} />
           <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
         {historyError && <p role="status">{historyError}</p>}
@@ -328,7 +334,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
         aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
         <h2 id="delete-title">Delete conversation?</h2>
-        <p id="delete-description">Remove “{deleteTarget?.title}” and its draft from Jarvis on this device? This can’t be undone.</p>
+        <p id="delete-description">Remove “{deleteTarget?.title}”, its note and its draft from Jarvis on this device? This can’t be undone.</p>
         <footer>
           <button type="button" onClick={() => deleteDialog.current.close()}>Cancel</button>
           <button type="button" className="confirm-delete" onClick={deleteConversation}>Delete</button>
