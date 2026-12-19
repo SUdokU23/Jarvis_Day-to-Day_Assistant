@@ -13,15 +13,14 @@ For n8n in Docker Desktop with Ollama running on Windows, use `http://host.docke
 
 The **AI Agent** system message applies to every chat. It reads the model name
 from **Ollama Chat Model** at runtime. Change the model there and match the
-desktop readiness setting. Keep the system message in expression mode and
-leave the user prompt expression unchanged. Temperature is set to zero for
-more consistent introductions.
+desktop readiness setting. Keep the system message and prompt in expression
+mode. Temperature is set to zero.
 
-When upgrading an existing workflow, copy the system message from
+When upgrading an existing workflow, copy both the prompt and system message from
 [base_agent.json](../workflows/base_agent.json) into the tool-free chat agent
 and set the model temperature to zero. If your deployment routes mail to a
-separate agent, apply this to **General Chat** and retain its existing recall
-instructions. Preserve routing, credentials, webhook authentication and the
+separate agent, apply this to **General Chat** only. The prompt handles recall.
+Preserve routing, credentials, webhook authentication and the
 mail agent's tool instructions. Publish the edited workflow.
 
 Ask “Who are you?” and “How can you help?” in fresh chats and repeat after
@@ -36,6 +35,15 @@ For an existing deployment, apply the exported **AI Agent** prompt expression an
 Jarvis saves chat IDs and completed exchanges in local Electron browser storage. The production renderer and Vite development renderer have separate storage. On startup, Jarvis restores the saved chats and the last active chat. A new chat gets a new UUID.
 
 The desktop sends up to five recent exchanges with each prompt, capped at 1,200 characters per message. The workflow adds this transcript to the model input and scopes its memory node to the execution. Context can therefore be restored even after n8n restarts. Callers that omit `recentHistory` still use the five-exchange Simple Memory window for a valid conversation UUID. Restarting n8n clears that in-memory context. [n8n Simple Memory documentation](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.memorybufferwindow/)
+
+For ordinary follow-ups the prompt separates quoted history from the current
+message. Short explicit updates such as “TODO: Prepare the presentation.”
+skip the transcript to avoid repeating earlier replies. Direct identity and
+help questions get an introduction cue. Personal recall questions use prior
+user statements, newest first. “What was my latest decision?” selects the
+last explicit Decision entry in the window. Topic-specific questions retain
+other choices, so the model can still confuse their order. The workflow
+does not read saved conversation notes or complete tasks on your behalf.
 
 This workflow stores chat prompts and replies. Keep Gmail credentials and raw mailbox responses in the separate Gmail workflow. Pass only the information needed for a user-facing answer when connecting Gmail to the assistant.
 

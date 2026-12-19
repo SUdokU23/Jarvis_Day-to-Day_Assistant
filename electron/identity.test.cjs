@@ -16,3 +16,45 @@ test('chat identity uses the connected model and stays separate from user input'
   assert.ok(!Object.values(workflow.connections).some(connection =>
     connection.ai_tool?.flat().some(edge => edge.node === agent.name)));
 });
+
+const { text, options } = workflow.nodes.find(node => node.name === 'AI Agent').parameters;
+const render = require('node:vm').runInNewContext('($json) => (' + text.slice(3, -2) + ')');
+const recentHistory = [
+  { role: 'user', content: 'Decision: We will use MongoDB.' },
+  { role: 'assistant', content: "I'm Jarvis. I should correct my previous response." },
+];
+
+test('standalone updates keep the exact new request without repeating earlier replies', () => {
+  for (const prompt of ['I prefer short and concise answers.', 'Decision: Use Redis.',
+    'TODO: Prepare the presentation.', 'Task: Review the database schema.', 'Done: Review slides']) {
+    assert.equal(render({ body: { prompt, recentHistory } }), prompt);
+  }
+  assert.doesNotMatch(options.systemMessage, /I'm Jarvis/i);
+});
+
+test('follow-ups retain quoted context while personal recall uses user statements', () => {
+  const prompt = 'Please shorten that.';
+  assert.equal(render({ body: { prompt } }), prompt);
+  const followup = render({ body: { prompt, recentHistory } });
+  assert.ok(followup.includes(JSON.stringify(recentHistory)));
+  assert.ok(followup.endsWith('Current user message:\n' + prompt));
+  const recall = render({ body: { prompt: 'What was my decision?', recentHistory } });
+  assert.match(recall, /MongoDB/);
+  assert.doesNotMatch(recall, /I should/);
+});
+
+test('latest decision uses the last explicit choice, while a topic question keeps context', () => {
+  const history = recentHistory.concat(
+    { role: 'user', content: 'Decision: Use Redis.' },
+    { role: 'assistant', content: 'Decision: Use PostgreSQL.' },
+    { role: 'user', content: 'TODO: review slides' },
+  );
+  const ask = prompt => render({ body: { prompt, recentHistory: history } });
+  const latest = ask('What was my latest decision?');
+  assert.match(latest, /Redis/);
+  assert.doesNotMatch(latest, /MongoDB|PostgreSQL/);
+  assert.match(ask('What was my last database decision?'), /MongoDB/);
+  assert.match(ask('How can you help me with that?'), /review slides/);
+  assert.doesNotMatch(ask('How can you help me?'), /review slides/);
+  assert.match(ask('Decision: Should we change that?'), /review slides/);
+});
