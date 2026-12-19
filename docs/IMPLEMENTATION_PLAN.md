@@ -319,6 +319,32 @@ its introduction. A second workflow with a test model name changed only
 the name in the captured instruction. No second model was installed.
 The existing personal n8n workflow was left unchanged.
 
+### W4-01 follow-up · Current chat request (2026-12-19)
+
+Branch `fix/43-current-turn` starts at refreshed main `23af34f` and includes
+the identity prerequisite from open PR #48 (`a4b2fe8`). Review that PR first.
+The [chat workflow](N8N_WORKFLOW.md#jarvis-identity) now handles standalone
+updates separately from quoted follow-up context. The changes apply to the
+tool-free agent only.
+
+The original Windows Electron replay against local n8n reproduced the
+MongoDB correction in response to “TODO: Prepare the presentation.” Both
+new prompt regression tests failed against the earlier export. All 33 Node
+tests passed after the fix, including an additional decision recall test.
+Isolated n8n 2.48.7 with llama3.2 at temperature zero passed the six reported
+turns, latest decision, identity, help, model and code word checks.
+“What was my latest decision?” returned Redis. A topic-specific variant
+asking for the latest database decision produced older choices in trials.
+The prompt keeps the full set of user statements for topic questions because
+the most recent choice may concern a different subject.
+
+After backing up both versions, updated only the General Chat prompt and
+system message on the local workflow. Compared the published export with
+the expected nodes, connections and settings. The live authenticated webhook
+passed the same 12 checks through the built #46 renderer, preload and bridge
+in a temporary Windows Electron profile, including code word recall after
+reload. No service restart or live mailbox operation was needed.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
