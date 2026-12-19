@@ -6,6 +6,7 @@ import ChatInput from './components/ChatInput.jsx';
 import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
 import GmailComposer from './components/GmailComposer.jsx';
+import WebResults from './components/WebResults.jsx';
 import { completeExchange } from './notes.mjs';
 import NotePicker from './components/NotePicker.jsx';
 import ConversationNote from './components/ConversationNote.jsx';
@@ -163,6 +164,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   function deleteConversation() {
     const { id } = deleteTarget;
     if (inFlight.current.has(id)) return;
+    for (const { content } of conversations.find(chat => chat.id === id).messages) {
+      if (content?.kind === 'web' && content.resultId) window.jarvis.releaseCitations(content.resultId);
+    }
     const remaining = conversations.filter(chat => chat.id !== id);
     if (!remaining.length) remaining.push(createConversation());
     setConversations(remaining);
@@ -211,11 +215,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     let error;
     try {
       const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
+      const web = /^\/web(?:\s|$)/i.test(prompt);
       const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
-      const recentHistory = textMessages(active.messages).slice(-10).map(({ role, content }) => ({
+      const recentHistory = gmail || web ? [] : textMessages(active.messages).slice(-10).map(({ role, content }) => ({
         role, content: content.slice(0, 1200),
       }));
-      const result = open ? { success: true } : await sendPrompt(prompt, id, prompt.startsWith('/') ? [] : recentHistory,
+      let result;
+      if (open) result = { success: true };
+      else if (web) result = await sendPrompt(prompt);
+      else result = await sendPrompt(prompt, id, prompt.startsWith('/') ? [] : recentHistory,
         prompt.startsWith('/') ? undefined : source?.note.lines.map(line => line.text).join('\n'));
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
@@ -309,13 +317,15 @@ export default function App({ sendPrompt = unavailablePrompt }) {
                 <div className="welcome-icon"><AudioLines size={31} aria-hidden="true" /></div>
                 <h1>How can I help?</h1>
                 <p>Ask Jarvis or search mail with /gmail subject:"Project update".</p>
+                <p>Search with Tavily using <code>/web --limit 2 solar energy</code> or <code>/web --publisher techcrunch AI</code>.</p>
               </section>
             )}
             {active.messages.map((message) => (
               <article key={message.id} className={`message ${message.role}`} aria-label={message.role === 'user' ? 'You' : 'Jarvis'}>
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
-                  {typeof message.content === 'object' ? <GmailResults result={message.content} onReply={setMail} /> :
+                  {message.content?.kind === 'web' ? <WebResults result={message.content} /> :
+                    typeof message.content === 'object' ? <GmailResults result={message.content} onReply={setMail} /> :
                     <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>

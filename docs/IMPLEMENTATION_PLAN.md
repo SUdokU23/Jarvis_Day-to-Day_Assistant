@@ -298,6 +298,66 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 search
+
+W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on
+`feat/44-web-search` from refreshed main `23af34f`. The [provider trial](SEARCH_TRIAL.md)
+ran against controlled responses in isolated n8n and live Tavily on 2026-12-18.
+General ranking and a separate TechCrunch news query passed the provider check.
+Only dated article paths on techcrunch.com qualified. The four original publishers
+remain unavailable. [Bounded article retrieval](ARTICLE_RETRIEVAL.md) passed
+the five-target isolated n8n test on 2026-12-18. Live Built In extraction worked.
+TechCrunch refused full article access and requires snippet fallback when available.
+
+On 2026-12-19, [web command routing](../README.md#web-search-preview) reached
+the authenticated n8n workflow on the #44 branch. The desktop sends only terms,
+limit and optional publisher. Results render as session-only plain text.
+Isolated n8n 2.48.7 used fixture credentials, a loopback provider and controlled
+DNS to exercise snippet fallback. Eight entries yielded five or two results.
+Provider requests contained the expected filters and no Jarvis token or chat
+context. Empty and HTTP 429 replies produced distinct states. A bad token
+and an extra history field both stopped before search. The latter returned
+HTTP 500 from n8n validation. No live Tavily call or personal deployment.
+
+All 42 desktop tests, seven article tests, the production build and both
+Windows Electron smoke modes passed. Electron logged cache access warnings.
+The fixture checked inert snippets, saved-history exclusion and ordinary chat
+after reload. Time-windowed news belongs to #45.
+
+On 2026-12-19, [step 3](ARTICLE_RETRIEVAL.md#synthesis-and-citations) added
+structured Ollama summaries and numbered citations. Isolated n8n with a fixture
+provider, controlled DNS and live llama3.2 returned the expected opening time
+and admission fee with ranks 1 and 2. A separate live Ollama check preserved
+nonconsecutive ranks 1 and 3. No new Tavily searches or personal deployment.
+
+All 46 desktop tests and 11 article tests passed. The production build, both
+Windows Electron smoke modes in fresh profiles and the five-target n8n HTTPS
+fixture passed. Electron checked the exact destination with a mock browser
+opener. Tests cover invalid model replies, inaccessible ranks, wrong frames,
+cross-window and expired links and cancellation during DNS.
+
+Step 4 on 2026-12-19 covered [privacy and failure handling](SMOKE_TESTS.md#web-search-privacy).
+Invalid input now returns a static HTTP 400. Provider and model errors fail closed.
+47 desktop tests, 11 module tests, build, both Windows smoke modes, restart and
+isolated n8n checks passed. The desktop excludes web exchanges from history,
+but n8n 2.48.7 retained the incoming token and query in soft-deleted execution
+rows. The composer warns about query retention. Protect the n8n profile and
+backups. Step 4 used no personal deployment or Tavily calls.
+
+Step 5 passed [live Windows checks](SMOKE_TESTS.md#live-web-search-on-windows)
+on 2026-12-19. Published the separate web workflow on local n8n. Two Tavily
+Basic searches exercised general and restricted results with local llama3.2.
+Chrome opened a citation. Restart, chat isolation and simulated Gmail cancellation
+passed. Summaries repeated the first source. Keep #44 open for review in PR #49.
+
+On 2026-12-19 the #44 follow-up prompted for distinct facts and filtered
+repeated sentences after validating every citation. Two new regression tests
+failed before the fix. All 13 module tests, 47 desktop tests and the build
+passed afterward. Replaying the reported AI example as three excerpts with
+local llama3.2 kept one definition and one detail at ranks 1 and 3. The local
+n8n module was updated and readiness returned 200. No new provider request
+was made. Differently worded paraphrases may still repeat an idea.
+
 ## Week 4 identity
 
 [W4-01 #43](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/43)

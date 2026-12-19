@@ -1,13 +1,39 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const http = require('node:http');
+const { mkdtemp, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
 
 async function createChatSmokeFixture({ restore = false } = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'jarvis-chat-smoke-'));
+  const tokenFile = join(folder, 'token');
+  await writeFile(tokenFile, 'local-smoke');
   const requests = [];
+  const searches = [];
+  const mail = [];
+  const opened = [];
   const reply = Promise.withResolvers();
   const failure = Promise.withResolvers();
   const server = http.createServer(async (request, response) => {
+    if (request.url === '/webhook/jarvis-gmail' && request.headers['x-jarvis-webhook-token'] === 'local-smoke') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      mail.push(JSON.parse(raw));
+      const message = { from: 'fixture', date: '', subject: 'private-mail', snippet: '', body: 'private-body' };
+      response.end(JSON.stringify({ output: JSON.stringify({ status: 'Found one', threads: [[message]] }) }));
+      return;
+    }
+    if (request.url === '/webhook/jarvis-web' && request.headers['x-jarvis-webhook-token'] === 'local-smoke') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      searches.push(JSON.parse(raw));
+      response.end(JSON.stringify({ kind: 'web', status: 'results', sources: [{
+        rank: 1, url: 'https://techcrunch.com/2026/12/18/sample', access: 'snippet',
+      }], segments: [{ rank: 1, text: 'A private-evidence summary.' }] }));
+      return;
+    }
     if (request.method !== 'POST' || request.url !== '/webhook/jarvis-prompt') {
       response.writeHead(404).end();
       return;
@@ -33,8 +59,13 @@ async function createChatSmokeFixture({ restore = false } = {}) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   return {
-    handler: (rendererUrl) => createPromptHandler(rendererUrl, {
-      env: { JARVIS_N8N_PORT: String(server.address().port) },
+    citationOptions: {
+      resolve: async () => ['93.184.216.34'],
+      openExternal: async url => { opened.push(url); },
+    },
+    handler: (rendererUrl, citations) => createPromptHandler(rendererUrl, {
+      citations,
+      env: { JARVIS_N8N_PORT: String(server.address().port), JARVIS_N8N_WEBHOOK_SECRET_FILE: tokenFile },
       timeoutMs: 1500,
     }),
     async checkRestored(contents) {
@@ -245,6 +276,26 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       assert.equal(requests[3].conversationId, requests[0].conversationId);
       assert.deepEqual(requests[3].recentHistory.map(({ role }) => role), ['user', 'assistant']);
 
+      await runInComposer(`
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input,
+          '/web --limit 2 --publisher techcrunch private-query');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() => input.value.includes('private-query'), 'Web draft missing');
+        await new Promise(requestAnimationFrame);
+        input.form.requestSubmit();
+        const web = () => document.querySelector('[aria-label="Web search results"]');
+        await waitFor(() => web()?.textContent.includes('private-evidence'), 'Search did not render');
+        if (web().querySelector('img, a') || !web().textContent.includes('Snippet only') ||
+            /private-query|private-evidence/.test(localStorage.getItem('jarvis.chat-history.v1'))) {
+          throw new Error('Unsafe or persisted web exchange');
+        }
+        if (await window.jarvis.openCitation('forged', 'https://example.org/')) throw new Error('Forged link opened');
+        web().querySelector('.citation').click();
+      `);
+      const deadline = Date.now() + 3000;
+      while (!opened.length && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 30));
+      assert.deepEqual(opened, ['https://techcrunch.com/2026/12/18/sample']);
+      assert.deepEqual(searches, [{ terms: 'private-query', limit: 2, publisher: 'techcrunch' }]);
       const loaded = once(contents, 'did-finish-load');
       contents.reload();
       await loaded;
@@ -260,18 +311,62 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       `);
       assert.equal(requests[4].conversationId, requests[0].conversationId);
       assert.deepEqual(requests[4].recentHistory, requests[3].recentHistory);
+      await runInComposer(`
+        const origin = document.querySelector('.open-chat[aria-current=true]');
+        document.querySelector('aside .new-chat').click();
+        await waitFor(() => !document.querySelector('.message'), 'New chat inherited prior messages');
+        async function send(command) {
+          const count = document.querySelectorAll('.message.assistant').length;
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, command);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await waitFor(() => !document.querySelector('.send-button').disabled, 'Command not ready');
+          if (Boolean(document.querySelector('#web-privacy')) !== command.startsWith('/web')) {
+            throw new Error('Search privacy notice did not match the command');
+          }
+          input.form.requestSubmit();
+          await waitFor(() => document.querySelectorAll('.message.assistant').length === count + 1,
+            'Missing session-only response');
+        }
+        await send('/web first-private-query');
+        const temporary = document.querySelector('.open-chat[aria-current=true]');
+        if (temporary.textContent.trim() !== 'Web search') throw new Error('Search terms exposed in title');
+        await send('/gmail private-mail');
+        await send('/web --limit 1 second-private-query');
+        await send('/gmail open 1');
+        if (!document.querySelector('.message.assistant:last-of-type details[open]')?.textContent.includes('private-body')) {
+          throw new Error('Web search disrupted Gmail result selection');
+        }
+        const saved = localStorage.getItem('jarvis.chat-history.v1');
+        if (['private-', '/gmail', '/web'].some(marker => saved.includes(marker))) {
+          throw new Error('Private exchange persisted');
+        }
+        origin.click();
+        await waitFor(() => origin.getAttribute('aria-current') === 'true', 'Chat switch failed');
+        if (document.querySelector('.history').textContent.includes('private-')) throw new Error('Cross-chat disclosure');
+        temporary.nextElementSibling.click();
+        await waitFor(() => document.querySelector('.delete-dialog').open, 'Missing delete dialog');
+        document.querySelector('.confirm-delete').click();
+        await waitFor(() => !temporary.isConnected, 'Temporary chat was not deleted');
+      `);
+      assert.equal(mail.length, 1);
+      assert.equal(mail[0].prompt, '/gmail private-mail');
+      assert.deepEqual(searches.slice(1), [
+        { terms: 'first-private-query', limit: 5 }, { terms: 'second-private-query', limit: 1 },
+      ]);
+      assert.equal(requests.length, 5);
       for (const { prompt, timestamp } of requests) {
         assert.equal(prompt, 'Jarvis smoke fixture prompt');
         assert.equal(new Date(timestamp).toISOString(), timestamp);
       }
     },
-    close() {
+    async close() {
       reply.resolve();
       failure.resolve();
-      return new Promise((resolve) => {
+      await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();
       });
+      await rm(folder, { recursive: true, force: true });
     },
   };
 }

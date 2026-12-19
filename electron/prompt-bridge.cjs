@@ -1,5 +1,6 @@
 const { readN8nPort } = require('./n8n.cjs');
 const { readFileSync } = require('node:fs');
+const { parseWebCommand, webResult } = require('./web-search.cjs');
 
 const MAX_PROMPT_LENGTH = 10_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
@@ -23,7 +24,7 @@ async function readResponse(body) {
   return JSON.parse(parts.join(''));
 }
 
-async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, secret, backgroundNote) {
+async function sendToN8n(url, body, timeoutMs, secret, web) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -32,7 +33,7 @@ async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, 
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ prompt, timestamp: new Date().toISOString(), conversationId, recentHistory, backgroundNote }),
+      body: JSON.stringify(body),
       redirect: 'manual',
       signal: controller.signal,
     });
@@ -48,6 +49,12 @@ async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, 
     }
 
     const result = await readResponse(response.body);
+    if (web) {
+      const validated = webResult(result, body);
+      const output = validated?.status === 'results' ? web.bindLinks?.(validated) : validated;
+      return output ? { success: true, data: { output } }
+        : failure('INVALID_RESPONSE', 'The web search workflow returned an invalid response.');
+    }
     const output = typeof result === 'string' ? result : result?.output;
     if (typeof output === 'string' && output.trim()) {
       return { success: true, data: { output } };
@@ -67,7 +74,7 @@ async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, 
   }
 }
 
-function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_000 } = {}) {
+function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_000, citations } = {}) {
   const port = readN8nPort(env);
   const url = `http://127.0.0.1:${port}/webhook/jarvis-prompt`;
   const secretFile = env.JARVIS_N8N_WEBHOOK_SECRET_FILE;
@@ -104,10 +111,19 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
     if (secretFile && !/^[\x21-\x7e]{1,256}$/.test(secret)) {
       return failure('INVALID_WEBHOOK_SECRET', 'Set the Jarvis webhook secret file to a valid token and restart Jarvis.');
     }
+    if (/^\/web(?:\s|$)/i.test(prompt)) {
+      const request = parseWebCommand(prompt);
+      if (!request) return failure('INVALID_WEB_SEARCH',
+        'Use /web [--publisher techcrunch] [--limit N] search terms. Enter a positive whole number for N.');
+      if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for web search.');
+      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-web'), request, timeoutMs, secret,
+        { bindLinks: citations?.begin(request.publisher) });
+    }
+    const body = { prompt, timestamp: new Date().toISOString() };
     if (/^\/gmail(?:\s|$)/i.test(prompt)) {
       if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for Gmail.');
       if (prompt.length === 6) return failure('INVALID_PROMPT', 'Enter a Gmail query after /gmail.');
-      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-gmail'), prompt, undefined, undefined, timeoutMs, secret);
+      return sendToN8n(url.replace('jarvis-prompt', 'jarvis-gmail'), body, timeoutMs, secret);
     }
     // Tool commands must never inherit an attached note or chat transcript.
     if (prompt.startsWith('/')) {
@@ -120,7 +136,7 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       return failure('INVALID_NOTE', 'Detach the note and try again.');
     }
     const context = recentHistory?.map(({ role, content }) => ({ role, content }));
-    return sendToN8n(url, prompt, conversationId, context, timeoutMs, secret, backgroundNote);
+    return sendToN8n(url, { ...body, conversationId, recentHistory: context, backgroundNote }, timeoutMs, secret);
   };
 }
 

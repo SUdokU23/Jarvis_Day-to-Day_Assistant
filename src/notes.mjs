@@ -74,7 +74,8 @@ export function completeExchange(chat, messages, originalNote) {
   const tool = typeof reply.content !== 'string';
   return {
     ...chat,
-    title: chat.messages.length ? chat.title : tool ? 'Gmail' : user.content.slice(0, 60),
+    title: chat.messages.length ? chat.title : !tool ? user.content.slice(0, 60)
+      : reply.content.kind === 'web' ? 'Web search' : 'Gmail',
     messages: [...chat.messages, ...messages],
     // An edit or deletion while the reply was pending wins over this update.
     note: tool || chat.note !== originalNote ? chat.note : refreshNote(chat.note, user.content),

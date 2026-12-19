@@ -1,0 +1,289 @@
+{
+  "name": "Jarvis Web Search",
+  "nodes": [
+    {
+      "name": "Jarvis web",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jarvis-web",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc330",
+      "webhookId": "c55382ab-d3fc-4ed1-bf17-7bd2fe066738"
+    },
+    {
+      "name": "Validate web search",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\nif (!input || typeof input !== 'object' || Array.isArray(input) ||\n    Object.keys(input).some(key => !['terms', 'limit', 'publisher'].includes(key)) ||\n    typeof input.terms !== 'string' || !input.terms.trim() || input.terms.length > 10000 ||\n    /(?:^|\\s)--/.test(input.terms) ||\n    !Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 5 ||\n    (input.publisher !== undefined && input.publisher !== 'techcrunch')) {\n  throw new Error('Invalid web search request');\n}\nconst { publisher, limit } = input;\nconst request = {\n  query: input.terms.trim(), max_results: limit, search_depth: 'basic',\n  include_answer: false, include_raw_content: false,\n  ...(publisher ? {\n    topic: 'news', include_domains: ['techcrunch.com'], include_domains_mode: 'restrict',\n  } : {}),\n};\nreturn [{ json: { request, limit, ...(publisher && { publisher }) } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc331",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Search Tavily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc332",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Read articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || body?.error != null || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher, request } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc333"
+    },
+    {
+      "name": "Has evidence",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc335",
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!$json.request }}",
+              "value2": true,
+              "operation": "equal"
+            }
+          ]
+        },
+        "combineOperation": "all"
+      }
+    },
+    {
+      "name": "Summarize locally",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc336",
+      "position": [
+        1200,
+        -130
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { ...$json.request, model: 'llama3.2' } }}",
+        "options": {
+          "timeout": 70000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Check citations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc337",
+      "position": [
+        1440,
+        -130
+      ],
+      "parameters": {
+        "jsCode": "const { finishSummary } = require('jarvis-articles');\nconst { sources } = $('Read articles').first().json;\nreturn [{ json: finishSummary($input.first().json, sources) }];"
+      }
+    },
+    {
+      "name": "Return web results",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc334"
+    },
+    {
+      "name": "Reject invalid search",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\":\"Invalid web search request\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "position": [
+        480,
+        220
+      ],
+      "id": "ab5e9d8b-2e51-46a1-a36f-66a11aecc338"
+    }
+  ],
+  "connections": {
+    "Jarvis web": {
+      "main": [
+        [
+          {
+            "node": "Validate web search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate web search": {
+      "main": [
+        [
+          {
+            "node": "Search Tavily",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Tavily": {
+      "main": [
+        [
+          {
+            "node": "Read articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read articles": {
+      "main": [
+        [
+          {
+            "node": "Has evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has evidence": {
+      "main": [
+        [
+          {
+            "node": "Summarize locally",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return web results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize locally": {
+      "main": [
+        [
+          {
+            "node": "Check citations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check citations": {
+      "main": [
+        [
+          {
+            "node": "Return web results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

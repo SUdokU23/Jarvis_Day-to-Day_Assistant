@@ -166,6 +166,64 @@ test('routes Gmail only to the authenticated Gmail webhook', async (t) => {
   assert.equal(unauthenticated(sender, '/gmail newer_than:1d').error.code, 'INVALID_WEBHOOK_SECRET');
 });
 
+test('isolates web commands and never retries a failed search as chat', async (t) => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'jarvis-web-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const file = path.join(folder, 'token');
+  await writeFile(file, 'fixture-token');
+  const calls = [];
+  const handle = await withWebhook(t, async (request, response) => {
+    let raw = '';
+    for await (const chunk of request) raw += chunk;
+    const body = JSON.parse(raw);
+    calls.push({ path: request.url, token: request.headers['x-jarvis-webhook-token'], body });
+    if (body.terms === 'missing') return response.writeHead(404).end();
+    if (body.terms === 'redirect') return response.writeHead(302, { Location: '/webhook/jarvis-prompt' }).end();
+    if (body.terms === 'wrong') return response.end(JSON.stringify({ output: 'ordinary chat' }));
+    response.end(JSON.stringify({ kind: 'web', status: 'empty', sources: [] }));
+  }, { env: { JARVIS_N8N_WEBHOOK_SECRET_FILE: file } });
+  const history = [{ role: 'user', content: 'private notes' }, { role: 'assistant', content: 'gmail data' }];
+  const id = '12345678-1234-4234-8234-123456789abc';
+  for (const command of ['/web', '/web --publisher nyt test', '/web --limit 0 a', '/web --unknown test']) {
+    assert.equal((await handle(sender, command)).error.code, 'INVALID_WEB_SEARCH');
+  }
+  assert.equal(createPromptHandler(rendererUrl, { env: {} })(sender, '/web demo').error.code, 'INVALID_WEBHOOK_SECRET');
+  const result = await handle(sender, '/WEB --publisher techcrunch --limit 2 demo', id, history, 'Preference: tea');
+  assert.deepEqual(result.data.output, { kind: 'web', status: 'empty', sources: [] });
+  assert.deepEqual(calls, [{ path: '/webhook/jarvis-web', token: 'fixture-token',
+    body: { terms: 'demo', limit: 2, publisher: 'techcrunch' } }]);
+  assert.equal((await handle(sender, '/web missing')).error.code, 'WEBHOOK_NOT_FOUND');
+  assert.equal((await handle(sender, '/web redirect')).error.code, 'WEBHOOK_HTTP_ERROR');
+  assert.equal((await handle(sender, '/web wrong')).error.code, 'INVALID_RESPONSE');
+  assert.deepEqual(calls.slice(1).map(call => call.body), ['missing', 'redirect', 'wrong'].map(terms => ({ terms, limit: 5 })));
+  assert.ok(calls.every(call => call.path === '/webhook/jarvis-web'));
+});
+
+test('web authentication, timeout and malformed replies expose no upstream details or fallback calls', async t => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'jarvis-web-failures-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const file = path.join(folder, 'token');
+  await writeFile(file, 'fixture-token');
+  const calls = [];
+  const handle = await withWebhook(t, async (request, response) => {
+    let raw = '';
+    for await (const chunk of request) raw += chunk;
+    calls.push(request.url);
+    const { terms } = JSON.parse(raw);
+    if (terms === 'auth') return response.writeHead(401).end('fixture-token');
+    if (terms === 'stalled') return response.write('{"private-detail":');
+    if (terms === 'oversized') return response.end('x'.repeat(1024 * 1024 + 1));
+    response.end('private-detail');
+  }, { env: { JARVIS_N8N_WEBHOOK_SECRET_FILE: file }, timeoutMs: 500 });
+  for (const [terms, code] of [['auth', 'WEBHOOK_AUTH_FAILED'], ['stalled', 'WEBHOOK_TIMEOUT'],
+    ['oversized', 'INVALID_RESPONSE'], ['malformed', 'INVALID_RESPONSE']]) {
+    const reply = await handle(sender, '/web ' + terms);
+    assert.equal(reply.error.code, code);
+    assert.doesNotMatch(JSON.stringify(reply), /fixture-token|private-detail/);
+  }
+  assert.deepEqual(calls, Array(4).fill('/webhook/jarvis-web'));
+});
+
 test('only local chat receives a bounded note alongside five intact exchanges', async t => {
   const bodies = [];
   const handle = await withWebhook(t, async (request, response) => {
@@ -181,7 +239,7 @@ test('only local chat receives a bounded note alongside five intact exchanges', 
   for (const invalid of [null, {}, ' ', 'x'.repeat(2001), 'a '.repeat(151)]) {
     assert.equal(handle(sender, 'Hello', id, history, invalid).error.code, 'INVALID_NOTE');
   }
-  for (const prompt of ['Hello', '/web search', '/news today']) {
+  for (const prompt of ['Hello', '/other command']) {
     assert.ok((await handle(sender, prompt, id, history, 'Preference: tea')).success);
   }
   assert.equal(bodies[0].backgroundNote, 'Preference: tea');

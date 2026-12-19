@@ -111,3 +111,62 @@ using their original consoles after recording the results.
 | Document commands and outcomes | Recorded here. |
 
 Final acceptance also depends on the separate issue #12 hardening gate.
+
+## Web search privacy
+
+On 2026-12-19, step 4 of #44 passed with Node 24 and isolated n8n 2.48.7.
+Run from the repository root with the desktop and [retrieval dependencies](ARTICLE_RETRIEVAL.md)
+installed. Adjust the n8n CLI path if needed.
+
+```powershell
+node --test electron/*.test.cjs
+npm.cmd --prefix workflows/jarvis-articles test
+node scripts/web-privacy-smoke.cjs ../.tools/n8n-2.48.7/node_modules/n8n/bin/n8n
+```
+
+The script imports the web workflow into a fresh ignored profile under
+`.runtime`. It substitutes loopback provider and model endpoints with 750 ms
+timeouts and forces snippet fallback with controlled DNS. It uses synthetic
+credentials and no personal profile. It leaves the test profile for inspection.
+
+- A wrong webhook token was denied. An extra history field previously produced
+  HTTP 500 and now returns HTTP 400 without echoing the input. Neither reached search.
+- Eleven provider calls and seven model calls verified payload isolation, rank
+  cutoffs, no retries, timeouts, HTTP and embedded errors, empty results, forged
+  citations and rejected model links. Instruction-like snippet content stayed
+  in the evidence. No tools were configured. A separate local llama3.2 check
+  preserved ranks 1 and 3 with synthetic museum facts.
+- The database had zero active execution rows after completion. Twelve rows
+  marked for deletion still contained the fixture webhook header value. The
+  test query marker remained in one row. Checks of the execution data found
+  no fixture provider key, Gmail or notes markers, provider answer or first
+  evidence marker. This check covers the execution data column in this test
+  profile. It does not prove secure erasure or cover logs and backups.
+  See [n8n execution retention and pruning](https://docs.n8n.io/hosting/scaling/execution-data/).
+- All 47 desktop and 11 module tests passed. The build, production and development
+  Electron smoke modes and two-launch restore check passed with temporary profiles.
+  A web-first chat kept a generic title. The Gmail fixture still opened the correct
+  thread after an intervening search. Switching chats, reloading and restarting
+  did not expose the test exchanges. The Electron checks use a mock browser opener.
+
+## Live web search on Windows
+
+On 2026-12-19, the built Electron app at `532bd0c` ran with an isolated desktop
+profile against local n8n 2.48.7, Tavily Basic and Ollama llama3.2. Publishing
+Jarvis Web Search left the four existing workflow versions unchanged. Invalid
+authentication returned 403 and invalid input returned 400.
+
+- `/web artificial intelligence` took about 36 seconds. The summary cited a
+  full article. It repeated similar definitions from the first source.
+- `/web --publisher techcrunch --limit 2 artificial intelligence` took about
+  14 seconds. Both results were from TechCrunch and labeled Snippet only.
+  The summary cited the first result and included sentence fragments. Clicking
+  a citation opened the corresponding TechCrunch article in Chrome.
+- Switching chats cleared the visible web results. The stored chat history
+  contained no test search terms, publisher or citation IDs after restart.
+  Ordinary chat recalled a test word within the chat and omitted it in a new one.
+- The test intercepted the native Gmail confirmation request and returned
+  Cancel. The app showed Send canceled. No email was sent.
+
+The desktop history check does not cover n8n retention. See [Web search
+privacy](#web-search-privacy). Repeating these searches uses provider credits.

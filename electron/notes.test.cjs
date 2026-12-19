@@ -64,3 +64,9 @@ test('assistant guesses, questions, tools and sensitive inputs stay out', () => 
   assert.equal(completeExchange(chat, exchange('I prefer tea', { threads: [] })).note, undefined);
   assert.throws(() => editNote(undefined, 'Bearer abc'));
 });
+
+test('web results keep search terms out of titles and notes', () => {
+  const chat = completeExchange({ messages: [] }, exchange('I prefer tea', { kind: 'web' }));
+  assert.equal(chat.title, 'Web search');
+  assert.equal(chat.note, undefined);
+});
