@@ -1,6 +1,6 @@
 # Jarvis backlog implementation plan
 
-Prepared 2026-11-14, Europe/Sofia. Updated 2026-12-12. Week 3 chat history, deletion, Gmail viewing and confirmed sending have merged. Gmail follow-up verification remains open.
+Prepared 2026-11-14, Europe/Sofia. Updated 2026-12-19. All six Week 4 PRs have merged. Week 3 chat history, deletion, Gmail viewing and confirmed sending have merged. Gmail follow-up verification remains open.
 
 ## Evidence and scope
 
@@ -235,7 +235,7 @@ On 2026-12-05, the user confirmed testing for PRs #31 and #34. GitHub
 confirmed both merges into `main` and closure of issues #28 and #29. Moving
 both issues to **In Review** on Project 3 is pending board access.
 
-PR #32 merged and closed #38. PRs #33 and #35 conflict with main. The exact-subject and empty-filter changes passed four focused checks and are in PR #35 at 53af439.
+PR #32 merged and closed #38. PR #33 was closed without merging. PR #35 still conflicts with main. The exact-subject and empty-filter changes passed four focused checks and are in PR #35 at 53af439.
 
 ## Week 3 backlog
 
@@ -298,12 +298,64 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 merge verification (2026-12-19)
+
+GitHub confirmed #48, #52, #51, #53, #49 and #50 merged in that order. Main at 591c56a matched the tested tree. All 87 tests, the production build and both Windows Electron smoke modes passed. The smoke tests used fixture webhooks. The user confirmed live Week 4 acceptance. Integration checks covered note isolation for web and news and private search titles.
+
+GitHub closed #43, #46 and #47. Issues #44 and #45 remain open. Project 3 access was unavailable. Check #43 through #47 and move only Backlog items to In Review, then verify. PR #35 retains the Gmail work from closed PR #33 in commit 3d4c0db. Resolve its conflicts and verify disconnect and timeout recovery before completing #27.
+
+## Week 4 acceptance criteria
+
+These criteria were set on December 12. The verification record above and the implementation notes below describe what shipped.
+
+| Ticket | Priority | Size | Depends on |
+| --- | --- | --- | --- |
+| [W4-01 Give Jarvis a consistent identity (#43)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/43) | P0 | S | Current prompt workflow |
+| [W4-02 Search and summarize up to five results (#44)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) | P0 | L | Free provider feasibility check below |
+| [W4-03 Summarize recent news from one publisher (#45)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/45) | P1 | M | W4-02 retrieval and citations |
+| [W4-04 Save compact conversation notes locally (#46)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/46) | P1 | M | Merged #38 and deletion in PR #41 |
+| [W4-05 Continue a new chat from selected notes (#47)](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/47) | P1 | S | W4-04 and W4-01 |
+
+### W4-01 Give Jarvis a consistent identity
+
+- Add a shared system instruction at the model boundary. Keep the original user request intact. Describe Jarvis as a concise, practical day-to-day assistant who names sources, admits uncertainty and asks before sending mail. Supply only currently available capabilities.
+- Ask “Who are you?” and “How can you help?” in a fresh chat and a restored chat. Both identify Jarvis and give accurate examples without invoking tools. A direct question about the underlying model gets an accurate answer when known. Changing the configured model leaves the identity instruction intact.
+
+### W4-02 Search and summarize up to five results
+
+See the [original search design](W4-02.md), [provider results](SEARCH_TRIAL.md) and [retrieval evidence](ARTICLE_RETRIEVAL.md). TechCrunch passed the restricted search trial. The publisher candidates below reflect the original plan.
+
+- First demonstrate that a free search provider can return ranked links and support a publisher restriction within one request. Record sample results and limitations. If that fails, evaluate a publisher feed for W4-03 separately and flag general search as blocked.
+- For an explicit web request, send only the search terms and requested filters through n8n. Default to five results. Honor smaller positive limits and cap larger requests at five. Inspect only the first N ranked entries, with no pagination or replacement queries. Deduplicate before fetching articles.
+- Support general search and an approved-publisher mode. Start with The New York Times and The Telegraph as candidates. Validate the publisher host before fetching and on redirects. Never widen a restricted search silently. Treat retrieved text as evidence only, with no authority to run tools or access Gmail.
+- Return one short synthesis with inline links. Identify snippet-only evidence and inaccessible articles. Distinguish no matches from provider failure. Test eight ranked entries with a unique claim in sixth place. No request or claim may use that entry. Repeat with N set to two, duplicates, an off-domain redirect and a timeout.
+
+### W4-03 Summarize recent news from one publisher
+
+- For “What did The Telegraph report on AI today?”, apply the publisher, optional topic and requested time window before summarizing. Default to the past 24 hours. Interpret “today” using the user's local calendar day.
+- Return up to five distinct stories, newest first, each with a headline, publication time, link and one-sentence takeaway. Label the coverage window. Exclude undated stories from time-limited results. Never infer full article details from a headline or bypass a paywall.
+- Test mixed publishers, duplicate coverage, a previous-day story, an unavailable article and an empty window. Report partial coverage clearly and never fill gaps from another outlet.
+
+### W4-04 Save compact conversation notes locally
+
+- Refresh one local note per conversation after each completed exchange so switching chats or quitting requires no explicit end action. Keep up to 150 words covering confirmed preferences, decisions and open tasks. Exclude secrets, raw mail, fetched page text and unsupported assistant guesses.
+- Show the note with its source chat and allow review, correction and deletion. Preserve user corrections on refresh. A failed refresh leaves the transcript intact and marks older notes as stale.
+- Verify after relaunch that a changed decision replaces the old one and retries create no duplicates. Deleting the source chat removes its note. A pending refresh cannot recreate a deleted note.
+
+### W4-05 Continue a new chat from selected notes
+
+- Offer “Use notes from…” in a new chat. Preview the selected note and identify its source. Pass only the approved note as background context, separate from system instructions and the active chat's five recent exchanges. Keep it out of external search queries.
+- Save a preference in chat A and restart. A fresh chat B should have no knowledge of it. After selecting A's note, B can recall it. Detaching or deleting the note prevents future injection. Explain that text already copied into B's transcript remains there.
+
+### Week 4 verification scope
+
+For Windows Electron checks with local n8n and the configured model, record live publisher availability separately from controlled ranking and failure tests. Include ordinary chat, same-chat recall, fresh-chat isolation and Gmail confirmation. Track remaining Gmail and memory checks under #26 and #27.
+
 ## Week 4 publisher news
 
 W4-03 [#45](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/45)
 started 2026-12-19 from refreshed main 23af34f. Branch feat/45-publisher-news
-fast-forwarded to the #49 dependency c9a9fd7 before implementation. Review
-the changes after that commit separately until #49 lands.
+fast-forwarded to the #49 dependency c9a9fd7 before implementation. PR #50 merged after #49.
 
 Implemented the confirmed question and /news flow for The Telegraph and TechCrunch.
 See README for window and evidence limits. Build, 50 desktop and 13 module tests
@@ -431,7 +483,7 @@ Step 5 passed [live Windows checks](SMOKE_TESTS.md#live-web-search-on-windows)
 on 2026-12-19. Published the separate web workflow on local n8n. Two Tavily
 Basic searches exercised general and restricted results with local llama3.2.
 Chrome opened a citation. Restart, chat isolation and simulated Gmail cancellation
-passed. Summaries repeated the first source. Keep #44 open for review in PR #49.
+passed. Summaries repeated the first source. Issue #44 remained open after PR #49 merged.
 
 On 2026-12-19 the #44 follow-up prompted for distinct facts and filtered
 repeated sentences after validating every citation. Two new regression tests
@@ -465,7 +517,7 @@ The existing personal n8n workflow was left unchanged.
 ### W4-01 follow-up · Current chat request (2026-12-19)
 
 Branch `fix/43-current-turn` starts at refreshed main `23af34f` and includes
-the identity prerequisite from open PR #48 (`a4b2fe8`). Review that PR first.
+the identity prerequisite from PR #48 (`a4b2fe8`). PR #52 merged after #48.
 The [chat workflow](N8N_WORKFLOW.md#jarvis-identity) now handles standalone
 updates separately from quoted follow-up context. The changes apply to the
 tool-free agent only.
@@ -490,7 +542,6 @@ reload. No service restart or live mailbox operation was needed.
 
 ## Broader architecture follow-up
 
-- Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
 - Local faster-whisper recording/transcription, microphone permissions, hardware benchmarks, and model distribution.
 - Two-step summary export to `.docx` or `.txt`, safe destination handling, and controlled Notepad launch.
 - Installer, runtime/model distribution strategy, update/uninstall behavior, and production packaging validation.
@@ -534,13 +585,12 @@ Verification on Windows, 2026-12-19
   All passed. The harness omitted service status IPC. The regular built and
   development smoke tests cover the badges separately.
 
-## Week 4 ? W4-05 ? Continue from selected notes (#47)
+## Week 4 · W4-05 · Continue from selected notes (#47)
 
 Created `feat/47-selected-notes` from freshly pulled main `23af34f`.
-Includes open #51, #48 and #52 as prerequisites. Review the #47 changes
-after `0f26bdd`. The standing workflow below applies to each new issue.
+PR #53 merged after its prerequisites #51, #48 and #52.
 
-In a new or existing chat, choose **Use notes from?**, select another
+In a new or existing chat, choose **Use notes from…**, select another
 conversation, review its note and choose **Use this note**. Approval lasts
 for this chat and this version of the source note in the current session.
 Detach, replacing or deleting the note, deleting its chat or restarting
@@ -548,13 +598,12 @@ ends approval. A reply already requested can still arrive. The transcript
 retains any text copied into it.
 
 Windows verification on 2026-12-19 used a temporary Electron profile and an
-isolated n8n 2.48.7 workflow with local llama3.2. Save ?I prefer marigold tea.?
-in A and restart Electron. Ask ?What is my preferred tea?? in A, fresh B,
+isolated n8n 2.48.7 workflow with local llama3.2. Save “I prefer marigold tea.”
+in A and restart Electron. Ask “What is my preferred tea?” in A, fresh B,
 B with A approved and fresh C. Replies recalled marigold only in A and
 approved B. IPC inspection confirmed no note on subsequent sends after
 detach and after reattaching and deleting A's note. Personal n8n unchanged.
-The search branches remain separate. Loopback tests check command payloads
-without contacting a search provider.
+After integration, loopback tests verified that web and news requests omit approved notes, chat history and conversation IDs.
 
 ## Resume instructions
 
