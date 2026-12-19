@@ -441,6 +441,53 @@ local llama3.2 kept one definition and one detail at ranks 1 and 3. The local
 n8n module was updated and readiness returned 200. No new provider request
 was made. Differently worded paraphrases may still repeat an idea.
 
+## Week 4 identity
+
+[W4-01 #43](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/43)
+on `feat/43-jarvis-identity` adds a shared system message to the tool-free
+agent in `workflows/base_agent.json`. It reads the configured model name
+without changing the user message, transcript or Gmail routes.
+See [workflow setup](N8N_WORKFLOW.md#jarvis-identity) for upgrade steps.
+
+The production build and 30 Node tests passed. The new identity check fails
+on the original export because the system message is absent. Gmail routing
+and send confirmation passed with fixtures. No live mail was sent.
+
+On 2026-12-18 a hidden Windows Electron window used the built renderer,
+preload and prompt bridge with isolated n8n 2.48.7 and live Ollama
+`llama3.2`. Both questions identified Jarvis in fresh chats and after
+reloading saved history. Help gave summary and drafting examples. Jarvis
+named the model correctly and answered 12 + 5 correctly, though it repeated
+its introduction. A second workflow with a test model name changed only
+the name in the captured instruction. No second model was installed.
+The existing personal n8n workflow was left unchanged.
+
+### W4-01 follow-up · Current chat request (2026-12-19)
+
+Branch `fix/43-current-turn` starts at refreshed main `23af34f` and includes
+the identity prerequisite from open PR #48 (`a4b2fe8`). Review that PR first.
+The [chat workflow](N8N_WORKFLOW.md#jarvis-identity) now handles standalone
+updates separately from quoted follow-up context. The changes apply to the
+tool-free agent only.
+
+The original Windows Electron replay against local n8n reproduced the
+MongoDB correction in response to “TODO: Prepare the presentation.” Both
+new prompt regression tests failed against the earlier export. All 33 Node
+tests passed after the fix, including an additional decision recall test.
+Isolated n8n 2.48.7 with llama3.2 at temperature zero passed the six reported
+turns, latest decision, identity, help, model and code word checks.
+“What was my latest decision?” returned Redis. A topic-specific variant
+asking for the latest database decision produced older choices in trials.
+The prompt keeps the full set of user statements for topic questions because
+the most recent choice may concern a different subject.
+
+After backing up both versions, updated only the General Chat prompt and
+system message on the local workflow. Compared the published export with
+the expected nodes, connections and settings. The live authenticated webhook
+passed the same 12 checks through the built #46 renderer, preload and bridge
+in a temporary Windows Electron profile, including code word recall after
+reload. No service restart or live mailbox operation was needed.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
@@ -450,6 +497,64 @@ was made. Differently worded paraphrases may still repeat an idea.
 - Settings persistence and retention policy if required. Local chat persistence is tracked in #38.
 
 These need their own issues and acceptance criteria before being treated as committed implementation scope. The architecture mentions `/webhook/prompt`; current #6/#9 explicitly specify `/webhook/jarvis-prompt`, which this milestone uses.
+
+## Week 4 · W4-04 · Local conversation notes (#46)
+
+Implemented on `feat/46-conversation-notes` from refreshed main `23af34f`.
+The renderer saves a single optional note in each existing chat history entry.
+After a successful text exchange it considers only the new user statement.
+There is no second model call, transcript backfill or automatic cross-chat injection.
+Open **Note** in the chat header to review, copy, correct or delete it.
+Deleting a note clears it until a future qualifying exchange. Deleting the
+chat removes both. A pending reply respects intervening edits and deletion.
+
+Try “I prefer short answers. Decision: color is blue. TODO: review slides.”
+Then send “Decision: color is green” and “Done: review slides”.
+Unqualified decisions and preferences each have one slot. Use named subjects
+to retain several. Edited lines stay pinned. Older automatic lines drop off
+at 150 words or 2,000 characters. If pinned lines leave insufficient room,
+the previous note is marked stale and the exchange still saves.
+
+Extraction recognizes explicit English forms in `src/notes.mjs`. It skips
+questions, multiline pastes, unrecognized sentences and common sensitive
+patterns. Tool replies and assistant text never enter extraction. Filters
+can miss unlabeled secrets or reject benign phrases. Avoid entering sensitive
+data. Notes share the local transcript's storage and deletion limitations.
+
+Verification on Windows, 2026-12-19
+
+- Production build and 35 Node tests passed, including six note tests.
+- A temporary hidden Electron 45.3.2 harness used the built UI, sandboxed
+  preload, real prompt bridge, local authenticated n8n and Ollama llama3.2.
+  Send blue, green and green again. Relaunch with the same temporary profile
+  and verify just one green decision. Correct it to gold and add a task.
+  Fill all 150 words manually and verify another task marks the note stale
+  with all ten messages intact. Delete the note while waiting for a reply,
+  verify twelve messages and no note, then add a decision and delete the chat.
+  All passed. The harness omitted service status IPC. The regular built and
+  development smoke tests cover the badges separately.
+
+## Week 4 ? W4-05 ? Continue from selected notes (#47)
+
+Created `feat/47-selected-notes` from freshly pulled main `23af34f`.
+Includes open #51, #48 and #52 as prerequisites. Review the #47 changes
+after `0f26bdd`. The standing workflow below applies to each new issue.
+
+In a new or existing chat, choose **Use notes from?**, select another
+conversation, review its note and choose **Use this note**. Approval lasts
+for this chat and this version of the source note in the current session.
+Detach, replacing or deleting the note, deleting its chat or restarting
+ends approval. A reply already requested can still arrive. The transcript
+retains any text copied into it.
+
+Windows verification on 2026-12-19 used a temporary Electron profile and an
+isolated n8n 2.48.7 workflow with local llama3.2. Save ?I prefer marigold tea.?
+in A and restart Electron. Ask ?What is my preferred tea?? in A, fresh B,
+B with A approved and fresh C. Replies recalled marigold only in A and
+approved B. IPC inspection confirmed no note on subsequent sends after
+detach and after reattaching and deleting A's note. Personal n8n unchanged.
+The search branches remain separate. Loopback tests check command payloads
+without contacting a search provider.
 
 ## Resume instructions
 

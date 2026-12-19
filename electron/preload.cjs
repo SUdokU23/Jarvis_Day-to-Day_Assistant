@@ -5,9 +5,9 @@ contextBridge.exposeInMainWorld('jarvis', Object.freeze({
   openCitation: (resultId, citationId) => ipcRenderer.invoke('web:open', resultId, citationId),
   releaseCitations: resultId => ipcRenderer.invoke('web:release', resultId),
   reviewGmail: (preview) => ipcRenderer.invoke('gmail:review', preview),
-  sendPrompt: async (prompt, conversationId, recentHistory) => {
+  sendPrompt: async (prompt, conversationId, recentHistory, backgroundNote) => {
     try {
-      return await ipcRenderer.invoke('send-prompt', prompt, conversationId, recentHistory);
+      return await ipcRenderer.invoke('send-prompt', prompt, conversationId, recentHistory, backgroundNote);
     } catch {
       return {
         success: false,

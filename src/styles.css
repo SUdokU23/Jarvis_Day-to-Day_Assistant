@@ -158,6 +158,18 @@ button:disabled { cursor: default; }
 .mail-action { border: 1px solid #78bc9c; color: #a0e3c4; border-radius: 9px; padding: 6px 12px; }
 .mail-action:hover:enabled { background: #294438; }
 .chat-header .mail-action { margin-left: auto; flex: none; }
+.chat-header .note-action + .mail-action { margin-left: 0; }
+.note-dialog, .picker-dialog { overflow-wrap: anywhere; font-weight: 400; }
+.note-picker { display: flex; align-items: center; gap: 12px; width: min(100%, 800px); margin: auto; padding: 0 24px; }
+.note-picker > .mail-action { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note-picker select { width: 100%; margin-top: 16px; background: #151917; padding: 8px; }
+.note-preview { white-space: pre-wrap; background: #151917; padding: 12px; border-radius: 8px; }
+.note-dialog textarea { width: 100%; padding: 10px; background: #151917; border: 1px solid #78bc9c; border-radius: 8px; resize: vertical; }
+.note-dialog footer, .picker-dialog footer { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
+@media (max-width: 820px) {
+  .chat-header { gap: 6px; }
+  .chat-header .mail-action { padding-inline: 6px; font-size: 13px; }
+}
 .gmail .mail-action { margin-top: 12px; }
 .mail-dialog { width: min(560px, calc(100% - 32px)); }
 .mail-dialog label { display: block; margin-top: 14px; color: #c4cdc8; }
