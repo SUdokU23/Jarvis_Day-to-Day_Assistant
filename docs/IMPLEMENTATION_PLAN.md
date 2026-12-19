@@ -360,7 +360,7 @@ These need their own issues and acceptance criteria before being treated as comm
 Implemented on `feat/46-conversation-notes` from refreshed main `23af34f`.
 The renderer saves a single optional note in each existing chat history entry.
 After a successful text exchange it considers only the new user statement.
-There is no second model call, transcript backfill or cross-chat injection.
+There is no second model call, transcript backfill or automatic cross-chat injection.
 Open **Note** in the chat header to review, copy, correct or delete it.
 Deleting a note clears it until a future qualifying exchange. Deleting the
 chat removes both. A pending reply respects intervening edits and deletion.
@@ -390,6 +390,28 @@ Verification on Windows, 2026-12-19
   verify twelve messages and no note, then add a decision and delete the chat.
   All passed. The harness omitted service status IPC. The regular built and
   development smoke tests cover the badges separately.
+
+## Week 4 ? W4-05 ? Continue from selected notes (#47)
+
+Created `feat/47-selected-notes` from freshly pulled main `23af34f`.
+Includes open #51, #48 and #52 as prerequisites. Review the #47 changes
+after `0f26bdd`. The standing workflow below applies to each new issue.
+
+In a new or existing chat, choose **Use notes from?**, select another
+conversation, review its note and choose **Use this note**. Approval lasts
+for this chat and this version of the source note in the current session.
+Detach, replacing or deleting the note, deleting its chat or restarting
+ends approval. A reply already requested can still arrive. The transcript
+retains any text copied into it.
+
+Windows verification on 2026-12-19 used a temporary Electron profile and an
+isolated n8n 2.48.7 workflow with local llama3.2. Save ?I prefer marigold tea.?
+in A and restart Electron. Ask ?What is my preferred tea?? in A, fresh B,
+B with A approved and fresh C. Replies recalled marigold only in A and
+approved B. IPC inspection confirmed no note on subsequent sends after
+detach and after reattaching and deleting A's note. Personal n8n unchanged.
+The search branches remain separate. Loopback tests check command payloads
+without contacting a search provider.
 
 ## Resume instructions
 

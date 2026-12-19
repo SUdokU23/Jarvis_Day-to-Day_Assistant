@@ -65,7 +65,7 @@ async function createChatSmokeFixture({ restore = false } = {}) {
         assert.equal(requests.at(-1).prompt, prompt);
       }
       for (let turn = 0; turn < 6; turn++) {
-        const prompt = turn === 1 ? 'x'.repeat(1201) : 'Follow-up ' + turn;
+        const prompt = turn === 1 ? 'x'.repeat(1201) : turn === 5 ? 'I prefer tea.' : 'Follow-up ' + turn;
         await submit(prompt, turn + 2);
         assert.equal(requests.at(-1).conversationId, activeId);
         assert.deepEqual(requests.at(-1).recentHistory, history.slice(-10));
@@ -76,6 +76,25 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       assert.notEqual(requests.at(-1).conversationId, activeId);
       assert.deepEqual(requests.at(-1).recentHistory, []);
       assert.equal(requests.length, 7);
+      assert.equal(requests.at(-1).backgroundNote, undefined);
+      await contents.executeJavaScript(`(async () => {
+        const picker = document.querySelector('.note-picker');
+        picker.querySelector('button').click();
+        const select = picker.querySelector('select');
+        select.value = ${JSON.stringify(activeId)};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise(requestAnimationFrame);
+        if (picker.querySelector('.note-preview')?.textContent !== 'Preference: tea') {
+          throw new Error('Expected only the selected note in the preview');
+        }
+        picker.querySelector('footer button:last-child').click();
+      })()`);
+      await submit('Recall preference', 1);
+      assert.equal(requests.at(-1).backgroundNote, 'Preference: tea');
+      assert.deepEqual(requests.at(-1).recentHistory, exchange('Fresh chat'));
+      await contents.executeJavaScript("document.querySelector('.note-picker > button:nth-child(2)').click()");
+      await submit('After detach', 2);
+      assert.equal(requests.at(-1).backgroundNote, undefined);
       await contents.executeJavaScript(`(async () => {
         const saved = () => JSON.parse(localStorage.getItem('jarvis.chat-history.v1'));
         const original = saved();
@@ -142,8 +161,14 @@ async function createChatSmokeFixture({ restore = false } = {}) {
           throw new Error('${method} focus changed composer geometry or lost its outline');
         }
       `);
-      contents.sendInputEvent({ type: 'keyDown', keyCode: 'Tab' });
-      contents.sendInputEvent({ type: 'keyUp', keyCode: 'Tab' });
+      function tab() {
+        contents.sendInputEvent({ type: 'keyDown', keyCode: 'Tab' });
+        contents.sendInputEvent({ type: 'keyUp', keyCode: 'Tab' });
+      }
+      tab();
+      await runInComposer(`await waitFor(() => document.activeElement === document.querySelector('.note-picker > button'),
+        'Tab did not focus the note picker')`);
+      tab();
       await checkFocus('Tab');
       await runInComposer("document.querySelector('.history').focus()");
       contents.sendInputEvent({ type: 'mouseDown', button: 'left', clickCount: 1, ...inputPoint });

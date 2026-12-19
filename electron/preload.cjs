@@ -3,9 +3,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('jarvis', Object.freeze({
   platform: process.platform,
   reviewGmail: (preview) => ipcRenderer.invoke('gmail:review', preview),
-  sendPrompt: async (prompt, conversationId, recentHistory) => {
+  sendPrompt: async (prompt, conversationId, recentHistory, backgroundNote) => {
     try {
-      return await ipcRenderer.invoke('send-prompt', prompt, conversationId, recentHistory);
+      return await ipcRenderer.invoke('send-prompt', prompt, conversationId, recentHistory, backgroundNote);
     } catch {
       return {
         success: false,

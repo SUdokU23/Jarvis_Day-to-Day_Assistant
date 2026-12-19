@@ -23,7 +23,7 @@ async function readResponse(body) {
   return JSON.parse(parts.join(''));
 }
 
-async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, secret) {
+async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, secret, backgroundNote) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -32,7 +32,7 @@ async function sendToN8n(url, prompt, conversationId, recentHistory, timeoutMs, 
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ prompt, timestamp: new Date().toISOString(), conversationId, recentHistory }),
+      body: JSON.stringify({ prompt, timestamp: new Date().toISOString(), conversationId, recentHistory, backgroundNote }),
       redirect: 'manual',
       signal: controller.signal,
     });
@@ -79,7 +79,7 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       secret = '';
     }
   }
-  return (event, input, conversationId, recentHistory) => {
+  return (event, input, conversationId, recentHistory, backgroundNote) => {
     const frame = event.senderFrame;
     if (!frame || frame.parent !== null || frame.url !== rendererUrl) {
       return failure('UNTRUSTED_SENDER', 'This window cannot send prompts.');
@@ -109,8 +109,18 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       if (prompt.length === 6) return failure('INVALID_PROMPT', 'Enter a Gmail query after /gmail.');
       return sendToN8n(url.replace('jarvis-prompt', 'jarvis-gmail'), prompt, undefined, undefined, timeoutMs, secret);
     }
+    // Tool commands must never inherit an attached note or chat transcript.
+    if (prompt.startsWith('/')) {
+      backgroundNote = undefined;
+      recentHistory = [];
+    }
+    if (backgroundNote !== undefined && (!conversationId || !recentHistory
+      || typeof backgroundNote !== 'string' || backgroundNote.length > 2000
+      || !backgroundNote.trim() || backgroundNote.trim().split(/\s+/).length > 150)) {
+      return failure('INVALID_NOTE', 'Detach the note and try again.');
+    }
     const context = recentHistory?.map(({ role, content }) => ({ role, content }));
-    return sendToN8n(url, prompt, conversationId, context, timeoutMs, secret);
+    return sendToN8n(url, prompt, conversationId, context, timeoutMs, secret, backgroundNote);
   };
 }
 
