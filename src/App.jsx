@@ -7,6 +7,9 @@ import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
 import GmailComposer from './components/GmailComposer.jsx';
 import WebResults from './components/WebResults.jsx';
+import { completeExchange } from './notes.mjs';
+import NotePicker from './components/NotePicker.jsx';
+import ConversationNote from './components/ConversationNote.jsx';
 
 function createConversation() {
   return { id: crypto.randomUUID(), title: 'New conversation', messages: [] };
@@ -27,6 +30,12 @@ function loadHistory() {
             && ['user', 'assistant'].includes(message.role)))
         || !conversations.some(({ id }) => id === activeId)) {
         return { conversations: [initial], activeId: initial.id, readFailed: true };
+      }
+      for (const chat of conversations) {
+        if (chat.note != null && (!Array.isArray(chat.note.lines)
+          || !chat.note.lines.every(line => typeof line?.text === 'string'))) {
+          chat.note = { lines: [], stale: true };
+        }
       }
       return { conversations, activeId };
     }
@@ -93,6 +102,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const [activeId, setActiveId] = useState(savedHistory.activeId);
   const [historyError, setHistoryError] = useState(savedHistory.readFailed
     ? 'Could not open saved chats. Chat history will stay in this session.' : '');
+  const [approvals, setApprovals] = useState({});
   const [drafts, setDrafts] = useState({});
   const [requests, setRequests] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 720px)').matches);
@@ -108,6 +118,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const resize = useRef(null);
   const sidebarId = useId();
   const active = conversations.find(({ id }) => id === activeId);
+  // Bind approval to the exact note object. Replacements require a new preview.
+  const source = conversations.find(chat => chat.id !== activeId && chat.note
+    && approvals[activeId]?.has(chat.note));
   const draft = drafts[activeId] ?? '';
   const request = requests[activeId];
 
@@ -157,6 +170,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const remaining = conversations.filter(chat => chat.id !== id);
     if (!remaining.length) remaining.push(createConversation());
     setConversations(remaining);
+    setApprovals(({ [id]: removed, ...rest }) => rest);
     setDrafts(({ [id]: removed, ...rest }) => rest);
     setRequests(({ [id]: removed, ...rest }) => rest);
     deleteDialog.current.close();
@@ -179,19 +193,13 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }
 
   function appendExchange(id, requestId, prompt, output) {
-    const title = typeof output === 'string' ? prompt.slice(0, 60)
-      : output.kind === 'web' ? 'Web search' : 'Gmail';
     const messages = [
       { id: requestId, role: 'user', content: prompt },
       { id: crypto.randomUUID(), role: 'assistant', content: output },
     ];
     setConversations((all) => all.map((conversation) => {
       if (conversation.id !== id) return conversation;
-      return {
-        ...conversation,
-        title: conversation.messages.length ? conversation.title : title,
-        messages: [...conversation.messages, ...messages],
-      };
+      return completeExchange(conversation, messages, active.note);
     }));
   }
 
@@ -215,7 +223,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       let result;
       if (open) result = { success: true };
       else if (web) result = await sendPrompt(prompt);
-      else result = await sendPrompt(prompt, id, recentHistory);
+      else result = await sendPrompt(prompt, id, prompt.startsWith('/') ? [] : recentHistory,
+        prompt.startsWith('/') ? undefined : source?.note.lines.map(line => line.text).join('\n'));
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
@@ -296,6 +305,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
+          <ConversationNote key={active.id} chat={active} onChange={note =>
+            setConversations(all => all.map(chat => chat.id === activeId ? { ...chat, note } : chat))} />
           <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
         {historyError && <p role="status">{historyError}</p>}
@@ -327,20 +338,24 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             </div>
           </div>
         </div>
-        <ChatInput
-          inputRef={composer}
-          draft={draft}
-          pending={request?.pending}
-          error={request?.error}
-          onChange={(value) => setDrafts((all) => ({ ...all, [activeId]: value }))}
-          onSubmit={submit}
-        />
+        <div>
+          <NotePicker key={activeId} chats={conversations} activeId={activeId} source={source}
+            onChange={note => setApprovals(all => ({ ...all, [activeId]: note && new WeakSet([note]) }))} />
+          <ChatInput
+            inputRef={composer}
+            draft={draft}
+            pending={request?.pending}
+            error={request?.error}
+            onChange={(value) => setDrafts((all) => ({ ...all, [activeId]: value }))}
+            onSubmit={submit}
+          />
+        </div>
       </main>
       {mail && <GmailComposer message={mail} onClose={() => setMail(null)} />}
       <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
         aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
         <h2 id="delete-title">Delete conversation?</h2>
-        <p id="delete-description">Remove “{deleteTarget?.title}” and its draft from Jarvis on this device? This can’t be undone.</p>
+        <p id="delete-description">Remove “{deleteTarget?.title}”, its note and its draft from Jarvis on this device? This can’t be undone.</p>
         <footer>
           <button type="button" onClick={() => deleteDialog.current.close()}>Cancel</button>
           <button type="button" className="confirm-delete" onClick={deleteConversation}>Delete</button>

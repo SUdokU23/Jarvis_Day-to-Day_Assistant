@@ -161,7 +161,7 @@ test('routes Gmail only to the authenticated Gmail webhook', async (t) => {
   assert.equal(handle(sender, '/gmail').error.code, 'INVALID_PROMPT');
   const history = [{ role: 'user', content: 'private' }, { role: 'assistant', content: 'ok' }];
   assert.equal((await handle(sender, '/gmail from:test@example.org',
-    '12345678-1234-4234-8234-123456789abc', history)).data.output, 'fixture');
+    '12345678-1234-4234-8234-123456789abc', history, 'private note')).data.output, 'fixture');
   const unauthenticated = createPromptHandler(rendererUrl, { env: {} });
   assert.equal(unauthenticated(sender, '/gmail newer_than:1d').error.code, 'INVALID_WEBHOOK_SECRET');
 });
@@ -188,7 +188,7 @@ test('isolates web commands and never retries a failed search as chat', async (t
     assert.equal((await handle(sender, command)).error.code, 'INVALID_WEB_SEARCH');
   }
   assert.equal(createPromptHandler(rendererUrl, { env: {} })(sender, '/web demo').error.code, 'INVALID_WEBHOOK_SECRET');
-  const result = await handle(sender, '/WEB --publisher techcrunch --limit 2 demo', id, history);
+  const result = await handle(sender, '/WEB --publisher techcrunch --limit 2 demo', id, history, 'Preference: tea');
   assert.deepEqual(result.data.output, { kind: 'web', status: 'empty', sources: [] });
   assert.deepEqual(calls, [{ path: '/webhook/jarvis-web', token: 'fixture-token',
     body: { terms: 'demo', limit: 2, publisher: 'techcrunch' } }]);
@@ -222,4 +222,31 @@ test('web authentication, timeout and malformed replies expose no upstream detai
     assert.doesNotMatch(JSON.stringify(reply), /fixture-token|private-detail/);
   }
   assert.deepEqual(calls, Array(4).fill('/webhook/jarvis-web'));
+});
+
+test('only local chat receives a bounded note alongside five intact exchanges', async t => {
+  const bodies = [];
+  const handle = await withWebhook(t, async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    bodies.push(JSON.parse(body));
+    response.end(JSON.stringify({ output: 'ok' }));
+  });
+  const id = '12345678-1234-4234-8234-123456789abc';
+  const history = Array.from({ length: 10 }, (_, i) => ({
+    role: i % 2 ? 'assistant' : 'user', content: 'message ' + i,
+  }));
+  for (const invalid of [null, {}, ' ', 'x'.repeat(2001), 'a '.repeat(151)]) {
+    assert.equal(handle(sender, 'Hello', id, history, invalid).error.code, 'INVALID_NOTE');
+  }
+  for (const prompt of ['Hello', '/other command']) {
+    assert.ok((await handle(sender, prompt, id, history, 'Preference: tea')).success);
+  }
+  assert.equal(bodies[0].backgroundNote, 'Preference: tea');
+  assert.deepEqual(bodies[0].recentHistory, history);
+  assert.equal(bodies[0].prompt, 'Hello');
+  for (const body of bodies.slice(1)) {
+    assert.ok(!Object.hasOwn(body, 'backgroundNote'));
+    assert.deepEqual(body.recentHistory, []);
+  }
 });

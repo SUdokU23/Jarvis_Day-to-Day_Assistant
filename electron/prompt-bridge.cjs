@@ -86,7 +86,7 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       secret = '';
     }
   }
-  return (event, input, conversationId, recentHistory) => {
+  return (event, input, conversationId, recentHistory, backgroundNote) => {
     const frame = event.senderFrame;
     if (!frame || frame.parent !== null || frame.url !== rendererUrl) {
       return failure('UNTRUSTED_SENDER', 'This window cannot send prompts.');
@@ -125,8 +125,18 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
       if (prompt.length === 6) return failure('INVALID_PROMPT', 'Enter a Gmail query after /gmail.');
       return sendToN8n(url.replace('jarvis-prompt', 'jarvis-gmail'), body, timeoutMs, secret);
     }
+    // Tool commands must never inherit an attached note or chat transcript.
+    if (prompt.startsWith('/')) {
+      backgroundNote = undefined;
+      recentHistory = [];
+    }
+    if (backgroundNote !== undefined && (!conversationId || !recentHistory
+      || typeof backgroundNote !== 'string' || backgroundNote.length > 2000
+      || !backgroundNote.trim() || backgroundNote.trim().split(/\s+/).length > 150)) {
+      return failure('INVALID_NOTE', 'Detach the note and try again.');
+    }
     const context = recentHistory?.map(({ role, content }) => ({ role, content }));
-    return sendToN8n(url, { ...body, conversationId, recentHistory: context }, timeoutMs, secret);
+    return sendToN8n(url, { ...body, conversationId, recentHistory: context, backgroundNote }, timeoutMs, secret);
   };
 }
 
