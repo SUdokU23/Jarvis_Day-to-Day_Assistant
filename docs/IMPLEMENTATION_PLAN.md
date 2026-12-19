@@ -298,6 +298,89 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 publisher news
+
+W4-03 [#45](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/45)
+started 2026-12-19 from refreshed main 23af34f. Branch feat/45-publisher-news
+fast-forwarded to the #49 dependency c9a9fd7 before implementation. Review
+the changes after that commit separately until #49 lands.
+
+Implemented the confirmed question and /news flow for The Telegraph and TechCrunch.
+See README for window and evidence limits. Build, 50 desktop and 13 module tests
+passed. Fixtures cover mixed hosts, duplicate URLs and headlines, missing evidence,
+previous-day and undated results, empty windows, sorting and citation validation.
+Isolated n8n privacy checks passed with 12 fixture searches and eight model calls.
+Soft-deleted rows still retained synthetic webhook data.
+
+Windows Electron with isolated n8n and live local llama3.2 passed the Telegraph
+question with simulated confirmation and a fixture provider. After building, run
+`node scripts/web-privacy-smoke.cjs ../.tools/n8n-2.48.7/node_modules/n8n/bin/n8n node_modules/electron/dist/electron.exe`
+with ELECTRON_RUN_AS_NODE unset. Omit the Electron argument for the privacy suite.
+
+Live availability on 2026-12-19 was limited. Public homepage GETs returned HTTP
+402 for The Telegraph and 403 for TechCrunch. This does not establish Tavily
+coverage. Those probes did not use Tavily.
+
+On 2026-12-19 Windows Electron submitted two approved Basic Tavily searches
+through isolated local n8n with the #45 workflow, simulated confirmation and
+the configured llama3.2 endpoint. Each provider request restricted the domain
+and searched the past week. Jarvis applied the exact local window before inference.
+
+| Query | Europe/Sofia window | Live HTTP 200 results | Desktop |
+| --- | --- | --- | --- |
+| The Telegraph AI | Dec 19 midnight to 05:19:14 | Zero results | Partial coverage, no dated excerpts, zero links |
+| TechCrunch latest news | Dec 18 05:19:21 to Dec 19 05:19:21 | One category page, /category/security, Dec 17 13:45 UTC | Excluded as outside the window and not an article, zero links |
+
+Both empty states passed. Neither response establishes that the publisher
+posted nothing. Neither reached Ollama. A live qualifying story and rendered
+citation remain unverified. The personal workflow was unchanged.
+
+### #45 coverage follow-up, 2026-12-19
+
+Manual testing found that a broad 24-hour TechCrunch search returned nothing
+while a seven-day AI search surfaced a recent Anthropic article. The original
+workflow requested ten candidates for the entire week, regardless of the window.
+Regression tests reproduced the week filter and dropped rank eleven.
+
+The fix asks for up to 20 dated results with a day, week or UTC date range,
+then applies exact local bounds to those results and the same publisher's RSS.
+Fixed feeds use pinned public IPv4, TLS, a five-second deadline, a 1 MiB ceiling
+and no redirects. Both sources use the same headline, date, topic and evidence
+checks. Prefer standalone excerpts and deduplicate before choosing five stories.
+
+Windows Electron, isolated n8n and live llama3.2 with an empty fixture search
+and live RSS rendered five linked TechCrunch stories in 24 hours and one linked
+Telegraph story yesterday. A separate feed check found the reported Anthropic
+story first for TechCrunch yesterday. No new Tavily searches were made.
+Live provider support for the revised filters remains unverified. Feed freshness
+and topic coverage vary. A specific article can fall outside the newest five.
+
+### #45 summary follow-up, 2026-12-19
+
+Manual results included a sentence cut at “U.S.”, context-dependent openings,
+contrary background for the Casado story, incidental Anthropic mentions and
+inconsistent publisher suffixes. Regression tests reproduced these cases.
+
+Combine up to three eligible sentences for each normalized URL. Prefer RSS
+at equal publication times. Require a topic match in the headline or lead,
+drop dependent openings, join initialisms and remove publisher suffixes.
+Ollama now receives the title and attributed evidence for each story ID. It
+can shorten a sentence or omit an unsupported story. Check word order,
+quantities, names, negations and common qualifiers before displaying a rewrite.
+Keep source URLs and times outside the model. Revalidate and renumber results
+after omissions. A rejected rewrite falls back to the same story's evidence.
+These are conservative English heuristics. They may discard valid sentences
+or retain a misleading one. They do not prove semantic agreement.
+
+The local llama3.2 replay used the pasted excerpts with synthetic article URLs,
+not the original provider responses. The targeted Anthropic results excluded
+the incidental Google and Goodfire matches. Casado's view survived the replay.
+Some model drafts mixed stories or ended mid-sentence and triggered fallback.
+Build, 59 desktop and 15 module tests passed. With live RSS and an empty
+Tavily fixture, Windows Electron, isolated n8n and llama3.2 displayed five
+TechCrunch links and one Telegraph link. The EFF takeaway described the
+extension without truncation. No new Tavily searches.
+
 ## Week 4 search
 
 W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on

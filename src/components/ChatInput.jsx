@@ -3,7 +3,7 @@ import { ArrowUp, Mic } from 'lucide-react';
 
 export default function ChatInput({ inputRef, draft, pending, error, onChange, onSubmit }) {
   const composing = useRef(false);
-  const web = /^\s*\/web(?:\s|$)/i.test(draft);
+  const web = /^\s*\/(web|news)(?:\s|$)/i.test(draft);
 
   useLayoutEffect(() => {
     const input = inputRef.current;

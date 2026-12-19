@@ -196,6 +196,11 @@ test('isolates web commands and never retries a failed search as chat', async (t
   assert.equal((await handle(sender, '/web redirect')).error.code, 'WEBHOOK_HTTP_ERROR');
   assert.equal((await handle(sender, '/web wrong')).error.code, 'INVALID_RESPONSE');
   assert.deepEqual(calls.slice(1).map(call => call.body), ['missing', 'redirect', 'wrong'].map(terms => ({ terms, limit: 5 })));
+  await handle(sender, '/news techcrunch', id, history, 'Preference: tea');
+  assert.equal(calls.length, 5);
+  for (const key of ['backgroundNote', 'recentHistory', 'conversationId']) {
+    assert.ok(!Object.hasOwn(calls.at(-1).body, key));
+  }
   assert.ok(calls.every(call => call.path === '/webhook/jarvis-web'));
 });
 

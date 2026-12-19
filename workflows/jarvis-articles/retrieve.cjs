@@ -20,12 +20,12 @@ function select({ results, publisher, limit = 5 }) {
   return selected;
 }
 
-function request(url, address, signal, send) {
+function request(url, address, signal, send, headers = { Accept: 'text/html, text/plain' }) {
   return new Promise((resolve, reject) => {
     // Connect directly to the vetted address. TLS and HTTP still use the original hostname.
     const req = send({
       hostname: address, servername: url.hostname, path: url.pathname + url.search,
-      headers: { Host: url.hostname, Accept: 'text/html, text/plain', 'Accept-Encoding': 'identity' },
+      headers: { Host: url.hostname, ...headers, 'Accept-Encoding': 'identity' },
       agent: false, rejectUnauthorized: true,
     }, resolve);
     // Explicit destruction avoids Node's AbortError mutating a frozen Error prototype in n8n.
@@ -40,11 +40,11 @@ function request(url, address, signal, send) {
   });
 }
 
-async function readArticle(response) {
+async function readDocument(response, types, parse) {
   const headers = response.headers;
   const type = headers['content-type']?.split(';')[0].trim().toLowerCase();
   if (response.statusCode !== 200) return { reason: 'http', statusCode: response.statusCode };
-  if (!['text/html', 'text/plain'].includes(type) ||
+  if (!types.includes(type) ||
       (headers['content-encoding'] && headers['content-encoding'] !== 'identity') ||
       headers['content-disposition']?.toLowerCase().includes('attachment')) return { reason: 'unsupported' };
   if (Number(headers['content-length']) > MAX_BYTES) return { reason: 'size' };
@@ -67,7 +67,7 @@ async function readArticle(response) {
   if (!complete) return { reason: 'size' };
   try {
     const source = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
-    const text = extract(source, type);
+    const text = parse(source, type);
     if (text) return { text };
   } catch {
     // Invalid UTF-8 and documents beyond parser limits cannot serve as article evidence.
@@ -90,7 +90,7 @@ async function download(item, publisher, dns, send, signal) {
     const response = await request(url, addresses[0], signal, send);
     try {
       if (![301, 302, 303, 307, 308].includes(response.statusCode)) {
-        const result = await readArticle(response);
+        const result = await readDocument(response, ['text/html', 'text/plain'], extract);
         return result.text ? { ...result, url: url.href } : result;
       }
       url = target(response.headers.location, publisher, url);
@@ -140,4 +140,31 @@ function createRetriever({ resolver = () => new Resolver(), send = https.get, bu
   };
 }
 
-module.exports = { createRetriever };
+const feedTypes = ['application/rss+xml', 'application/xml', 'text/xml'];
+
+// Fixed publisher endpoints only. No redirects, cookies, credentials or user search terms.
+async function readFeed(url, parse, { dns = new Resolver(), send = https.get, budgetMs = 5000 } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+    dns.cancel();
+  }, budgetMs);
+  let response;
+  try {
+    const addresses = await dns.resolve4(url.hostname + '.');
+    if (!publicAddresses(addresses) || controller.signal.aborted) return null;
+    response = await request(url, addresses[0], controller.signal, send, {
+      Accept: feedTypes.join(', '), 'User-Agent': 'Jarvis/0.1 (RSS reader)',
+    });
+    const result = await readDocument(response, feedTypes, parse);
+    return result.text ?? null;
+  } catch {
+    // A feed outage must not discard eligible search results.
+    return null;
+  } finally {
+    clearTimeout(timer);
+    response?.destroy();
+  }
+}
+
+module.exports = { createRetriever, readFeed };

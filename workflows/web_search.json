@@ -24,7 +24,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const input = $input.first().json.body;\nif (!input || typeof input !== 'object' || Array.isArray(input) ||\n    Object.keys(input).some(key => !['terms', 'limit', 'publisher'].includes(key)) ||\n    typeof input.terms !== 'string' || !input.terms.trim() || input.terms.length > 10000 ||\n    /(?:^|\\s)--/.test(input.terms) ||\n    !Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 5 ||\n    (input.publisher !== undefined && input.publisher !== 'techcrunch')) {\n  throw new Error('Invalid web search request');\n}\nconst { publisher, limit } = input;\nconst request = {\n  query: input.terms.trim(), max_results: limit, search_depth: 'basic',\n  include_answer: false, include_raw_content: false,\n  ...(publisher ? {\n    topic: 'news', include_domains: ['techcrunch.com'], include_domains_mode: 'restrict',\n  } : {}),\n};\nreturn [{ json: { request, limit, ...(publisher && { publisher }) } }];"
+        "jsCode": "const input = $input.first().json.body;\nif (input?.start !== undefined) return [{ json: require('jarvis-articles').news.search(input) }];\nif (!input || typeof input !== 'object' || Array.isArray(input) ||\n    Object.keys(input).some(key => !['terms', 'limit', 'publisher'].includes(key)) ||\n    typeof input.terms !== 'string' || !input.terms.trim() || input.terms.length > 10000 ||\n    /(?:^|\\s)--/.test(input.terms) ||\n    !Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 5 ||\n    (input.publisher !== undefined && input.publisher !== 'techcrunch')) {\n  throw new Error('Invalid web search request');\n}\nconst { publisher, limit } = input;\nconst request = {\n  query: input.terms.trim(), max_results: limit, search_depth: 'basic',\n  include_answer: false, include_raw_content: false,\n  ...(publisher ? {\n    topic: 'news', include_domains: ['techcrunch.com'], include_domains_mode: 'restrict',\n  } : {}),\n};\nreturn [{ json: { request, limit, ...(publisher && { publisher }) } }];"
       },
       "position": [
         240,
@@ -74,7 +74,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nif (statusCode !== 200 || body?.error != null || !Array.isArray(body?.results)) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst { limit, publisher, request } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
+        "jsCode": "const { statusCode, body } = $input.first().json;\nfunction reply(status, sources = []) {\n  return [{ json: { kind: 'web', status, sources } }];\n}\nconst { limit, publisher, request, news } = $('Validate web search').first().json;\nconst retrieve = require('jarvis-articles');\nconst ok = statusCode === 200 && body?.error == null && Array.isArray(body?.results);\nif (news) {\n  const feed = await retrieve.publisherFeed(news.publisher);\n  const output = retrieve.news.prepare(ok ? body.results : [], news, feed ?? []);\n  if (!ok && output.status === 'empty') return reply('unavailable');\n  return [{ json: output }];\n}\nif (!ok) return reply('unavailable');\nif (!body.results.length) return reply('empty');\nconst sources = await retrieve({ results: body.results, limit, publisher });\nif (!sources.length) return reply('unusable');\nreturn [{ json: retrieve.prepareSummary(request.query, sources) }];"
       },
       "position": [
         720,
@@ -148,7 +148,7 @@
         -130
       ],
       "parameters": {
-        "jsCode": "const { finishSummary } = require('jarvis-articles');\nconst { sources } = $('Read articles').first().json;\nreturn [{ json: finishSummary($input.first().json, sources) }];"
+        "jsCode": "const { finishSummary, news } = require('jarvis-articles');\nconst { sources, stories } = $('Read articles').first().json;\nif (stories) return [{ json: news.finish($input.first().json, stories) }];\nreturn [{ json: finishSummary($input.first().json, sources) }];"
       }
     },
     {

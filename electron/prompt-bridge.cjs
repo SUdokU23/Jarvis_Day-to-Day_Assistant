@@ -2,6 +2,8 @@ const { readN8nPort } = require('./n8n.cjs');
 const { readFileSync } = require('node:fs');
 const { parseWebCommand, webResult } = require('./web-search.cjs');
 
+const { parseNews } = require('../workflows/jarvis-articles/news.cjs');
+
 const MAX_PROMPT_LENGTH = 10_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const CONVERSATION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -111,8 +113,10 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
     if (secretFile && !/^[\x21-\x7e]{1,256}$/.test(secret)) {
       return failure('INVALID_WEBHOOK_SECRET', 'Set the Jarvis webhook secret file to a valid token and restart Jarvis.');
     }
-    if (/^\/web(?:\s|$)/i.test(prompt)) {
-      const request = parseWebCommand(prompt);
+    if (/^\/(web|news)(?:\s|$)/i.test(prompt)) {
+      const news = /^\/news/i.test(prompt);
+      const request = news ? parseNews(prompt) : parseWebCommand(prompt);
+      if (news && !request) return failure('INVALID_NEWS', 'Use /news telegraph AI today or /news techcrunch past 24 hours (up to 7 days).');
       if (!request) return failure('INVALID_WEB_SEARCH',
         'Use /web [--publisher techcrunch] [--limit N] search terms. Enter a positive whole number for N.');
       if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for web search.');

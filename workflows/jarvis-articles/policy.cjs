@@ -21,6 +21,8 @@ function target(value, publisher, base) {
       /\.(localhost|local|internal|home|lan|arpa|invalid|test|example|onion)$/.test(host)) return null;
   if (publisher === 'techcrunch' && (host !== 'techcrunch.com' ||
       !/^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/.test(url.pathname))) return null;
+  if (publisher === 'telegraph' && (!['www.telegraph.co.uk', 'telegraph.co.uk'].includes(host) ||
+      !/\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/.test(url.pathname))) return null;
   url.hash = '';
   return url;
 }

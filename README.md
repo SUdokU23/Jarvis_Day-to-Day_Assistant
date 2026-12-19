@@ -152,12 +152,33 @@ Only the main process reads the token. Keep credentials, token files, and
 execution exports out of source control.
 [n8n Webhook documentation](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
 
+## Publisher news preview
+
+Ask “What did The Telegraph report on AI today?” and confirm the Tavily search,
+or use `/news telegraph AI today` or `/news techcrunch` directly. The default is
+the past 24 hours. Use today or yesterday for local calendar days, or append
+a duration such as `past 6 hours` or `last 3 days` (maximum seven days).
+
+Update both the web workflow and its jarvis-articles module using the setup below.
+The same privacy and retention cautions apply. Each request combines one Basic
+Tavily search (up to 20 dated results) with the selected publisher's public RSS
+feed. The publisher receives a fixed feed request without your topic or credentials.
+Jarvis filters both sources by the exact local window, dated article URL and
+optional topic phrase in the title or opening words of a sentence. This reduces
+incidental matches but can miss related stories. Jarvis shows up to five newest
+matches with clickable headlines. Local Ollama can shorten one supporting
+sentence per story. Jarvis checks the proposed wording against that story and
+uses a complete source sentence if the edit fails validation. It can omit a
+story when the evidence is insufficient. Check important claims against the
+linked article. These checks cannot establish meaning or guarantee coverage.
+News searches do not fetch full pages or switch outlets.
+
 ## Web search preview
 
 Use `/web solar energy`, `/web --limit 2 solar energy` or
 `/web --publisher techcrunch --limit 2 AI startups`. Put flags before the search
 terms. Positive whole numbers above five are capped at five. TechCrunch is the
-only supported publisher. An unsupported filter stops the search locally.
+only supported publisher for `/web`. An unsupported filter stops the search locally.
 
 The command sends your terms and filters to local n8n at `/webhook/jarvis-web`.
 n8n sends the query to Tavily and requests eligible article pages. Do not put
