@@ -164,10 +164,14 @@ The same privacy and retention cautions apply. Each request combines one Basic
 Tavily search (up to 20 dated results) with the selected publisher's public RSS
 feed. The publisher receives a fixed feed request without your topic or credentials.
 Jarvis filters both sources by the exact local window, dated article URL and
-optional topic phrase in the title or excerpt. It shows up to five newest
-matches with clickable headlines and one public excerpt sentence chosen by
-local Ollama. Coverage is partial. News searches do not fetch full pages or
-switch outlets. Similar coverage with different wording may appear twice.
+optional topic phrase in the title or opening words of a sentence. This reduces
+incidental matches but can miss related stories. Jarvis shows up to five newest
+matches with clickable headlines. Local Ollama can shorten one supporting
+sentence per story. Jarvis checks the proposed wording against that story and
+uses a complete source sentence if the edit fails validation. It can omit a
+story when the evidence is insufficient. Check important claims against the
+linked article. These checks cannot establish meaning or guarantee coverage.
+News searches do not fetch full pages or switch outlets.
 
 ## Web search preview
 

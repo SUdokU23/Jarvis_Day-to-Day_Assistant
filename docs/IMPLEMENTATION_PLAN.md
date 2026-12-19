@@ -355,6 +355,32 @@ story first for TechCrunch yesterday. No new Tavily searches were made.
 Live provider support for the revised filters remains unverified. Feed freshness
 and topic coverage vary. A specific article can fall outside the newest five.
 
+### #45 summary follow-up, 2026-12-19
+
+Manual results included a sentence cut at “U.S.”, context-dependent openings,
+contrary background for the Casado story, incidental Anthropic mentions and
+inconsistent publisher suffixes. Regression tests reproduced these cases.
+
+Combine up to three eligible sentences for each normalized URL. Prefer RSS
+at equal publication times. Require a topic match in the headline or lead,
+drop dependent openings, join initialisms and remove publisher suffixes.
+Ollama now receives the title and attributed evidence for each story ID. It
+can shorten a sentence or omit an unsupported story. Check word order,
+quantities, names, negations and common qualifiers before displaying a rewrite.
+Keep source URLs and times outside the model. Revalidate and renumber results
+after omissions. A rejected rewrite falls back to the same story's evidence.
+These are conservative English heuristics. They may discard valid sentences
+or retain a misleading one. They do not prove semantic agreement.
+
+The local llama3.2 replay used the pasted excerpts with synthetic article URLs,
+not the original provider responses. The targeted Anthropic results excluded
+the incidental Google and Goodfire matches. Casado's view survived the replay.
+Some model drafts mixed stories or ended mid-sentence and triggered fallback.
+Build, 59 desktop and 15 module tests passed. With live RSS and an empty
+Tavily fixture, Windows Electron, isolated n8n and llama3.2 displayed five
+TechCrunch links and one Telegraph link. The EFF takeaway described the
+extension without truncation. No new Tavily searches.
+
 ## Week 4 search
 
 W4-02 [#44](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/44) started on

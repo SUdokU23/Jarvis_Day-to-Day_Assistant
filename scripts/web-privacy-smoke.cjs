@@ -42,7 +42,7 @@ const fixture = http.createServer(async (req, res) => {
   summaries.push(call);
   const { query, topic } = JSON.parse(body.messages[1].content);
   if (topic === 'AI') return res.end(JSON.stringify({
-    done: true, done_reason: 'stop', message: { content: '{"0":0}' },
+    done: true, done_reason: 'stop', message: { content: '{"0":"The new laboratory will support local researchers."}' },
   }));
   if (query === 'slow model') return;
   if (query === 'offline') return res.writeHead(503).end('{"error":"private-error"}');

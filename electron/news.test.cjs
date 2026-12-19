@@ -38,11 +38,12 @@ test('filter before inference, keep newest distinct stories and bind original he
   ], news);
   assert.deepEqual(stories.map(s => s.title), ['AI project 2', 'AI project 1']);
   assert.deepEqual(JSON.parse(request.messages[1].content).evidence,
-    [[result(2).content], [result(3).content]]);
+    [{ id: '0', title: result(2).title, sentences: [result(2).content] },
+      { id: '1', title: result(1).title, sentences: [result(3).content, result(1).content] }]);
   const output = finish(response([0, 0]), stories);
   assert.equal(output.status, 'summary-failed');
   assert.equal(finish(response({ 0: 0, 1: 2 }), stories).status, 'summary-failed');
-  const reply = finish(response({ 0: 0, 1: 0 }), stories);
+  const reply = finish(response({ 0: result(2).content, 1: result(3).content }), stories);
   assert.equal(webResult(reply, news).sources[1].url, result(1).url);
   assert.equal(webResult(reply, news).coverage.start, news.start);
   assert.equal(webResult({ ...reply, segments: [
@@ -107,4 +108,79 @@ test('workflow uses only the requested feed even on empty or failed searches', a
   assert.equal((await run(503, [], null)).status, 'unavailable');
   assert.equal((await run(200, [result(3)], null)).stories[0].title, 'AI project 3');
   assert.equal((await run(200, [], null)).status, 'empty');
+});
+
+const general = parseNews('/news techcrunch', now);
+function article(id, title, content) {
+  return { ...result(id), url: 'https://techcrunch.com/2025/12/19/story-' + id, title, content };
+}
+
+test('reject fragments and context-dependent leads even without alternatives', () => {
+  for (const text of ['In a $1 billion settlement with the U.S.', 'Their assumptions depend on rising sales.',
+    'But a look inside the portfolio suggests its track record has held up.']) {
+    assert.equal(prepare([article(1, 'Search deal', text)], general).status, 'empty', text);
+  }
+  const complete = 'The U.S. government announced a new research program.';
+  assert.equal(prepare([article(1, 'Research funding', complete)], general).stories[0].text, complete);
+});
+
+test('prefer attributed reporting over contrary background, combine duplicate evidence and clean titles', () => {
+  const title = 'Martin Casado on why we shouldn’t fear an AI security apocalypse';
+  const background = article(1, title + ' - TechCrunch', 'We are currently in the midst of an AI cybersecurity apocalypse.');
+  const attributed = article(1, title, 'Martin Casado says AI security threats do not scare him.');
+  const { stories } = prepare([background], general, [attributed]);
+  assert.equal(stories.length, 1);
+  assert.equal(stories[0].title, title);
+  assert.deepEqual(stories[0].sentences, [attributed.content]);
+});
+
+test('separate a company as subject from incidental comparisons and references', () => {
+  const request = parseNews('/news techcrunch Anthropic last 7 days', now);
+  const items = [
+    article(1, 'Google releases a model', 'Google says its model outperforms rivals including Anthropic.'),
+    article(2, 'Goodfire raises more funding', 'Both OpenAI and Anthropic have proposed embedded auditors.'),
+    article(3, 'Claude adds voice controls', 'Anthropic is adding voice controls to Claude.'),
+    article(4, 'Anthropic plans new research', 'Analysts expect research spending to increase.'),
+  ];
+  assert.deepEqual(prepare(items, request).stories.map(s => s.title), items.slice(2).map(s => s.title));
+});
+
+test('ground generated summaries in one story and preserve attribution, numbers and negation', () => {
+  const full = 'Analysts say Anthropic could earn $1 billion in annual revenue this year.';
+  const first = article(1, 'Anthropic revenue forecast', full);
+  const second = article(2, 'AI security concerns', 'Martin Casado does not fear an AI security crisis.');
+  const { stories, request } = prepare([first, second], general);
+  assert.equal(request.format.properties[0].type, 'string');
+  assert.doesNotMatch(JSON.stringify(request), /https:|techcrunch\.com/);
+  const shortened = 'Analysts say Anthropic could earn $1 billion this year.';
+  const answer = finish(response({ 0: shortened, 1: 'Martin Casado does fear an AI security crisis.' }), stories);
+  assert.deepEqual(answer.segments.map(s => s.text), [shortened, second.content]);
+  for (const bad of ['Analysts say Anthropic could earn $5 billion this year.',
+    'Analysts say Anthropic earn $1 billion this year.', 'Anthropic could earn $1 billion in annual revenue.',
+    'Analysts say Google could earn $1 billion this year.', second.content, 'See https://other.org/ now.']) {
+    assert.equal(finish(response({ 0: bad, 1: '' }), stories).segments[0].text, full);
+  }
+  const skipped = finish(response({ 0: '', 1: second.content }), stories);
+  assert.equal(skipped.sources[0].rank, 1);
+  assert.equal(webResult(skipped, general).sources[0].url, second.url);
+  assert.equal(finish(response({ 0: '', 1: '' }), stories).status, 'empty');
+});
+
+test('preserve complete sentences containing initials and ordinary negative headlines', () => {
+  const content = 'In a settlement with the U.S. Department of Justice, Google agreed to pay fines.';
+  const entry = article(1, 'What Google did not say — TechCrunch', content);
+  const { stories } = prepare([entry], general);
+  assert.deepEqual(stories[0].sentences, [content]);
+  assert.equal(stories[0].title, 'What Google did not say');
+});
+
+test('use a complete feed takeaway when the search excerpt cuts off at U.S.', () => {
+  const title = 'EFF calls on Google to let users turn off AI in Search';
+  const cut = article(1, title + ' - TechCrunch', 'In a $1 billion settlement with the U.S.');
+  const feed = article(1, title, 'The group released an extension that removes AI summaries from search results.');
+  const { stories } = prepare([cut], general, [feed]);
+  assert.deepEqual(stories[0].sentences, [feed.content]);
+  const answer = finish(response({ 0: cut.content }), stories);
+  assert.equal(webResult(answer, general).segments[0].text, feed.content);
+  assert.equal(webResult({ ...answer, segments: [{ rank: 1, text: cut.content }] }, general), null);
 });
