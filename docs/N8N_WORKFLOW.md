@@ -9,6 +9,26 @@ The workflow accepts `POST /webhook/jarvis-prompt` with a JSON body containing `
 
 For n8n in Docker Desktop with Ollama running on Windows, use `http://host.docker.internal:11434` and verify that Ollama listens on an address reachable from the container. When both services run in containers on the same user-defined network, use the Ollama service name, for example `http://ollama:11434`. Keep this webhook on the local n8n instance because the workflow uses an unauthenticated webhook. [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/)
 
+## Jarvis identity
+
+The **AI Agent** system message applies to every chat. It reads the model name
+from **Ollama Chat Model** at runtime. Change the model there and match the
+desktop readiness setting. Keep the system message in expression mode and
+leave the user prompt expression unchanged. Temperature is set to zero for
+more consistent introductions.
+
+When upgrading an existing workflow, copy the system message from
+[base_agent.json](../workflows/base_agent.json) into the tool-free chat agent
+and set the model temperature to zero. If your deployment routes mail to a
+separate agent, apply this to **General Chat** and retain its existing recall
+instructions. Preserve routing, credentials, webhook authentication and the
+mail agent's tool instructions. Publish the edited workflow.
+
+Ask “Who are you?” and “How can you help?” in fresh chats and repeat after
+reopening them. Expect Jarvis and examples such as summarizing supplied text
+or drafting replies. Ask which model is running and compare the answer with
+the configured name. None of these requests should run a mail tool.
+
 ## Conversation memory
 
 For an existing deployment, apply the exported **AI Agent** prompt expression and **Conversation Memory** settings and connection, then publish. Keep the existing Ollama credential and webhook authentication. Only one published workflow can use the same production webhook path.

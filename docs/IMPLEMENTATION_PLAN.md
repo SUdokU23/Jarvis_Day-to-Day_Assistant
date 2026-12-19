@@ -298,6 +298,27 @@ The repeated recall and isolation checks passed on the local setup.
 The transcripts do not identify which change fixed the observed behavior.
 Disconnected Gmail and live timeout recovery remain unverified for #27.
 
+## Week 4 identity
+
+[W4-01 #43](https://github.com/SUdokU23/Jarvis_Day-to-Day_Assistant/issues/43)
+on `feat/43-jarvis-identity` adds a shared system message to the tool-free
+agent in `workflows/base_agent.json`. It reads the configured model name
+without changing the user message, transcript or Gmail routes.
+See [workflow setup](N8N_WORKFLOW.md#jarvis-identity) for upgrade steps.
+
+The production build and 30 Node tests passed. The new identity check fails
+on the original export because the system message is absent. Gmail routing
+and send confirmation passed with fixtures. No live mail was sent.
+
+On 2026-12-18 a hidden Windows Electron window used the built renderer,
+preload and prompt bridge with isolated n8n 2.48.7 and live Ollama
+`llama3.2`. Both questions identified Jarvis in fresh chats and after
+reloading saved history. Help gave summary and drafting examples. Jarvis
+named the model correctly and answered 12 + 5 correctly, though it repeated
+its introduction. A second workflow with a test model name changed only
+the name in the captured instruction. No second model was installed.
+The existing personal n8n workflow was left unchanged.
+
 ## Broader architecture follow-up
 
 - Web search, domain filters, retrieval/summarization, and source links, with provider feasibility checked before choosing scraping.
