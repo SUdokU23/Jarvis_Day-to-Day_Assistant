@@ -43,7 +43,21 @@ help questions get an introduction cue. Personal recall questions use prior
 user statements, newest first. “What was my latest decision?” selects the
 last explicit Decision entry in the window. Topic-specific questions retain
 other choices, so the model can still confuse their order. The workflow
-does not read saved conversation notes or complete tasks on your behalf.
+cannot browse saved notes or complete tasks on your behalf.
+
+### Optional background note
+
+Use the updated General Chat workflow in this branch for note recall.
+After preview and approval the desktop sends one optional `backgroundNote`
+string with the active conversation ID and explicit `recentHistory`.
+Only the note text travels in this field (up to 150 words and 2,000 characters).
+The model sees quoted background in its user input, separate from the
+transcript and current request. The system prompt instructs it to ignore
+commands in the note. Treat model responses as fallible.
+
+The desktop omits both context sources for slash commands. The Gmail
+webhook accepts the usual prompt and timestamp only. Detaching affects
+future requests. Existing messages can still influence the next five exchanges.
 
 This workflow stores chat prompts and replies. Keep Gmail credentials and raw mailbox responses in the separate Gmail workflow. Pass only the information needed for a user-facing answer when connecting Gmail to the assistant.
 

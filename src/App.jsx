@@ -7,6 +7,7 @@ import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
 import GmailComposer from './components/GmailComposer.jsx';
 import { completeExchange } from './notes.mjs';
+import NotePicker from './components/NotePicker.jsx';
 import ConversationNote from './components/ConversationNote.jsx';
 
 function createConversation() {
@@ -100,6 +101,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const [activeId, setActiveId] = useState(savedHistory.activeId);
   const [historyError, setHistoryError] = useState(savedHistory.readFailed
     ? 'Could not open saved chats. Chat history will stay in this session.' : '');
+  const [approvals, setApprovals] = useState({});
   const [drafts, setDrafts] = useState({});
   const [requests, setRequests] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 720px)').matches);
@@ -115,6 +117,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const resize = useRef(null);
   const sidebarId = useId();
   const active = conversations.find(({ id }) => id === activeId);
+  // Bind approval to the exact note object. Replacements require a new preview.
+  const source = conversations.find(chat => chat.id !== activeId && chat.note
+    && approvals[activeId]?.has(chat.note));
   const draft = drafts[activeId] ?? '';
   const request = requests[activeId];
 
@@ -161,6 +166,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const remaining = conversations.filter(chat => chat.id !== id);
     if (!remaining.length) remaining.push(createConversation());
     setConversations(remaining);
+    setApprovals(({ [id]: removed, ...rest }) => rest);
     setDrafts(({ [id]: removed, ...rest }) => rest);
     setRequests(({ [id]: removed, ...rest }) => rest);
     deleteDialog.current.close();
@@ -209,7 +215,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       const recentHistory = textMessages(active.messages).slice(-10).map(({ role, content }) => ({
         role, content: content.slice(0, 1200),
       }));
-      const result = open ? { success: true } : await sendPrompt(prompt, id, gmail ? [] : recentHistory);
+      const result = open ? { success: true } : await sendPrompt(prompt, id, prompt.startsWith('/') ? [] : recentHistory,
+        prompt.startsWith('/') ? undefined : source?.note.lines.map(line => line.text).join('\n'));
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
         setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
@@ -321,14 +328,18 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             </div>
           </div>
         </div>
-        <ChatInput
-          inputRef={composer}
-          draft={draft}
-          pending={request?.pending}
-          error={request?.error}
-          onChange={(value) => setDrafts((all) => ({ ...all, [activeId]: value }))}
-          onSubmit={submit}
-        />
+        <div>
+          <NotePicker key={activeId} chats={conversations} activeId={activeId} source={source}
+            onChange={note => setApprovals(all => ({ ...all, [activeId]: note && new WeakSet([note]) }))} />
+          <ChatInput
+            inputRef={composer}
+            draft={draft}
+            pending={request?.pending}
+            error={request?.error}
+            onChange={(value) => setDrafts((all) => ({ ...all, [activeId]: value }))}
+            onSubmit={submit}
+          />
+        </div>
       </main>
       {mail && <GmailComposer message={mail} onClose={() => setMail(null)} />}
       <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
