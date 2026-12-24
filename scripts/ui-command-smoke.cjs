@@ -19,6 +19,14 @@ app.whenReady().then(async () => {
   wc.ipc.handle('voice:finish', () => new Promise(resolve => { finish = resolve; }));
   wc.ipc.handle('send-prompt', (_, ...args) => {
     prompts.push(args);
+    if (args[0].startsWith('/news ')) {
+      const ranks = [1, 2, 3, 4, 5];
+      return { success: true, data: { output: {
+        kind: 'web', status: 'results', coverage: { publisher: 'TechCrunch', start: 0, end: 100 },
+        sources: ranks.map(rank => ({ rank, title: 'Headline ' + rank, published: 100 - rank })),
+        segments: ranks.map(rank => ({ rank, text: 'Summary ' + rank + ' ' + 'detail '.repeat(15) + 'ends.' })),
+      } } };
+    }
     return { success: true, data: { output: 'Open Compose' } };
   });
   const read = script => wc.executeJavaScript(script);
@@ -121,6 +129,41 @@ app.whenReady().then(async () => {
   assert.deepEqual(prompts.map(args => args[0]), ['Quoted mail says “open Compose”', 'Open Compose']);
   assert.ok(prompts.every(args => args[3] === undefined));
   assert.equal(await read("!!$('dialog[open]')"), false);
+  // Capture speech locally without using speakers, a model or the network.
+  await read(`
+    window.AudioContext = undefined;
+    window.spoken = [];
+    window.confirm = () => true;
+    speechSynthesis.getVoices = () => [{ localService: true, lang: 'en-GB' }];
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    speechSynthesis.speak = utterance => spoken.push(utterance.text);
+    $('.speech-toggle').click();
+    mode('command');
+  `);
+  await type('/news techcrunch');
+  await until("$('[aria-label=\"Publisher news\"]')");
+  assert.equal(await read('spoken.length'), 0);
+  await read("[...document.querySelectorAll('button')].find(b => b.textContent === 'Replay reply').click()");
+  await until('spoken.length === 1');
+  assert.match(await read('spoken[0]'), /TechCrunch.*Headline 5/);
+  await say('What did TechCrunch report today?');
+  await until('spoken.length === 2');
+  assert.equal(await read('spoken[1]'), await read('spoken[0]'));
+  await read("edit('.composer textarea', 'Keep this draft')");
+  await say('Tell me more about the third story.');
+  assert.match(await read('spoken[2]'), /^Headline 3\. Summary 3/);
+  await say('Read all five.');
+  assert.match(await read('spoken[3]'), /Summary 1.*Summary 5/);
+  await say('Read the headlines only.');
+  assert.match(await read('spoken[4]'), /^first, Headline 1.*Headline 5/i);
+  await say('Stop.');
+  assert.equal(await read(draft), 'Keep this draft');
+  assert.equal(await read("!!$('.speech-stop')"), false);
+  await read("$('.new-chat').click()");
+  await type('Read all five');
+  await until("$('.request-error')");
+  assert.equal(await read('spoken.length'), 5);
+  assert.equal(prompts.length, 4);
   console.log('Passed button parity, draft protection, note isolation and command boundaries');
   app.exit(0);
 }).catch(error => { console.error(error); app.exit(1); });

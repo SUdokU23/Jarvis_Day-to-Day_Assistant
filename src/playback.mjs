@@ -1,3 +1,5 @@
+import { newsBriefing } from './news-briefing.mjs';
+
 const preference = 'jarvis.spoken-replies.v1';
 
 export function enabledOnStart(host) {
@@ -21,6 +23,7 @@ export function spokenText(text, limit = 420) {
 export function replySummary(output) {
   if (typeof output === 'string') return output;
   if (output.kind === 'web') {
+    if (output.coverage) return newsBriefing(output);
     return output.segments?.map(segment => segment.text).join(' ') || 'No summary available.';
   }
   if (output.open) return output.threads.length ? 'Email opened.' : 'Email unavailable.';
@@ -133,5 +136,11 @@ export function createPlayback(host, update) {
     listening = busy;
     if (busy) stop();
   }
-  return { stop, toggle, play, setListening };
+  function playReply(output, mode) {
+    if (output?.kind === 'web' && output.coverage) {
+      // Five validated headlines or excerpts of at most 300 characters each.
+      play(newsBriefing(output, mode), 2000);
+    } else play(replySummary(output));
+  }
+  return { stop, toggle, play, playReply, setListening };
 }
