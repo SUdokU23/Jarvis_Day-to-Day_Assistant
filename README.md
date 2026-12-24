@@ -61,6 +61,9 @@ py -3.12 -m venv .runtime/voice
 .runtime/voice/Scripts/python.exe -c "from faster_whisper.utils import download_model; download_model('tiny.en', output_dir='.runtime/whisper')"
 ```
 
+For a larger English model, substitute `base.en` for `tiny.en` in the download
+command on a fresh setup. Both run locally on the CPU.
+
 Run Jarvis as usual. Hold **F8** in the focused window or hold the microphone
 button. Wait for **Recording**, speak, then release. Press **Esc** to discard.
 Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
@@ -72,8 +75,9 @@ Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
   Recognition can make mistakes. Use dictation when wording matters.
 
 For news, try “What did TechCrunch report today?” Jarvis recognizes “Tech
-Crunch” in that question. If it hears “take crash”, it suggests TechCrunch
-in the editable draft. Review it and press Enter to reach the Tavily confirmation.
+Crunch” in that question. If it hears “take crash”, “that crunch”, “the crunch”
+or “take crunch” in place of the publisher, it suggests TechCrunch in the editable
+draft. Review it and press Enter to reach the Tavily confirmation.
 
 Audio stays in memory and goes to a local CPU worker. Sent transcripts follow
 normal chat history and workflow retention. If recording fails, check Windows

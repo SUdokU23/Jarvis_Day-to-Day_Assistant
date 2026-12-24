@@ -78,17 +78,20 @@ test('spoken TechCrunch questions preserve the topic and require review for soun
   }
 });
 
-test('the reported take crash transcript stays editable even with high confidence', async () => {
-  const { voice, events } = fixture({ text: 'What did take crash report today?', confident: true });
-  await voice.start(1, true);
-  voice.release(1);
-  await tick();
-  assert.deepEqual(events.filter(Array.isArray), [['process', 3], ['edit', 'What did TechCrunch report today?']]);
-  assert.match(events[2], /take crash/i);
-});
+for (const heard of ['take crash', 'that crunch', 'take crunch', 'the Crunch']) {
+  test(`“${heard}” stays editable even with high confidence`, async () => {
+    const { voice, events } = fixture({ text: `What did ${heard} report today?`, confident: true });
+    await voice.start(1, true);
+    voice.release(1);
+    await tick();
+    assert.deepEqual(events.filter(Array.isArray), [['process', 3], ['edit', 'What did TechCrunch report today?']]);
+    assert.ok(events[2].includes(heard));
+  });
+}
 
 test('ordinary speech about crash reports is unchanged', async () => {
-  for (const text of ['What did the crash report say?', 'Take crash reports seriously.', 'What did Tech Crunch mean?']) {
+  for (const text of ['What did the crash report say?', 'Take crash reports seriously.',
+    'What did Tech Crunch mean?', 'What did that crunch sound like?', 'What did that crash report say?']) {
     const { voice, events } = fixture({ text, confident: true });
     await voice.start(1, false);
     voice.release(1);
