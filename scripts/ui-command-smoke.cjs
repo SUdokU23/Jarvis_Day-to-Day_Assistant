@@ -59,7 +59,8 @@ app.whenReady().then(async () => {
     for (let i = 0; !finish && i < 150; i++) await wait(40);
     assert.ok(finish, 'Transcription requested');
     if (during) await read(during);
-    finish({ text, confident: true });
+    // Exercise the low-confidence path through real controls and dialog guards.
+    finish({ text, confident: false });
     await until("!$('.cancel-voice')");
   }
   const close = async () => {
