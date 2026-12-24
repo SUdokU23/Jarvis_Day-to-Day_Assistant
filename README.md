@@ -243,3 +243,22 @@ After confirming the PR merged, move its linked issue to **In Review** on the
 Jarvis project board.
 
 The [implementation plan](docs/IMPLEMENTATION_PLAN.md) tracks the remaining backlog.
+
+## Adjust Jarvis's personality
+
+Edit [JARVIS_PERSONALITY.md](JARVIS_PERSONALITY.md). Set `Wit level = dry`
+to `plain`, `dry` or `playful` and edit the character or examples as desired.
+Use Notes for personal facts and preferences. Notes cannot change system rules.
+
+Run `node scripts/sync-personality.cjs` to refresh the shared workflow,
+then `node --test electron/identity.test.cjs` to check it. Publish the
+updated workflow in n8n for the changes to take effect. Jarvis does not
+read Markdown on every request.
+
+If your live workflow has custom routing, export that single workflow first
+and keep the backup outside Git. Run
+`node scripts/sync-personality.cjs <backup.json> <new.json>` with a fresh
+output path outside Git. Import the result over the same workflow and publish
+it. This preserves the rules after the Working rules heading, expression
+prefixes, credentials and connections for General Chat and AI Agent.
+Keep both local exports private.
