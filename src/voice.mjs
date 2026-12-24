@@ -1,3 +1,5 @@
+import { uiCommand } from './ui-command.mjs';
+
 // Each hold owns its stream. Late permissions and transcripts must never reach another hold.
 export function createVoice({ bridge, getStream, Recorder, status, dictate, submit }) {
   let active;
@@ -86,7 +88,9 @@ export function createVoice({ bridge, getStream, Recorder, status, dictate, subm
       }
       const text = transcript.replace(/^(what did (?:the )?)tech[ -]crunch(?= report\b)/i, '$1TechCrunch');
       // Slash commands need the typed composer’s privacy notices and review.
-      if (hold.command && result.confident === true && !text.startsWith('/')) {
+      const localAction = hold.command && result.confident === false
+        && ['compose', 'note', 'chat'].includes(uiCommand(text));
+      if (hold.command && !text.startsWith('/') && (result.confident === true || localAction)) {
         status(text, false);
         submit(text);
       } else {

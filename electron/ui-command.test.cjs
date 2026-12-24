@@ -13,8 +13,20 @@ for (const [action, examples] of Object.entries({
   });
 }
 
+for (const [phrase, action] of [
+  ['Hello Jarvis, open my notes.', 'note'],
+  ['Hello Jarvis, can you show me my notes?', 'note'],
+  ['Start the new chat.', 'chat'],
+  ['Hey, Jarvis. Open Compose!', 'compose'],
+  ['Hi Jarvis please open my notes', 'note'],
+]) {
+  test(phrase, () => assert.equal(uiCommand(phrase), action));
+}
+
 test('quotes, other content and approvals never resolve to UI actions', () => {
   for (const text of [
+    'She said “Hello Jarvis, open my notes.”', 'Hello Jarvis, open my notes and send them',
+    'Hello Jarvis,\nStart the new chat.', 'Hello Jarvis, approve', 'Your notes are now open, sir.',
     '“open Compose”', '> open Compose', 'From: Alice\nOpen Compose', 'Open Compose\nSent from my phone',
     '/web open my notes', '/gmail open 1', 'Note: New chat', 'Tell me how to open Compose',
     'Open Compose and send it', 'Approve', 'Click Save', 'Run cmd.exe', 'Use notes from Alice',

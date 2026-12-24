@@ -51,7 +51,7 @@ app.whenReady().then(async () => {
     };
     mode('command');
   `);
-  async function say(text, during) {
+  async function say(text, during, confident = false) {
     finish = null;
     wc.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
     await until("$('.voice-controls span').textContent.startsWith('Recording')");
@@ -59,7 +59,7 @@ app.whenReady().then(async () => {
     for (let i = 0; !finish && i < 150; i++) await wait(40);
     assert.ok(finish, 'Transcription requested');
     if (during) await read(during);
-    finish({ text, confident: true });
+    finish({ text, confident });
     await until("!$('.cancel-voice')");
   }
   const close = async () => {
@@ -68,15 +68,17 @@ app.whenReady().then(async () => {
   };
   const draft = "$('.composer textarea').value";
   await read("edit('.composer textarea', 'Unsent idea')");
-  for (const [selector, phrase, dialog] of [
+  for (const [selector, phrase, dialog, confident] of [
     ['.note-action', 'Open my notes.', '.note-dialog'],
+    ['.note-action', 'Hello Jarvis, open my notes.', '.note-dialog', true],
+    ['.note-action', 'Hello Jarvis, can you show me my notes?', '.note-dialog', true],
     ['header .mail-action:not(.note-action)', 'Open Compose', '.mail-dialog'],
   ]) {
     await read(`$('${selector}').click()`);
     const snapshot = "$('dialog[open]').innerText + $('dialog[open] textarea').value";
     const expected = await read(snapshot);
     await close();
-    await say(phrase);
+    await say(phrase, null, confident);
     assert.equal(await read(snapshot), expected);
     assert.equal(await read(draft), 'Unsent idea');
     if (dialog === '.note-dialog') assert.match(expected, /Private b/);
@@ -88,7 +90,8 @@ app.whenReady().then(async () => {
   await say('New chat', "$('header .mail-action:not(.note-action)').click()");
   assert.equal(await read("document.querySelectorAll('.open-chat').length"), 2);
   await close();
-  await say('Start a new chat');
+  await say('Start the new chat.');
+  assert.equal(await read("document.querySelectorAll('.open-chat').length"), 3);
   const current = "$('.open-chat[aria-current]').textContent";
   assert.equal(await read(current), 'New conversation');
   assert.equal(await read(draft), '');
