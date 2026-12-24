@@ -54,6 +54,22 @@ test('filter before inference, keep newest distinct stories and bind original he
   }
 });
 
+test('Telegraph section articles still need dated, relevant excerpts', () => {
+  const host = 'https://www.telegraph.co.uk';
+  for (const path of ['/global-health/science-and-disease/new-laboratory-opens/',
+    '/travel/destinations/europe/austria/vienna/articles/vienna-travel-guide/']) {
+    const item = { ...result(1), url: host + path };
+    const batch = prepare([], news, [item]);
+    const output = finish(response({ 0: item.content }), batch.stories);
+    assert.equal(webResult(output, news).sources[0].url, item.url);
+    for (const patch of [{ published_date: '' }, { published_date: new Date(news.start - 1000).toUTCString() },
+      { url: 'https://other.org' + path }, { url: host + '/global-health/science-and-disease/' },
+      { content: item.title + '.' }, { title: 'Unrelated story' }]) {
+      assert.equal(prepare([], news, [{ ...item, ...patch }]).status, 'empty');
+    }
+  }
+});
+
 test('empty windows skip inference, cap after sorting and never substitute another publisher', () => {
   assert.equal(prepare([result(1, 86400000)], news).status, 'empty');
   const all = parseNews('/news techcrunch', now);

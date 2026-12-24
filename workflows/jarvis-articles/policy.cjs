@@ -21,8 +21,14 @@ function target(value, publisher, base) {
       /\.(localhost|local|internal|home|lan|arpa|invalid|test|example|onion)$/.test(host)) return null;
   if (publisher === 'techcrunch' && (host !== 'techcrunch.com' ||
       !/^\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/.test(url.pathname))) return null;
-  if (publisher === 'telegraph' && (!['www.telegraph.co.uk', 'telegraph.co.uk'].includes(host) ||
-      !/\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/.test(url.pathname))) return null;
+  if (publisher === 'telegraph') {
+    if (!['www.telegraph.co.uk', 'telegraph.co.uk'].includes(host)) return null;
+    // These sections publish dated RSS items without a date in the permalink.
+    // story() still requires an explicit publication time inside the requested window.
+    const dated = /\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/?$/.test(url.pathname);
+    const section = /^\/(?:global-health\/[a-z0-9-]+|travel\/destinations\/(?:[a-z0-9-]+\/)+articles)\/[a-z0-9]+(?:-[a-z0-9]+)+\/?$/.test(url.pathname);
+    if (!dated && !section) return null;
+  }
   url.hash = '';
   return url;
 }
