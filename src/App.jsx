@@ -203,10 +203,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     }));
   }
 
-  async function submit(event) {
-    event.preventDefault();
+  async function submit(command) {
     const id = activeId;
-    const prompt = draft.trim();
+    const prompt = (command ?? draft).trim();
     if (!prompt || inFlight.current.has(id)) return;
 
     const question = /^what did (?:the )?(?:telegraph|techcrunch) report\b/i.test(prompt);
@@ -230,7 +229,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
         prompt.startsWith('/') ? undefined : source?.note.lines.map(line => line.text).join('\n'));
       if (result.success) {
         appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
-        setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
+        if (!command) setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
       } else {
         error = result.error.message;
       }
@@ -346,6 +345,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           <NotePicker key={activeId} chats={conversations} activeId={activeId} source={source}
             onChange={note => setApprovals(all => ({ ...all, [activeId]: note && new WeakSet([note]) }))} />
           <ChatInput
+            chatId={activeId}
             inputRef={composer}
             draft={draft}
             pending={request?.pending}
