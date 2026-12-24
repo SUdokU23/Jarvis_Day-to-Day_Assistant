@@ -86,7 +86,8 @@ even when you press Enter. Clear the draft before typing a new command.
 For news, try “What did TechCrunch report today?” Jarvis recognizes “Tech
 Crunch” in that question. If it hears “take crash”, “that crunch”, “the crunch”
 or “take crunch” in place of the publisher, it suggests TechCrunch in the editable
-draft. Review it and press Enter to reach the Tavily confirmation.
+draft. Likewise, “What did the Telgar report today?” suggests “Telegraph”.
+Review the draft and press Enter to reach the Tavily confirmation.
 
 Audio stays in memory and goes to a local CPU worker. Sent transcripts follow
 normal chat history and workflow retention. If recording fails, check Windows
@@ -207,6 +208,8 @@ Update both the web workflow and its jarvis-articles module using the setup belo
 The same privacy and retention cautions apply. Each request combines one Basic
 Tavily search (up to 20 dated results) with the selected publisher's public RSS
 feed. The publisher receives a fixed feed request without your topic or credentials.
+Telegraph Global Health and destination guide links can lack a date in the URL.
+Jarvis still requires a publication timestamp and a supporting excerpt.
 Jarvis filters both sources by the exact local window, dated article URL and
 optional topic phrase in the title or opening words of a sentence. This reduces
 incidental matches but can miss related stories. Jarvis shows up to five newest

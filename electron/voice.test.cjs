@@ -89,6 +89,15 @@ for (const heard of ['take crash', 'that crunch', 'take crunch', 'the Crunch']) 
   });
 }
 
+test('Telgar in a publisher question offers Telegraph for review without sending', async () => {
+  const { voice, events } = fixture({ text: 'What did the Telgar report on today?', confident: true });
+  await voice.start('F8', true);
+  voice.release('F8');
+  await tick();
+  assert.deepEqual(events.filter(Array.isArray), [['process', 3], ['edit', 'What did the Telegraph report on today?']]);
+  assert.match(events[2], /Telegraph/);
+});
+
 test('ordinary speech about crash reports is unchanged', async () => {
   for (const text of ['What did the crash report say?', 'Take crash reports seriously.',
     'What did Tech Crunch mean?', 'What did that crunch sound like?', 'What did that crash report say?']) {

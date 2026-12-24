@@ -77,11 +77,12 @@ export function createVoice({ bridge, getStream, Recorder, status, dictate, subm
       active = null;
       // Only interpret a publisher in the news question's publisher position.
       // Whisper can be confident about a sound-alike. Let the user decide.
-      const soundAlike = /^(what did (?:the )?)(take crash|(?:take|that|the) crunch)(?= report\b)/i;
+      const soundAlike = /^(what did (?:the )?)(telgar|take crash|(?:take|that|the) crunch)(?= report\b)/i;
       const heard = soundAlike.exec(transcript)?.[2];
       if (heard) {
-        status('Heard “' + heard + '”. Review the suggested “TechCrunch” before sending.', false);
-        dictate(transcript.replace(soundAlike, '$1TechCrunch'));
+        const publisher = heard.toLowerCase() === 'telgar' ? 'Telegraph' : 'TechCrunch';
+        status('Heard “' + heard + '”. Review the suggested “' + publisher + '” before sending.', false);
+        dictate(transcript.replace(soundAlike, '$1' + publisher));
         return;
       }
       const text = transcript.replace(/^(what did (?:the )?)tech[ -]crunch(?= report\b)/i, '$1TechCrunch');
