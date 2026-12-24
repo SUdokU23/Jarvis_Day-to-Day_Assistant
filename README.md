@@ -64,6 +64,8 @@ py -3.12 -m venv .runtime/voice
 For a larger English model, substitute `base.en` for `tiny.en` in the download
 command on a fresh setup. Both run locally on the CPU.
 
+For optional offline neural replies, see [Piper setup](docs/VOICE.md#piper-on-windows).
+
 Run Jarvis as usual. Hold **F8** in the focused window or hold the microphone
 button. Wait for **Recording**, speak, then release. Press **Esc** to discard.
 Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.

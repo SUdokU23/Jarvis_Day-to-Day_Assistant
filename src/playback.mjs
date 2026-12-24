@@ -29,12 +29,15 @@ export function replySummary(output) {
 
 export function createPlayback(host, update) {
   let current;
+  let sequence = 0;
   let enabled = enabledOnStart(host);
   let listening = false;
   function stop(message = '') {
     if (current) {
+      const previous = current;
       current = null;
-      host.speechSynthesis.cancel();
+      if (previous.cancelPiper) previous.cancelPiper();
+      else host.speechSynthesis.cancel();
     }
     update({ enabled, playing: false, message });
   }
@@ -49,6 +52,56 @@ export function createPlayback(host, update) {
     if (!enabled || listening) return;
     const clean = spokenText(text, limit);
     if (!clean) return stop('No readable text.');
+    if (host.jarvis?.speakPiper && host.AudioContext) return playPiper(clean);
+    playWindows(clean);
+  }
+  async function playPiper(clean) {
+    const id = ++sequence;
+    let context, end = 0, queued = 0, complete = false;
+    const job = {
+      cancelPiper() {
+        host.jarvis.stopPiper(id);
+        context?.close();
+      },
+    };
+    current = job;
+    update({ enabled, playing: true, message: 'Preparing voice…' });
+    const finish = () => {
+      if (current === job && complete && !queued) stop();
+    };
+    try {
+      context = new host.AudioContext();
+      await context.resume();
+      if (current !== job) return;
+      const ok = await host.jarvis.speakPiper(id, clean, pcm => {
+        if (current !== job) return;
+        const samples = new Int16Array(pcm);
+        const buffer = context.createBuffer(1, samples.length, 22050);
+        buffer.copyToChannel(Float32Array.from(samples, sample => sample / 32768), 0);
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        source.onended = () => { queued--; finish(); };
+        const start = Math.max(end, context.currentTime);
+        source.start(start);
+        queued++;
+        end = start + buffer.duration + 0.16;
+        update({ enabled, playing: true, message: 'Jarvis · Piper' });
+      });
+      if (current !== job) return;
+      if (ok && end) {
+        complete = true;
+        return finish();
+      }
+    } catch {
+      // Fall back only if no audio started, to avoid repeating a partial reply.
+    }
+    if (current !== job) return;
+    if (end) return stop('Playback interrupted.');
+    stop();
+    playWindows(clean);
+  }
+  function playWindows(clean) {
     try {
       const synth = host.speechSynthesis;
       const local = synth.getVoices().filter(voice => voice.localService);
@@ -69,7 +122,7 @@ export function createPlayback(host, update) {
       utterance.onend = () => finish('');
       utterance.onerror = () => finish('Local playback failed.');
       current = utterance;
-      update({ enabled, playing: true, message: '' });
+      update({ enabled, playing: true, message: 'Windows voice' });
       synth.speak(utterance);
     } catch {
       current = null;
