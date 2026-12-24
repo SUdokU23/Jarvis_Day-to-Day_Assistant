@@ -54,6 +54,25 @@ test('replacement, microphone and stop interrupt without stale callbacks or queu
   assert.equal(states.at(-1).playing, false);
 });
 
+test('prefers local George, then British English, with a measured pace', () => {
+  const { player, host, calls } = fixture();
+  const voices = [
+    { name: 'George', lang: 'en-GB', localService: false },
+    { name: 'David', lang: 'en-US', localService: true },
+    { name: 'Hazel', lang: 'en-GB', localService: true },
+    { name: 'Microsoft George - English', lang: 'en-GB', localService: true },
+  ];
+  host.speechSynthesis.getVoices = () => voices;
+  player.toggle();
+  player.play('Good morning');
+  assert.equal(calls[0].voice, voices[3]);
+  assert.equal(calls[0].rate, 0.94);
+  assert.equal(calls[0].pitch, 0.95);
+  voices.pop();
+  player.play('Good evening');
+  assert.equal(calls[2].voice, voices[2]);
+});
+
 test('missing local voices never fall back to a network service', () => {
   const { player, host, calls, states } = fixture();
   player.toggle();

@@ -50,7 +50,9 @@ at least −0.5 and every word probability at least 0.6 before auto-submission.
 ## Spoken replies (#56)
 
 Select **Enable spoken replies** in the composer. Jarvis uses an installed
-local Windows voice, preferring English. The setting starts off and persists
+local Windows voice, preferring Microsoft George, then another British voice,
+then another English voice. Playback requests a slightly lower pitch and
+94% of the default speed. The setting starts off and persists
 on this device. **Mute replies** also stops current playback. If a local voice
 is unavailable, the text stays in chat.
 

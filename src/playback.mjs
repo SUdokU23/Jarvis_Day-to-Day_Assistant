@@ -52,11 +52,15 @@ export function createPlayback(host, update) {
     try {
       const synth = host.speechSynthesis;
       const local = synth.getVoices().filter(voice => voice.localService);
-      const voice = local.find(item => /^en\b/i.test(item.lang)) ?? local[0];
+      const british = local.filter(item => /^en[-_]GB\b/i.test(item.lang));
+      const voice = british.find(item => /\bGeorge\b/i.test(item.name))
+        ?? british[0] ?? local.find(item => /^en\b/i.test(item.lang)) ?? local[0];
       if (!voice) return stop('No local voice available.');
       const utterance = new host.SpeechSynthesisUtterance(clean);
       utterance.voice = voice;
       utterance.lang = voice.lang;
+      utterance.rate = 0.94;
+      utterance.pitch = 0.95;
       const finish = message => {
         if (current !== utterance) return;
         current = null;
