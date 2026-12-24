@@ -18,16 +18,27 @@ function sentence(text) {
   return /[.!?]$/.test(text) ? text : text + '.';
 }
 
+export function continuationAnswer(text) {
+  const phrase = text.trim().toLowerCase().replace(/[.!?]$/, '').replace(/^jarvis,? /, '');
+  if (/^(?:yes|continue|go on|keep going|read the rest)(?:,? please)?$/.test(phrase)) return 'continue';
+  if (/^no(?:,? (?:thanks|thank you))?$/.test(phrase)) return 'dismiss';
+  return null;
+}
+
 // Use only the validated result in screen order. Never invent or splice claims.
 export function newsBriefing(result, mode = 'brief') {
+  return briefingPlan(result, mode).text;
+}
+
+export function briefingPlan(result, mode = 'brief') {
   const { sources, segments, coverage } = result;
   const count = sources.length;
-  if (!count) return result.status === 'empty'
-    ? 'No matching dated excerpts found, sir.' : 'I couldn’t prepare that briefing, sir.';
+  if (!count) return { text: result.status === 'empty'
+    ? 'No matching dated excerpts found, sir.' : 'I couldn’t prepare that briefing, sir.' };
   if (typeof mode === 'number') {
     const source = sources[mode - 1];
-    if (!source) return 'There is no story number ' + mode + ' in this briefing, sir.';
-    return sentence(source.title) + ' ' + sentence(segments[mode - 1].text);
+    if (!source) return { text: 'There is no story number ' + mode + ' in this briefing, sir.' };
+    return { text: sentence(source.title) + ' ' + sentence(segments[mode - 1].text) };
   }
   const lines = [];
   if (mode === 'brief') {
@@ -43,9 +54,15 @@ export function newsBriefing(result, mode = 'brief') {
       // Target roughly 20–30 seconds. Leave complete stories for follow-up.
       const fits = next => [...lines, next].join(' ').split(/\s+/).length <= 66;
       if (!fits(line)) {
-        if (!i && fits(detail)) lines.push(detail);
-        lines.push('The full list is on screen.');
-        return lines.join(' ');
+        const next = !i && fits(detail) ? 1 : i;
+        if (next !== i) lines.push(detail);
+        const left = count - next;
+        if (!left) return { text: lines.join(' ') };
+        lines.push(left === 1 ? 'There’s one more story, sir. Shall I continue?'
+          : 'There are ' + numbers[left - 1] + ' more stories, sir. Shall I continue?');
+        const remaining = sources.slice(next).map((item, index) =>
+          ordinals[next + index] + ', ' + sentence(item.title));
+        return { text: lines.join(' '), continuation: remaining.join(' ') };
       }
       if (!i && (coverage.focused || count === 1) && fits(line + ' ' + detail)) {
         lines.push(line, detail);
@@ -55,5 +72,5 @@ export function newsBriefing(result, mode = 'brief') {
     lines.push(line);
   }
   if (mode === 'brief' && count > 1) lines.push('Which story, sir?');
-  return lines.join(' ');
+  return { text: lines.join(' ') };
 }

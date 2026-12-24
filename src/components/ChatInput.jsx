@@ -73,7 +73,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
         <select aria-label="Voice mode" disabled={state.busy || pending} value={command ? 'command' : 'dictate'}
           onChange={event => setCommand(event.target.value === 'command')}>
           <option value="dictate">Dictation · edit first</option>
-          <option value="command">Command · send on release</option>
+          <option value="command">Command · send speech on release</option>
         </select>
         <span role="status">{state.message || 'Hold mic or F8'}</span>
         <button type="button" className="speech-toggle" aria-pressed={audio.enabled}

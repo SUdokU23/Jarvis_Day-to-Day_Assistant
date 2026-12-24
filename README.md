@@ -71,7 +71,9 @@ button. Wait for **Recording**, speak, then release. Press **Esc** to discard.
 Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
 
 - **Dictation** appends editable text to the draft. Press Enter to send.
-- **Command** sends a confident transcript once through the existing chat
+- **Command** works for ordinary spoken questions as well as local commands.
+  Releasing F8 or the microphone button never submits the typed draft.
+  It sends a confident transcript once through the existing chat
   handler and preserves the typed draft. Uncertain speech and slash commands
   go into the draft for review. Each chat switch resets the mode to dictation.
   Recognition can make mistakes. Use dictation when wording matters.
@@ -199,7 +201,10 @@ execution exports out of source control.
 ## Publisher news preview
 
 With spoken replies enabled, a voice search gives a short briefing in screen
-order. It aims for about 20–30 seconds and leaves longer lists on screen.
+order. It aims for about 20–30 seconds. When stories remain, wait for
+“Shall I continue?” to finish, then say “Yes, please” in Command mode
+or type it to hear the remaining headlines. “No, thanks” dismisses the offer.
+Switching chats, stopping playback or submitting another request clears it.
 Topic searches include the first summary when it fits. Typed searches stay
 silent until you choose **Replay reply** or explicitly request playback.
 

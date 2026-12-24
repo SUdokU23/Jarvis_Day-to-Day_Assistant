@@ -17,10 +17,90 @@ test('briefing keeps screen order, adds detail for a topic and never cuts a head
   assert.match(newsBriefing({ ...news, coverage: { ...news.coverage, focused: true } }), /Report 1/);
   const long = { ...news, sources: news.sources.map(s => ({ ...s, title: 'Long headline '.repeat(12) + 'ends here' })) };
   const short = newsBriefing(long);
-  assert.ok(short.split(/\s+/).length <= 66);
-  assert.match(short, /ends here\. The full list/);
+  assert.ok(short.split(' There are ')[0].split(/\s+/).length <= 66);
+  assert.match(short, /ends here\. There are three more stories, sir\. Shall I continue\?/);
   assert.doesNotMatch(short, /third/);
   assert.match(newsBriefing({ ...news, status: 'empty', sources: [] }), /No matching/);
+});
+
+test('only a completed briefing accepts one answer about that exact result', () => {
+  const spoken = [];
+  const player = createPlayback({
+    localStorage: { getItem: () => 'on' },
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
+    speechSynthesis: {
+      getVoices: () => [{ localService: true, lang: 'en-GB' }],
+      speak: utterance => spoken.push(utterance), cancel() {},
+    },
+  }, () => {});
+  const long = { ...news, sources: news.sources.map(s => ({ ...s, title: s.title + ' detail'.repeat(16) })) };
+  const offer = () => {
+    player.playReply(long);
+    assert.match(spoken.at(-1).text, /two more stories/);
+    spoken.at(-1).onend();
+  };
+  offer();
+  player.setListening(true);
+  player.setListening(false);
+  assert.equal(player.answerBriefing(long, 'Yes, please.'), true);
+  assert.match(spoken.at(-1).text, /^fourth, Headline 4.*fifth, Headline 5/);
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
+  offer();
+  const count = spoken.length;
+  assert.equal(player.answerBriefing(long, 'No, thanks.'), true);
+  assert.equal(spoken.length, count);
+  offer();
+  assert.equal(player.answerBriefing({ ...long }, 'Yes'), false);
+  offer();
+  assert.equal(player.answerBriefing(long, 'Yes, send the email'), false);
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
+  offer();
+  player.stop();
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
+  player.playReply(long);
+  player.stop();
+  spoken.at(-1).onend();
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
+  const four = { ...long, sources: long.sources.slice(0, 4) };
+  assert.match(newsBriefing(four), /one more story/);
+});
+
+test('Piper offers continuation only after its last scheduled audio chunk ends', async () => {
+  const chunks = [];
+  const spoken = [];
+  const host = {
+    localStorage: { getItem: () => 'on' },
+    AudioContext: class {
+      currentTime = 0;
+      resume() {}
+      close() {}
+      createBuffer() { return { duration: 1, copyToChannel() {} }; }
+      createBufferSource() {
+        const chunk = { connect() {}, start() {} };
+        chunks.push(chunk);
+        return chunk;
+      }
+    },
+    jarvis: {
+      speakPiper(id, text, receive) {
+        spoken.push(text);
+        receive(new ArrayBuffer(4));
+        receive(new ArrayBuffer(4));
+        return true;
+      },
+      stopPiper() {},
+    },
+  };
+  const player = createPlayback(host, () => {});
+  const long = { ...news, sources: news.sources.map(s => ({ ...s, title: s.title + ' detail'.repeat(16) })) };
+  player.playReply(long);
+  await new Promise(resolve => setImmediate(resolve));
+  chunks[0].onended();
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
+  chunks[1].onended();
+  assert.equal(player.answerBriefing(long, 'Yes, please'), true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(spoken[1], /^fourth, Headline 4.*fifth, Headline 5/);
 });
 
 test('direct requests distinguish details, headlines, all summaries and stop', () => {

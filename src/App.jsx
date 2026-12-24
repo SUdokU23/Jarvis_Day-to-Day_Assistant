@@ -231,6 +231,12 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     if (!prompt || inFlight.current.has(id)) return;
 
     const direct = Boolean(command) || !dictated.current.has(id);
+    if (direct && !mail && !deleteTarget && !document.querySelector('dialog[open]')
+      && playback.answerBriefing(active.messages.at(-1)?.content, prompt)) {
+      setRequests(all => ({ ...all, [id]: null }));
+      if (!command) setDrafts(all => ({ ...all, [id]: '' }));
+      return;
+    }
     const mode = direct && newsCommand(prompt);
     if (mode) {
       if (mail || deleteTarget || document.querySelector('dialog[open]')) return;

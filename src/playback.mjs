@@ -1,4 +1,4 @@
-import { newsBriefing } from './news-briefing.mjs';
+import { briefingPlan, continuationAnswer, newsBriefing } from './news-briefing.mjs';
 
 const preference = 'jarvis.spoken-replies.v1';
 
@@ -35,7 +35,9 @@ export function createPlayback(host, update) {
   let sequence = 0;
   let enabled = enabledOnStart(host);
   let listening = false;
+  let pending;
   function stop(message = '') {
+    pending = undefined;
     if (current) {
       const previous = current;
       current = null;
@@ -50,15 +52,15 @@ export function createPlayback(host, update) {
     catch { return stop('Could not save your voice preference.'); }
     stop();
   }
-  function play(text, limit) {
+  function play(text, limit, onComplete) {
     stop();
     if (!enabled || listening) return;
     const clean = spokenText(text, limit);
     if (!clean) return stop('No readable text.');
-    if (host.jarvis?.speakPiper && host.AudioContext) return playPiper(clean);
-    playWindows(clean);
+    if (host.jarvis?.speakPiper && host.AudioContext) return playPiper(clean, onComplete);
+    playWindows(clean, onComplete);
   }
-  async function playPiper(clean) {
+  async function playPiper(clean, onComplete) {
     const id = ++sequence;
     let context, end = 0, queued = 0, complete = false;
     const job = {
@@ -70,7 +72,9 @@ export function createPlayback(host, update) {
     current = job;
     update({ enabled, playing: true, message: 'Preparing voice…' });
     const finish = () => {
-      if (current === job && complete && !queued) stop();
+      if (current !== job || !complete || queued) return;
+      stop();
+      onComplete?.();
     };
     try {
       context = new host.AudioContext();
@@ -102,9 +106,9 @@ export function createPlayback(host, update) {
     if (current !== job) return;
     if (end) return stop('Playback interrupted.');
     stop();
-    playWindows(clean);
+    playWindows(clean, onComplete);
   }
-  function playWindows(clean) {
+  function playWindows(clean, onComplete) {
     try {
       const synth = host.speechSynthesis;
       const local = synth.getVoices().filter(voice => voice.localService);
@@ -121,6 +125,7 @@ export function createPlayback(host, update) {
         if (current !== utterance) return;
         current = null;
         update({ enabled, playing: false, message });
+        if (!message) onComplete?.();
       };
       utterance.onend = () => finish('');
       utterance.onerror = () => finish('Local playback failed.');
@@ -134,13 +139,25 @@ export function createPlayback(host, update) {
   }
   function setListening(busy) {
     listening = busy;
-    if (busy) stop();
+    if (busy && current) stop();
   }
   function playReply(output, mode) {
     if (output?.kind === 'web' && output.coverage) {
       // Five validated headlines or excerpts of at most 300 characters each.
-      play(newsBriefing(output, mode), 2000);
+      const { text, continuation } = briefingPlan(output, mode);
+      play(text, 2000, () => {
+        if (continuation) pending = { output, continuation };
+      });
     } else play(replySummary(output));
   }
-  return { stop, toggle, play, playReply, setListening };
+  // Only the next direct answer to a completed prompt can resume this result.
+  function answerBriefing(output, text) {
+    const offer = pending;
+    pending = undefined;
+    if (!offer || offer.output !== output) return false;
+    const answer = continuationAnswer(text);
+    if (answer === 'continue') play(offer.continuation, 2000);
+    return Boolean(answer);
+  }
+  return { stop, toggle, play, playReply, setListening, answerBriefing };
 }
