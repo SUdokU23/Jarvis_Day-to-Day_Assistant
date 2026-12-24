@@ -203,6 +203,9 @@ async function createChatSmokeFixture({ restore = false } = {}) {
       await runInComposer(`await waitFor(() => document.activeElement === document.querySelector('.voice-controls select'),
         'Tab did not focus voice mode')`);
       tab();
+      await runInComposer(`await waitFor(() => document.activeElement === document.querySelector('.speech-toggle'),
+        'Tab did not focus spoken replies')`);
+      tab();
       await checkFocus('Tab');
       await runInComposer("document.querySelector('.history').focus()");
       contents.sendInputEvent({ type: 'mouseDown', button: 'left', clickCount: 1, ...inputPoint });

@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { replySummary } from '../playback.mjs';
 import { createVoice } from '../voice.mjs';
 import { ArrowUp, Mic } from 'lucide-react';
 
-export default function ChatInput({ chatId, inputRef, draft, pending, error, onChange, onSubmit }) {
+export default function ChatInput({ chatId, playback, audio, lastReply, onDictate, inputRef, draft, pending, error, onChange, onSubmit }) {
   const composing = useRef(false);
   const voice = useRef(null);
   const submit = useRef(onSubmit);
@@ -20,8 +21,12 @@ export default function ChatInput({ chatId, inputRef, draft, pending, error, onC
       bridge: window.jarvis,
       getStream: options => navigator.mediaDevices.getUserMedia(options),
       Recorder: window.MediaRecorder,
-      status: (message, busy) => setState({ message, busy }),
+      status: (message, busy) => {
+        playback.setListening(busy);
+        setState({ message, busy });
+      },
       dictate: text => {
+        onDictate();
         onChange([draft.trimEnd(), text].filter(Boolean).join(' '));
         inputRef.current.focus();
       },
@@ -30,7 +35,7 @@ export default function ChatInput({ chatId, inputRef, draft, pending, error, onC
     voice.current = capture;
     const cancel = () => capture.cancel();
     const keyDown = event => {
-      if (event.key === 'Escape') cancel();
+      if (event.key === 'Escape') { cancel(); playback.stop(); }
       if (event.key !== 'F8' || !event.isTrusted || pending || event.isComposing
           || event.ctrlKey || event.altKey || event.metaKey || document.querySelector('dialog[open]')) return;
       event.preventDefault();
@@ -50,7 +55,7 @@ export default function ChatInput({ chatId, inputRef, draft, pending, error, onC
       window.removeEventListener('blur', cancel);
       window.removeEventListener('pagehide', cancel);
     };
-  }, [chatId, draft, command, pending, inputRef]);
+  }, [chatId, draft, command, pending, inputRef, playback]);
   const web = /^\s*\/(web|news)(?:\s|$)/i.test(draft);
 
   useLayoutEffect(() => {
@@ -72,7 +77,15 @@ export default function ChatInput({ chatId, inputRef, draft, pending, error, onC
           <option value="command">Command · send on release</option>
         </select>
         <span role="status">{state.message || 'Hold mic or F8'}</span>
-        {state.busy && <button type="button" onClick={() => voice.current.cancel()}>Cancel (Esc)</button>}
+        <button type="button" className="speech-toggle" aria-pressed={audio.enabled}
+          onClick={playback.toggle}>{audio.enabled ? 'Mute replies' : 'Enable spoken replies'}</button>
+        {audio.playing && <button type="button" className="speech-stop" onClick={() => playback.stop()}>Stop</button>}
+        {audio.enabled && lastReply && !state.busy &&
+          <button type="button" onClick={() => playback.play(replySummary(lastReply.content))}>
+            {lastReply.privateContext ? 'Read private reply aloud' : 'Replay reply'}
+          </button>}
+        {audio.message && <span role="status">{audio.message}</span>}
+        {state.busy && <button type="button" className="cancel-voice" onClick={() => voice.current.cancel()}>Cancel (Esc)</button>}
       </div>
       {error && <p className="request-error" role="alert">{error}</p>}
       {web && <p className="web-privacy" id="web-privacy">

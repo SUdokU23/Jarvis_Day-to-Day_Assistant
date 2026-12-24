@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, Trash2, X } from 'lucide-react';
 import Markdown from 'react-markdown';
+import { createPlayback, enabledOnStart, replySummary } from './playback.mjs';
 import ChatInput from './components/ChatInput.jsx';
 
 import { gmailReply, textMessages } from './gmail.mjs';
@@ -107,6 +108,19 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   const [requests, setRequests] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 720px)').matches);
   const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [audio, setAudio] = useState(() => ({ enabled: enabledOnStart(window) }));
+  const [playback] = useState(() => createPlayback(window, setAudio));
+  const foregroundRequest = useRef(null);
+  const dictated = useRef(new Set());
+  useEffect(() => {
+    window.speechSynthesis?.getVoices();
+    const stop = () => playback.stop();
+    window.addEventListener('pagehide', stop);
+    return () => {
+      window.removeEventListener('pagehide', stop);
+      stop();
+    };
+  }, [playback]);
   const history = useRef(null);
   const composer = useRef(null);
   const inFlight = useRef(new Set());
@@ -146,6 +160,8 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }, [activeId, active.messages, request]);
 
   function selectConversation(id) {
+    foregroundRequest.current = null;
+    playback.stop();
     setActiveId(id);
     if (window.matchMedia('(max-width: 720px)').matches) setSidebarOpen(false);
     composer.current.focus();
@@ -170,6 +186,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const remaining = conversations.filter(chat => chat.id !== id);
     if (!remaining.length) remaining.push(createConversation());
     setConversations(remaining);
+    dictated.current.delete(id);
     setApprovals(({ [id]: removed, ...rest }) => rest);
     setDrafts(({ [id]: removed, ...rest }) => rest);
     setRequests(({ [id]: removed, ...rest }) => rest);
@@ -192,10 +209,10 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     setSidebarWidth(Math.min(380, Math.max(220, width)));
   }
 
-  function appendExchange(id, requestId, prompt, output) {
+  function appendExchange(id, requestId, prompt, output, privateContext) {
     const messages = [
       { id: requestId, role: 'user', content: prompt },
-      { id: crypto.randomUUID(), role: 'assistant', content: output },
+      { id: crypto.randomUUID(), role: 'assistant', content: output, privateContext },
     ];
     setConversations((all) => all.map((conversation) => {
       if (conversation.id !== id) return conversation;
@@ -212,6 +229,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     if (question && !window.confirm('Search with Tavily? This sends the publisher and topic to Tavily.')) return;
 
     const requestId = crypto.randomUUID();
+    const spoken = Boolean(command) || dictated.current.has(id);
+    foregroundRequest.current = requestId;
+    playback.stop();
     inFlight.current.add(id);
     setRequests((all) => ({ ...all, [id]: { pending: true, prompt } }));
     let error;
@@ -219,7 +239,10 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       const gmail = /^\/gmail(?:\s|$)/i.test(prompt);
       const web = question || /^\/(web|news)(?:\s|$)/i.test(prompt);
       const open = /^\/gmail\s+open\s+(\d+)$/i.exec(prompt);
-      const recentHistory = gmail || web ? [] : textMessages(active.messages).slice(-10).map(({ role, content }) => ({
+      const context = gmail || web || prompt.startsWith('/') ? [] : textMessages(active.messages).slice(-10);
+      const privateContext = !prompt.startsWith('/') && !web &&
+        (Boolean(source) || context.some(message => message.privateContext));
+      const recentHistory = context.map(({ role, content }) => ({
         role, content: content.slice(0, 1200),
       }));
       let result;
@@ -228,7 +251,13 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       else result = await sendPrompt(prompt, id, prompt.startsWith('/') ? [] : recentHistory,
         prompt.startsWith('/') ? undefined : source?.note.lines.map(line => line.text).join('\n'));
       if (result.success) {
-        appendExchange(id, requestId, prompt, gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output);
+        const output = gmail ? gmailReply(active.messages, open?.[1], result.data?.output) : result.data.output;
+        appendExchange(id, requestId, prompt, output, privateContext);
+        if (!command) dictated.current.delete(id);
+        if (foregroundRequest.current === requestId) {
+          playback.stop();
+          if (spoken && !privateContext) playback.play(replySummary(output));
+        }
         if (!command) setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
       } else {
         error = result.error.message;
@@ -307,7 +336,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
-          <ConversationNote key={active.id} chat={active} onChange={note =>
+          <ConversationNote key={active.id} chat={active} playback={playback} audio={audio} onChange={note =>
             setConversations(all => all.map(chat => chat.id === activeId ? { ...chat, note } : chat))} />
           <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
@@ -328,7 +357,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
                   {message.content?.kind === 'web' ? <WebResults result={message.content} /> :
-                    typeof message.content === 'object' ? <GmailResults result={message.content} onReply={setMail} /> :
+                    typeof message.content === 'object' ? <GmailResults audio={audio} playback={playback} result={message.content} onReply={setMail} /> :
                     <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
@@ -346,11 +375,18 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             onChange={note => setApprovals(all => ({ ...all, [activeId]: note && new WeakSet([note]) }))} />
           <ChatInput
             chatId={activeId}
+            audio={audio}
+            playback={playback}
+            lastReply={active.messages.at(-1)}
+            onDictate={() => dictated.current.add(activeId)}
             inputRef={composer}
             draft={draft}
             pending={request?.pending}
             error={request?.error}
-            onChange={(value) => setDrafts((all) => ({ ...all, [activeId]: value }))}
+            onChange={(value) => {
+              if (!value.trim()) dictated.current.delete(activeId);
+              setDrafts((all) => ({ ...all, [activeId]: value }));
+            }}
             onSubmit={submit}
           />
         </div>

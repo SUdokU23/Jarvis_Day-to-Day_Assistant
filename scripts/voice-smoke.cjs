@@ -40,6 +40,12 @@ app.whenReady().then(async () => {
   assert.equal(await read("navigator.mediaDevices.getUserMedia({ audio: true }).then(() => true, () => false)"), false);
   for (const command of [false, true]) {
     if (command) await read(`{
+      const speak = speechSynthesis.speak.bind(speechSynthesis);
+      speechSynthesis.speak = utterance => {
+        utterance.addEventListener('start', () => { window.startedLocal = utterance.voice.localService; });
+        speak(utterance);
+      };
+      document.querySelector('.speech-toggle').click();
       const select = document.querySelector('.voice-controls select');
       select.value = 'command';
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -57,15 +63,18 @@ app.whenReady().then(async () => {
     await wait(2700);
     const start = Date.now();
     hold(false);
-    await until(async () => !await read("document.querySelector('.voice-controls button') !== null"));
+    await until(async () => !await read("document.querySelector('.cancel-voice') !== null"));
     const text = command ? await status() : await read("document.querySelector('textarea').value");
     console.log(command ? 'Command' : 'Dictation', Date.now() - start, 'ms', text);
     assert.match(text, /agenda today/i);
     assert.deepEqual(prompts, command ? [text] : []);
     assert.match(await read("document.querySelector('textarea').value"), /agenda today/i);
   }
+  await until(() => read("window.startedLocal && speechSynthesis.speaking && !!document.querySelector('.speech-stop')"));
+  console.log('Command triggered local playback');
   contents.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
   await until(async () => (await status()).startsWith('Recording'));
+  assert.equal(await read("speechSynthesis.speaking"), false);
   await wait(2700);
   contents.sendInputEvent({ type: 'keyUp', keyCode: 'F8' });
   await until(async () => (await status()).startsWith('Transcribing'));
@@ -76,5 +85,12 @@ app.whenReady().then(async () => {
   assert.equal(await read("document.querySelector('textarea').value"), '');
   assert.equal(await read("document.querySelector('.voice-controls select').value"), 'dictate');
   console.log('Chat switch discarded pending command');
+  await read("document.querySelector('.speech-toggle').click()");
+  await until(() => read("document.querySelector('.speech-toggle').getAttribute('aria-pressed') === 'false'"));
+  await window.loadURL(url);
+  await until(status);
+  assert.equal(await read("document.querySelector('.speech-toggle').getAttribute('aria-pressed')"), 'false');
+  assert.equal(await read('speechSynthesis.speaking'), false);
+  console.log('Muted after reload');
   app.exit(0);
 }).catch(error => { console.error(error); app.exit(1); });
