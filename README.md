@@ -72,8 +72,10 @@ Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
 
 - **Dictation** appends editable text to the draft. Press Enter to send.
 - **Command** sends a confident transcript once through the existing chat
-  handler and preserves the typed draft. Uncertain speech and slash commands
-  go into the draft for review. Each chat switch resets the mode to dictation.
+  handler and preserves the typed draft. Even with low speech confidence,
+  Jarvis opens Compose, the current note or a new chat when the entire
+  transcript matches one of those commands. Other uncertain speech and all
+  slash commands go into the draft for review. Switching chats resets the mode to dictation.
   Recognition can make mistakes. Use dictation when wording matters.
 
 Type a standalone command or say it in **Command** mode to use the same
