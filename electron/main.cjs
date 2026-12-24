@@ -9,6 +9,7 @@ const { createPromptHandler } = require('./prompt-bridge.cjs');
 const { createGmailHandler } = require('./gmail-send.cjs');
 const { createChatSmokeFixture } = require('./chat-smoke.cjs');
 const { installVoice } = require('./voice.cjs');
+const { installPiper } = require('./piper.cjs');
 let attachVoice;
 
 const smoke = process.argv.includes('--smoke-test');
@@ -168,6 +169,7 @@ async function createWindow() {
       fixture?.handler(rendererUrl, citations) ?? createPromptHandler(rendererUrl, { citations }));
     if (!smoke) {
       attachVoice(window);
+      installPiper(window.webContents, rendererUrl);
       window.webContents.ipc.handle('gmail:review', createGmailHandler(rendererUrl, async (detail, reply) => {
         const { response } = await dialog.showMessageBox(window, {
           type: 'question', message: reply ? 'Send this Gmail reply?' : 'Send this Gmail message?',
@@ -225,7 +227,7 @@ async function runSmoke(window, fixture) {
       };
     })()`);
     if (security.inlineScriptRan !== Boolean(devUrl) || !security.popupDenied
-        || security.bridgeKeys !== 'cancelVoice,finishVoice,getServiceStatus,onServiceStatus,openCitation,platform,releaseCitations,reviewGmail,sendPrompt,startVoice') {
+        || security.bridgeKeys !== 'cancelVoice,finishVoice,getServiceStatus,onServiceStatus,openCitation,platform,releaseCitations,reviewGmail,sendPrompt,speakPiper,startVoice,stopPiper') {
       throw new Error('Renderer CSP, popup denial or preload surface check failed.');
     }
     const preferences = window.webContents.getLastWebPreferences();

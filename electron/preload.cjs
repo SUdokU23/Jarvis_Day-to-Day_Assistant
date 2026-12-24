@@ -14,6 +14,13 @@ window.addEventListener('pointerdown', allowVoiceGesture, true);
 
 contextBridge.exposeInMainWorld('jarvis', Object.freeze({
   platform: process.platform,
+  speakPiper: async (id, text, receive) => {
+    const chunk = (_, key, pcm) => { if (key === id) receive(pcm); };
+    ipcRenderer.on('piper:pcm', chunk);
+    try { return await ipcRenderer.invoke('piper:speak', id, text); }
+    finally { ipcRenderer.removeListener('piper:pcm', chunk); }
+  },
+  stopPiper: id => ipcRenderer.send('piper:stop', id),
   startVoice: () => {
     if (!voiceGesture) return false;
     voiceGesture = false;

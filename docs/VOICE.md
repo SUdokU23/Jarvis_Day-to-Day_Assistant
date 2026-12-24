@@ -49,7 +49,8 @@ at least −0.5 and every word probability at least 0.6 before auto-submission.
 
 ## Spoken replies (#56)
 
-Select **Enable spoken replies** in the composer. Jarvis uses an installed
+Select **Enable spoken replies** in the composer. Jarvis tries the optional
+Piper model first. If synthesis cannot start, Jarvis uses an installed
 local Windows voice, preferring Microsoft George, then another British voice,
 then another English voice. Playback requests a slightly lower pitch and
 94% of the default speed. The setting starts off and persists
@@ -74,3 +75,35 @@ the playback start event, interruption by F8 and a muted reload. Run
 mute persistence and privacy checks. For a physical check, use speakers and
 a real microphone, listen for a single reply, then hold F8 during playback
 and verify the next transcript contains only your own words.
+
+## Piper on Windows
+
+The optional [Jarvis high voice](https://huggingface.co/jgkawell/jarvis)
+and [Piper](https://github.com/OHF-Voice/piper1-gpl) stay in the ignored
+`.runtime` directory. These instructions are for local use. The voice is
+unofficial. Review voice permissions and engine licensing separately before
+redistribution.
+
+From the project root on a fresh installation with Python 3.12, run
+
+```powershell
+py -3.12 -m venv .runtime/piper
+.runtime/piper/Scripts/python.exe -m pip install --only-binary=:all: piper-tts==1.9.2
+New-Item -ItemType Directory -Force .runtime/jarvis-voice
+$base = 'https://huggingface.co/jgkawell/jarvis/resolve/main/en/en_GB/jarvis/high'
+foreach ($file in 'jarvis-high.onnx.json', 'jarvis-high.onnx') {
+  curl.exe -fsSL "$base/$file" -o ".runtime/jarvis-voice/$file"
+  if ($LASTEXITCODE) { throw "Download failed for $file" }
+}
+```
+
+The tested model SHA-256 is
+`9791877d9c099fabbf30be2825e011451c39b3431e21e81e866f5b6507e72993`.
+The first request loads the model. The worker stays available for five
+minutes after synthesis. It receives text over stdin and emits mono 22,050 Hz
+audio in memory. No speech service or API key is required. During playback
+the composer shows **Jarvis · Piper** or **Windows voice**.
+
+After building and preparing the test recording above, run
+`node_modules/.bin/electron.cmd scripts/voice-smoke.cjs --piper` to check
+audible output and interruption. Omit `--piper` to test Windows fallback.

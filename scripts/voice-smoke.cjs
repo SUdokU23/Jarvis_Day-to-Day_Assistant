@@ -17,6 +17,9 @@ app.whenReady().then(async () => {
     preload: path.resolve('electron/preload.cjs'), partition, sandbox: true, contextIsolation: true,
   } });
   const contents = window.webContents;
+  const piper = process.argv.includes('--piper');
+  if (piper) require('../electron/piper.cjs').installPiper(contents, url);
+  else contents.ipc.handle('piper:speak', () => false);
   const prompts = [];
   installVoice(session.fromPartition(partition), url)(window);
   contents.ipc.handle('service-status:get', () => ({ services: [], revision: 1 }));
@@ -70,11 +73,17 @@ app.whenReady().then(async () => {
     assert.deepEqual(prompts, command ? [text] : []);
     assert.match(await read("document.querySelector('textarea').value"), /agenda today/i);
   }
-  await until(() => read("window.startedLocal && speechSynthesis.speaking && !!document.querySelector('.speech-stop')"));
-  console.log('Command triggered local playback');
+  if (piper) {
+    await until(async () => contents.isCurrentlyAudible() && await read(
+      "document.querySelector('.voice-controls').textContent.includes('Piper') && !window.startedLocal"));
+  } else {
+    await until(() => read("window.startedLocal && speechSynthesis.speaking && !!document.querySelector('.speech-stop')"));
+  }
+  console.log('Command triggered', piper ? 'Piper' : 'Windows', 'playback');
   contents.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
   await until(async () => (await status()).startsWith('Recording'));
   assert.equal(await read("speechSynthesis.speaking"), false);
+  await until(() => !contents.isCurrentlyAudible());
   await wait(2700);
   contents.sendInputEvent({ type: 'keyUp', keyCode: 'F8' });
   await until(async () => (await status()).startsWith('Transcribing'));
