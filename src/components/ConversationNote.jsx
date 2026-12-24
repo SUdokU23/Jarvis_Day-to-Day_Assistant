@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { editNote, wordCount } from '../notes.mjs';
 
-export default function ConversationNote({ chat, onChange, audio, playback }) {
+export default function ConversationNote({ chat, buttonRef, onChange, audio, playback }) {
   const dialog = useRef(null);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
@@ -21,7 +21,7 @@ export default function ConversationNote({ chat, onChange, audio, playback }) {
   }
 
   return <>
-    <button className="mail-action note-action" onClick={() => dialog.current.showModal()}>
+    <button ref={buttonRef} className="mail-action note-action" onClick={() => dialog.current.showModal()}>
       {note?.stale ? 'Note (stale)' : 'Note'}
     </button>
     {createPortal(<dialog ref={dialog} className="settings-dialog note-dialog" aria-labelledby="note-title"

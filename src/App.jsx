@@ -3,6 +3,7 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import { createPlayback, enabledOnStart, replySummary } from './playback.mjs';
 import ChatInput from './components/ChatInput.jsx';
+import { uiCommand } from './ui-command.mjs';
 
 import { gmailReply, textMessages } from './gmail.mjs';
 import GmailResults from './components/GmailResults.jsx';
@@ -123,6 +124,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
   }, [playback]);
   const history = useRef(null);
   const composer = useRef(null);
+  const composeButton = useRef(null);
+  const noteButton = useRef(null);
+  const newChatButton = useRef(null);
   const inFlight = useRef(new Set());
   const settings = useRef(null);
   const deleteDialog = useRef(null);
@@ -225,6 +229,21 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const prompt = (command ?? draft).trim();
     if (!prompt || inFlight.current.has(id)) return;
 
+    const action = !command && dictated.current.has(id) ? null : uiCommand(prompt);
+    if (action) {
+      if (mail || deleteTarget || document.querySelector('dialog[open]')) return;
+      const button = { compose: composeButton, note: noteButton, chat: newChatButton }[action]?.current;
+      const error = action === 'clarify' ? 'Open Compose Gmail, this chat’s note, or a new chat?'
+        : button?.matches(':disabled') ? 'That action is unavailable right now.' : null;
+      setRequests(all => ({ ...all, [id]: error ? { error } : null }));
+      if (error) return;
+      if (!command) setDrafts(all => ({ ...all, [id]: '' }));
+      // The sidebar can be collapsed, leaving New chat unmounted.
+      if (action === 'chat' && !button) newConversation();
+      else button?.click();
+      return;
+    }
+
     const question = /^what did (?:the )?(?:telegraph|techcrunch) report\b/i.test(prompt);
     if (question && !window.confirm('Search with Tavily? This sends the publisher and topic to Tavily.')) return;
 
@@ -280,7 +299,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             <span className="brand"><AudioLines size={22} aria-hidden="true" /> Jarvis</span>
             <button ref={dismiss} className="icon-button" type="button" onClick={toggleSidebar} aria-label="Hide sidebar"><PanelLeft size={19} /></button>
           </div>
-          <button className="new-chat" type="button" onClick={newConversation}><Plus size={18} /> New chat</button>
+          <button ref={newChatButton} className="new-chat" type="button" onClick={newConversation}><Plus size={18} /> New chat</button>
           <nav className="conversation-list" aria-label="Conversations">
             <h2>Conversations</h2>
             {conversations.map(({ id, title }) => (
@@ -336,9 +355,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
             {sidebarOpen ? <X size={20} /> : <PanelLeft size={20} />}
           </button>
           <span>{active.title}</span>
-          <ConversationNote key={active.id} chat={active} playback={playback} audio={audio} onChange={note =>
+          <ConversationNote key={active.id} buttonRef={noteButton} chat={active} playback={playback} audio={audio} onChange={note =>
             setConversations(all => all.map(chat => chat.id === activeId ? { ...chat, note } : chat))} />
-          <button className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
+          <button ref={composeButton} className="mail-action" onClick={() => setMail({})}>Compose Gmail</button>
         </header>
         {historyError && <p role="status">{historyError}</p>}
         <div ref={history} className="history" role="log" aria-label="Chat history" tabIndex={0}>
