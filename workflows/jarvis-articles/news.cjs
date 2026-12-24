@@ -7,18 +7,25 @@ const outlets = {
 };
 const hour = 3600000;
 const maxResults = 20;
+const spokenCounts = new Map([
+  ['one', 1], ['two', 2], ['three', 3], ['four', 4], ['five', 5], ['six', 6], ['seven', 7],
+  ['eight', 8], ['nine', 9], ['ten', 10], ['eleven', 11], ['twelve', 12],
+  ['twenty four', 24], ['twenty-four', 24],
+]);
 
 function parseNews(prompt, now = new Date()) {
-  const match = /^\/news\s+(?:what did )?(?:the )?(telegraph|techcrunch)\b(?: report\b)?(?: on\b)?(.*?)\??$/i.exec(prompt);
+  const question = prompt.trim().replace(/[.!?]$/, '').trimEnd().replace(/[ \t]+/g, ' ');
+  const match = /^\/news\s+(?:what did )?(?:the )?(telegraph|techcrunch)\b(?: report\b)?(?: on\b)?(.*)$/i.exec(question);
   if (!match) return null;
   const publisher = match[1].toLowerCase();
-  const window = /(?:^|\s)(today|yesterday|(?:in the )?(?:past|last) (\d+) (hours?|days?))$/i.exec(match[2]);
+  const window = /(?:^|\s)(today|yesterday|(?:(?:in|over|for) )?(?:the )?(?:past|last) (\d+|twenty[ -]four|[a-z]+) (hours?|days?))$/i.exec(match[2]);
   const topic = match[2].slice(0, window?.index).trim();
   if (topic.length > 200 || /\b(today|yesterday|last|past|since|tomorrow)\b|--/i.test(topic)) return null;
   let end = now.getTime();
   let start = end - 24 * hour;
   if (window?.[2]) {
-    const duration = Number(window[2]) * hour * (/^d/i.test(window[3]) ? 24 : 1);
+    const count = spokenCounts.get(window[2].toLowerCase()) ?? Number(window[2]);
+    const duration = count * hour * (/^d/i.test(window[3]) ? 24 : 1);
     if (!duration || duration > 7 * 24 * hour) return null;
     start = end - duration;
   } else if (window) {
