@@ -76,6 +76,13 @@ Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
   go into the draft for review. Each chat switch resets the mode to dictation.
   Recognition can make mistakes. Use dictation when wording matters.
 
+Type a standalone command or say it in **Command** mode to use the same
+controls as the buttons. Try “Open Compose”, “Open my notes” or “Start a
+new chat”. Compose opens a blank Gmail draft. Notes opens only the active
+conversation’s local note. Neither action sends mail or attaches notes.
+Finish any open dialog first. Dictated drafts stay ordinary chat text,
+even when you press Enter. Clear the draft before typing a new command.
+
 For news, try “What did TechCrunch report today?” Jarvis recognizes “Tech
 Crunch” in that question. If it hears “take crash”, “that crunch”, “the crunch”
 or “take crunch” in place of the publisher, it suggests TechCrunch in the editable
