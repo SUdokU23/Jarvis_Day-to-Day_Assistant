@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings, Trash2, X } from 'lucide-react';
 import Markdown from 'react-markdown';
-import { createPlayback, enabledOnStart, replySummary } from './playback.mjs';
+import { createPlayback, enabledOnStart } from './playback.mjs';
+import { newsCommand } from './news-briefing.mjs';
 import ChatInput from './components/ChatInput.jsx';
 import { uiCommand } from './ui-command.mjs';
 
@@ -229,7 +230,23 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const prompt = (command ?? draft).trim();
     if (!prompt || inFlight.current.has(id)) return;
 
-    const action = !command && dictated.current.has(id) ? null : uiCommand(prompt);
+    const direct = Boolean(command) || !dictated.current.has(id);
+    const mode = direct && newsCommand(prompt);
+    if (mode) {
+      if (mail || deleteTarget || document.querySelector('dialog[open]')) return;
+      const news = active.messages.findLast(({ role, content }) =>
+        role === 'assistant' && content?.kind === 'web' && content.coverage)?.content;
+      const error = mode === 'stop' ? null : !news ? 'Ask for news in this chat first.'
+        : !audio.enabled ? 'Enable spoken replies to hear the briefing.' : null;
+      setRequests(all => ({ ...all, [id]: error ? { error } : null }));
+      if (error) return;
+      if (mode === 'stop') playback.stop();
+      else playback.playReply(news, mode);
+      if (!command) setDrafts(all => ({ ...all, [id]: '' }));
+      return;
+    }
+
+    const action = direct ? uiCommand(prompt) : null;
     if (action) {
       if (mail || deleteTarget || document.querySelector('dialog[open]')) return;
       const button = { compose: composeButton, note: noteButton, chat: newChatButton }[action]?.current;
@@ -275,7 +292,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
         if (!command) dictated.current.delete(id);
         if (foregroundRequest.current === requestId) {
           playback.stop();
-          if (spoken && !privateContext) playback.play(replySummary(output));
+          if (spoken && !privateContext) playback.playReply(output);
         }
         if (!command) setDrafts((all) => all[id] === draft ? { ...all, [id]: '' } : all);
       } else {

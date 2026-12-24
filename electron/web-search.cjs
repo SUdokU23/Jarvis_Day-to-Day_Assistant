@@ -5,6 +5,7 @@ const { outlets, story, eligibleSentence, distinct } = require('../workflows/jar
 function newsResult(value, request) {
   const { status, sources, segments } = value;
   const coverage = { publisher: outlets[request.publisher][0], start: request.start, end: request.end };
+  if (request.topic) coverage.focused = true;
   const result = { kind: 'web', status, coverage, sources: [] };
   if (status !== 'results') {
     return ['empty', 'unavailable', 'summary-failed'].includes(status) && !sources.length ? result : null;

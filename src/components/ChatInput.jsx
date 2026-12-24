@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { replySummary } from '../playback.mjs';
 import { createVoice } from '../voice.mjs';
 import { ArrowUp, Mic } from 'lucide-react';
 
@@ -81,7 +80,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
           onClick={playback.toggle}>{audio.enabled ? 'Mute replies' : 'Enable spoken replies'}</button>
         {audio.playing && <button type="button" className="speech-stop" onClick={() => playback.stop()}>Stop</button>}
         {audio.enabled && lastReply && !state.busy &&
-          <button type="button" onClick={() => playback.play(replySummary(lastReply.content))}>
+          <button type="button" onClick={() => playback.playReply(lastReply.content)}>
             {lastReply.privateContext ? 'Read private reply aloud' : 'Replay reply'}
           </button>}
         {audio.message && <span role="status">{audio.message}</span>}

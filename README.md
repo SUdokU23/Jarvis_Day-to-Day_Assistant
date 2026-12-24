@@ -198,6 +198,18 @@ execution exports out of source control.
 
 ## Publisher news preview
 
+With spoken replies enabled, a voice search gives a short briefing in screen
+order. It aims for about 20–30 seconds and leaves longer lists on screen.
+Topic searches include the first summary when it fits. Typed searches stay
+silent until you choose **Replay reply** or explicitly request playback.
+
+In Command mode, say “Tell me more about the third story”, “Read all five”,
+“Read the headlines only” or “Stop”. You can also type these requests.
+“Read all” plays every available summary. A numbered request reads the
+headline and its existing excerpt. These commands use the latest news result
+in the current chat, without a new search or article download. Press Esc
+or hold F8 to interrupt. News results are cleared on restart.
+
 Ask “What did The Telegraph report on AI today?” and confirm the Tavily search,
 or use `/news telegraph AI today` or `/news techcrunch` directly. The default is
 the past 24 hours. Use today or yesterday for local calendar days, or append
