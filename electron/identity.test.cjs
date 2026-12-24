@@ -74,3 +74,10 @@ test('approved background is quoted separately from history and the current requ
   }
   assert.doesNotMatch(options.systemMessage, /backgroundNote/);
 });
+
+test('Jarvis addresses the user as sir in conversation and preserves exact formats', () => {
+  assert.match(options.systemMessage, /calm, witty British assistant/);
+  assert.match(options.systemMessage, /Address the user as 'sir'/);
+  assert.match(options.systemMessage, /drafts for others, code and exact-format answers/);
+  assert.match(options.systemMessage, /"Pending task:" followed by the exact task/);
+});
