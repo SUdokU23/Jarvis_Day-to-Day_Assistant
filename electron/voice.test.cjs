@@ -57,6 +57,46 @@ for (const [command, result, action] of [
   });
 }
 
+test('spoken TechCrunch questions preserve the topic and require review for sound-alikes', async () => {
+  const { parseNews } = require('../workflows/jarvis-articles/news.cjs');
+  for (const [phrase, confident, command, action] of [
+    ['take crash', true, true, 'edit'],
+    ['Take Crash', false, false, 'edit'],
+    ['Tech Crunch', true, true, 'send'],
+    ['tech crunch', false, true, 'edit'],
+    ['TechCrunch', true, false, 'edit'],
+  ]) {
+    const { voice, events } = fixture({ text: 'What did ' + phrase + ' report on AI today?', confident });
+    await voice.start('F8', command);
+    voice.release('F8');
+    await tick();
+    const expected = 'What did TechCrunch report on AI today?';
+    assert.deepEqual(events.filter(Array.isArray), [['process', 3], [action, expected]]);
+    const request = parseNews('/news ' + expected);
+    assert.equal(request.publisher, 'techcrunch');
+    assert.equal(request.topic, 'AI');
+  }
+});
+
+test('the reported take crash transcript stays editable even with high confidence', async () => {
+  const { voice, events } = fixture({ text: 'What did take crash report today?', confident: true });
+  await voice.start(1, true);
+  voice.release(1);
+  await tick();
+  assert.deepEqual(events.filter(Array.isArray), [['process', 3], ['edit', 'What did TechCrunch report today?']]);
+  assert.match(events[2], /take crash/i);
+});
+
+test('ordinary speech about crash reports is unchanged', async () => {
+  for (const text of ['What did the crash report say?', 'Take crash reports seriously.', 'What did Tech Crunch mean?']) {
+    const { voice, events } = fixture({ text, confident: true });
+    await voice.start(1, false);
+    voice.release(1);
+    await tick();
+    assert.deepEqual(events.at(-1), ['edit', text]);
+  }
+});
+
 test('cancel discards recording and late transcription after a chat change', async () => {
   const deferred = Promise.withResolvers();
   const { voice, events } = fixture(deferred.promise);

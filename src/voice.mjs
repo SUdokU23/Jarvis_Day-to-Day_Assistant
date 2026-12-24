@@ -71,10 +71,20 @@ export function createVoice({ bridge, getStream, Recorder, status, dictate, subm
       const result = await bridge.finishVoice(audio);
       if (active !== hold) return;
       if (!result || result.error) return cancel(result?.error || 'Transcription failed. Try again or type.');
-      const text = result.text?.trim();
-      if (!text) return cancel('No speech detected.');
+      const transcript = result.text?.trim();
+      if (!transcript) return cancel('No speech detected.');
       clearTimeout(hold.timer);
       active = null;
+      // Only interpret a publisher in the news question's publisher position.
+      // Whisper can be confident about a sound-alike. Let the user decide.
+      const publisher = /^(what did (?:the )?)(tech[ -]crunch|take crash)(?= report\b)/i;
+      const heard = publisher.exec(transcript)?.[2];
+      const text = transcript.replace(publisher, '$1TechCrunch');
+      if (heard?.toLowerCase() === 'take crash') {
+        status('Heard “' + heard + '”. Review the suggested “TechCrunch” before sending.', false);
+        dictate(text);
+        return;
+      }
       // Slash commands need the typed composer’s privacy notices and review.
       if (hold.command && result.confident === true && !text.startsWith('/')) {
         status(text, false);
