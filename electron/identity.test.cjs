@@ -74,3 +74,41 @@ test('approved background is quoted separately from history and the current requ
   }
   assert.doesNotMatch(options.systemMessage, /backgroundNote/);
 });
+
+test('Jarvis addresses the user as sir in conversation and preserves exact formats', () => {
+  assert.match(options.systemMessage, /calm, witty British assistant/);
+  assert.match(options.systemMessage, /Address the user as 'sir'/);
+  assert.match(options.systemMessage, /drafts for others, code and exact-format answers/);
+  assert.match(options.systemMessage, /"Pending task:" followed by the exact task/);
+});
+
+const { personality, applyPersonality } = require('../scripts/sync-personality.cjs');
+const markdown = require('node:fs').readFileSync(require('node:path').join(__dirname, '../JARVIS_PERSONALITY.md'), 'utf8');
+
+test('shared chat workflow is in sync with the personality file', () => {
+  const copy = structuredClone(workflow);
+  applyPersonality(copy, personality(markdown));
+  assert.deepEqual(copy, workflow);
+});
+
+test('one wit level at a time, without n8n expressions', () => {
+  const choose = level => personality(markdown.replace(/Wit level = \w+/, 'Wit level = ' + level));
+  assert.doesNotMatch(choose('plain'), /six meetings|stopping time/);
+  assert.match(choose('dry'), /six meetings/);
+  assert.match(choose('playful'), /stopping time/);
+  assert.throws(() => choose('unknown'));
+  assert.throws(() => personality(markdown.replace('British', '{{ unsafe }}')));
+});
+
+test('chat and mail retain separate rules and bindings across personality changes', () => {
+  const nodes = ['=You are Jarvis, test. Answer the current message directly.', 'You are Jarvis, test.\n\nBefore calling search_gmail, clarify.']
+    .map((systemMessage, index) => ({
+      name: index ? 'AI Agent' : 'General Chat', parameters: { options: { systemMessage } },
+      credentials: { id: 'fixture' },
+    }));
+  applyPersonality({ nodes }, 'First');
+  applyPersonality({ nodes }, 'Second');
+  assert.equal(nodes[0].parameters.options.systemMessage, '=Second\n\n## Working rules\nAnswer the current message directly.');
+  assert.equal(nodes[1].parameters.options.systemMessage, 'Second\n\n## Working rules\nBefore calling search_gmail, clarify.');
+  assert.deepEqual(nodes[1].credentials, { id: 'fixture' });
+});
