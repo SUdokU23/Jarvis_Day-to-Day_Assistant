@@ -1,0 +1,80 @@
+// Run with Electron after building and setting up the local model.
+const { app, BrowserWindow, session } = require('electron');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { setTimeout: wait } = require('node:timers/promises');
+const { installVoice } = require('../electron/voice.cjs');
+
+app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+app.commandLine.appendSwitch('use-file-for-fake-audio-capture',
+  path.resolve('.runtime/agenda.wav') + '%noloop');
+
+app.whenReady().then(async () => {
+  const url = pathToFileURL(path.resolve('dist/index.html')).href;
+  const partition = 'voice-smoke';
+  const window = new BrowserWindow({ webPreferences: {
+    preload: path.resolve('electron/preload.cjs'), partition, sandbox: true, contextIsolation: true,
+  } });
+  const contents = window.webContents;
+  const prompts = [];
+  installVoice(session.fromPartition(partition), url)(window);
+  contents.ipc.handle('service-status:get', () => ({ services: [], revision: 1 }));
+  contents.ipc.handle('send-prompt', (_, prompt) => {
+    prompts.push(prompt);
+    return { success: true, data: { output: 'Fixture response' } };
+  });
+  await window.loadURL(url);
+  window.focus();
+  const read = script => contents.executeJavaScript(script);
+  const status = () => read("document.querySelector('.voice-controls span')?.textContent");
+  async function until(check) {
+    const deadline = Date.now() + 20000;
+    while (!await check()) {
+      if (Date.now() > deadline) throw new Error('Timed out: ' + await status());
+      await wait(50);
+    }
+  }
+  await until(status);
+  assert.equal(await read('window.jarvis.startVoice()'), false);
+  assert.equal(await read("navigator.mediaDevices.getUserMedia({ audio: true }).then(() => true, () => false)"), false);
+  for (const command of [false, true]) {
+    if (command) await read(`{
+      const select = document.querySelector('.voice-controls select');
+      select.value = 'command';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }`);
+    await wait(150);
+    const point = await read(`(() => {
+      const rect = document.querySelector('.mic-control').getBoundingClientRect();
+      return { x: Math.round(rect.x + 10), y: Math.round(rect.y + 10) };
+    })()`);
+    const hold = down => contents.sendInputEvent(command
+      ? { type: down ? 'mouseDown' : 'mouseUp', button: 'left', clickCount: 1, ...point }
+      : { type: down ? 'keyDown' : 'keyUp', keyCode: 'F8' });
+    hold(true);
+    await until(async () => (await status()).startsWith('Recording'));
+    await wait(2700);
+    const start = Date.now();
+    hold(false);
+    await until(async () => !await read("document.querySelector('.voice-controls button') !== null"));
+    const text = command ? await status() : await read("document.querySelector('textarea').value");
+    console.log(command ? 'Command' : 'Dictation', Date.now() - start, 'ms', text);
+    assert.match(text, /agenda today/i);
+    assert.deepEqual(prompts, command ? [text] : []);
+    assert.match(await read("document.querySelector('textarea').value"), /agenda today/i);
+  }
+  contents.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
+  await until(async () => (await status()).startsWith('Recording'));
+  await wait(2700);
+  contents.sendInputEvent({ type: 'keyUp', keyCode: 'F8' });
+  await until(async () => (await status()).startsWith('Transcribing'));
+  await wait(150);
+  await read("document.querySelector('aside .new-chat').click()");
+  await wait(3500);
+  assert.equal(prompts.length, 1);
+  assert.equal(await read("document.querySelector('textarea').value"), '');
+  assert.equal(await read("document.querySelector('.voice-controls select').value"), 'dictate');
+  console.log('Chat switch discarded pending command');
+  app.exit(0);
+}).catch(error => { console.error(error); app.exit(1); });

@@ -50,14 +50,49 @@ If launching from a tool environment that sets `ELECTRON_RUN_AS_NODE`, remove it
 from that terminal first (`Remove-Item Env:ELECTRON_RUN_AS_NODE` in PowerShell).
 That Electron diagnostic flag runs the binary as Node instead of opening the app.
 
+## Local voice setup on Windows
+
+Voice is optional. From the project root, use Python 3.12 and an internet
+connection for the initial install and English model download.
+
+```powershell
+py -3.12 -m venv .runtime/voice
+.runtime/voice/Scripts/python.exe -m pip install faster-whisper==1.2.1 av==16.0.1
+.runtime/voice/Scripts/python.exe -c "from faster_whisper.utils import download_model; download_model('tiny.en', output_dir='.runtime/whisper')"
+```
+
+For a larger English model, substitute `base.en` for `tiny.en` in the download
+command on a fresh setup. Both run locally on the CPU.
+
+Run Jarvis as usual. Hold **F8** in the focused window or hold the microphone
+button. Wait for **Recording**, speak, then release. Press **Esc** to discard.
+Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
+
+- **Dictation** appends editable text to the draft. Press Enter to send.
+- **Command** sends a confident transcript once through the existing chat
+  handler and preserves the typed draft. Uncertain speech and slash commands
+  go into the draft for review. Each chat switch resets the mode to dictation.
+  Recognition can make mistakes. Use dictation when wording matters.
+
+For news, try “What did TechCrunch report today?” Jarvis recognizes “Tech
+Crunch” in that question. If it hears “take crash”, “that crunch”, “the crunch”
+or “take crunch” in place of the publisher, it suggests TechCrunch in the editable
+draft. Review it and press Enter to reach the Tavily confirmation.
+
+Audio stays in memory and goes to a local CPU worker. Sent transcripts follow
+normal chat history and workflow retention. If recording fails, check Windows
+microphone access for desktop apps and your default input device. Typing
+works without the model or microphone. See [voice verification](docs/VOICE.md).
+
 ## Security and configuration
 
 The renderer has `contextIsolation: true`, `nodeIntegration: false`, and
-`sandbox: true`. Preload exposes platform metadata, prompt submission, and
+`sandbox: true`. Preload exposes platform metadata, prompt submission, voice controls and
 service status under `window.jarvis`. Main validates the calling frame and its
 renderer URL before handling requests.
 Electron denies renderer navigation, redirects, popups, webviews, downloads,
-and permissions. The development CSP permits inline scripts and styles for
+and permissions except microphone audio during a push-to-talk gesture in the
+focused Jarvis main frame. The development CSP permits inline scripts and styles for
 Vite Fast Refresh and limits connections to the Vite origin and its HMR WebSocket.
 The built HTML carries a CSP that blocks inline scripts, inline style elements,
 and renderer network requests. The built app loads `dist/index.html` directly.

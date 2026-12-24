@@ -8,6 +8,8 @@ const { createN8nSidecar } = require('./n8n.cjs');
 const { createPromptHandler } = require('./prompt-bridge.cjs');
 const { createGmailHandler } = require('./gmail-send.cjs');
 const { createChatSmokeFixture } = require('./chat-smoke.cjs');
+const { installVoice } = require('./voice.cjs');
+let attachVoice;
 
 const smoke = process.argv.includes('--smoke-test');
 const smokeProfile = smoke && process.env.JARVIS_SMOKE_PROFILE;
@@ -165,6 +167,7 @@ async function createWindow() {
     window.webContents.ipc.handle('send-prompt',
       fixture?.handler(rendererUrl, citations) ?? createPromptHandler(rendererUrl, { citations }));
     if (!smoke) {
+      attachVoice(window);
       window.webContents.ipc.handle('gmail:review', createGmailHandler(rendererUrl, async (detail, reply) => {
         const { response } = await dialog.showMessageBox(window, {
           type: 'question', message: reply ? 'Send this Gmail reply?' : 'Send this Gmail message?',
@@ -222,7 +225,7 @@ async function runSmoke(window, fixture) {
       };
     })()`);
     if (security.inlineScriptRan !== Boolean(devUrl) || !security.popupDenied
-        || security.bridgeKeys !== 'getServiceStatus,onServiceStatus,openCitation,platform,releaseCitations,reviewGmail,sendPrompt') {
+        || security.bridgeKeys !== 'cancelVoice,finishVoice,getServiceStatus,onServiceStatus,openCitation,platform,releaseCitations,reviewGmail,sendPrompt,startVoice') {
       throw new Error('Renderer CSP, popup denial or preload surface check failed.');
     }
     const preferences = window.webContents.getLastWebPreferences();
@@ -263,7 +266,7 @@ async function runSmoke(window, fixture) {
         });
       });
     })`);
-    if (!shell.resized || !shell.expanded || shell.badgeCount !== 2 || !shell.microphoneDisabled || !shell.draftPreserved || !shell.shiftPreserved || !shell.compositionPreserved || !shell.enterSent) {
+    if (!shell.resized || !shell.expanded || shell.badgeCount !== 2 || shell.microphoneDisabled || !shell.draftPreserved || !shell.shiftPreserved || !shell.compositionPreserved || !shell.enterSent) {
       throw new Error(`Chat shell smoke check failed: ${JSON.stringify(shell)}`);
     }
     await checkServiceStatus(window);
@@ -287,8 +290,7 @@ app.whenReady().then(async () => {
   for (const sidecar of sidecars) {
     if (!smoke || sidecar !== ollama) sidecar.start();
   }
-  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
-  session.defaultSession.setPermissionCheckHandler(() => false);
+  attachVoice = installVoice(session.defaultSession, rendererUrl);
   session.defaultSession.on('will-download', (event) => event.preventDefault());
   if (devUrl) {
     const origin = new URL(devUrl).origin;
