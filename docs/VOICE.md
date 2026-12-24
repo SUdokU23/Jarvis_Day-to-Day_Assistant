@@ -46,3 +46,31 @@ at least −0.5 and every word probability at least 0.6 before auto-submission.
    Try silence, cancel during processing and switch chats. Verify no new message.
 3. Disable microphone access or disconnect the input. Verify the inline
    message and send a typed prompt, then restore the device settings.
+
+## Spoken replies (#56)
+
+Select **Enable spoken replies** in the composer. Jarvis uses an installed
+local Windows voice, preferring Microsoft George, then another British voice,
+then another English voice. Playback requests a slightly lower pitch and
+94% of the default speed. The setting starts off and persists
+on this device. **Mute replies** also stops current playback. If a local voice
+is unavailable, the text stays in chat.
+
+Command submissions and sent dictations can trigger speech. Typed prompts
+stay silent. **Replay reply** reads the latest answer on demand. **Stop**,
+Escape, starting a new recording, sending a new prompt or switching chats
+interrupts playback. Returning to an old chat does not start speech.
+
+Automatic speech summarizes Gmail by count or open status. Use **Read email
+aloud** inside a thread or **Read note aloud** in the note editor for private
+text. Replies that use a selected note or its follow-up context require
+**Read private reply aloud**. Speech skips links and formatting and limits
+summaries to about 420 characters and explicit mail or note readings to
+about 2,000 characters.
+
+Run the Windows test above with a local English voice installed. It also checks
+the playback start event, interruption by F8 and a muted reload. Run
+`node --test electron/playback.test.cjs` for missing voices, replacement,
+mute persistence and privacy checks. For a physical check, use speakers and
+a real microphone, listen for a single reply, then hold F8 during playback
+and verify the next transcript contains only your own words.

@@ -1,4 +1,4 @@
-export default function GmailResults({ result, onReply }) {
+export default function GmailResults({ result, onReply, playback, audio }) {
   return (
     <div className="gmail">
       <p>{result.status}</p>
@@ -16,6 +16,10 @@ export default function GmailResults({ result, onReply }) {
                 <strong>{message.from}</strong> {message.date}
                 <p>{message.subject}</p>
                 <p>{message.body || (message.snippet ? 'Snippet only: ' + message.snippet : 'Message text unavailable.')}</p>
+                {audio.enabled && (message.body || message.snippet) &&
+                  <button className="mail-action" onClick={() => playback.play(message.body || message.snippet, 2000)}>
+                    Read email aloud
+                  </button>}
                 {message.threadId && message.messageId
                   ? <button className="mail-action" onClick={() => onReply(message)}>Reply</button>
                   : <small>Reply unavailable. Check the Gmail Chat workflow and Message-ID.</small>}
