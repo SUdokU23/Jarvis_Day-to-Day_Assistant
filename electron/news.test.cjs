@@ -46,6 +46,7 @@ test('filter before inference, keep newest distinct stories and bind original he
   const reply = finish(response({ 0: result(2).content, 1: result(3).content }), stories);
   assert.equal(webResult(reply, news).sources[1].url, result(1).url);
   assert.equal(webResult(reply, news).coverage.start, news.start);
+  assert.equal(webResult(reply, news).coverage.focused, true);
   assert.equal(webResult({ ...reply, segments: [
     { rank: 1, text: 'This looks like a sentence. This is another.' }, reply.segments[1],
   ] }, news), null);

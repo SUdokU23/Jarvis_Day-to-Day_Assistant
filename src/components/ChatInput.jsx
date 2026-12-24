@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { replySummary } from '../playback.mjs';
 import { createVoice } from '../voice.mjs';
 import { ArrowUp, Mic } from 'lucide-react';
 
@@ -74,14 +73,14 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
         <select aria-label="Voice mode" disabled={state.busy || pending} value={command ? 'command' : 'dictate'}
           onChange={event => setCommand(event.target.value === 'command')}>
           <option value="dictate">Dictation · edit first</option>
-          <option value="command">Command · send on release</option>
+          <option value="command">Command · send speech on release</option>
         </select>
         <span role="status">{state.message || 'Hold mic or F8'}</span>
         <button type="button" className="speech-toggle" aria-pressed={audio.enabled}
           onClick={playback.toggle}>{audio.enabled ? 'Mute replies' : 'Enable spoken replies'}</button>
         {audio.playing && <button type="button" className="speech-stop" onClick={() => playback.stop()}>Stop</button>}
         {audio.enabled && lastReply && !state.busy &&
-          <button type="button" onClick={() => playback.play(replySummary(lastReply.content))}>
+          <button type="button" onClick={() => playback.playReply(lastReply.content)}>
             {lastReply.privateContext ? 'Read private reply aloud' : 'Replay reply'}
           </button>}
         {audio.message && <span role="status">{audio.message}</span>}
