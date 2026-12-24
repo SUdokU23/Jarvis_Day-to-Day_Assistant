@@ -116,7 +116,7 @@ function createPromptHandler(rendererUrl, { env = process.env, timeoutMs = 120_0
     if (/^\/(web|news)(?:\s|$)/i.test(prompt)) {
       const news = /^\/news/i.test(prompt);
       const request = news ? parseNews(prompt) : parseWebCommand(prompt);
-      if (news && !request) return failure('INVALID_NEWS', 'Use /news telegraph AI today or /news techcrunch past 24 hours (up to 7 days).');
+      if (news && !request) return failure('INVALID_NEWS', 'I couldn’t read the publisher or time range. Try “What did TechCrunch report on AI in the last three days?” or /news telegraph today. The limit is 7 days.');
       if (!request) return failure('INVALID_WEB_SEARCH',
         'Use /web [--publisher techcrunch] [--limit N] search terms. Enter a positive whole number for N.');
       if (!secret) return failure('INVALID_WEBHOOK_SECRET', 'Configure the Jarvis webhook token for web search.');

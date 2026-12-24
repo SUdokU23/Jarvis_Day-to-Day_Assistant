@@ -198,6 +198,11 @@ test('isolates web commands and never retries a failed search as chat', async (t
   assert.deepEqual(calls.slice(1).map(call => call.body), ['missing', 'redirect', 'wrong'].map(terms => ({ terms, limit: 5 })));
   await handle(sender, '/news techcrunch', id, history, 'Preference: tea');
   assert.equal(calls.length, 5);
+  const spoken = await handle(sender, '/news What did TechCrunch report on AI in the last three days.', id, history, 'Preference: tea');
+  assert.equal(spoken.success, true);
+  assert.equal(calls.length, 6);
+  const { end } = calls.at(-1).body;
+  assert.deepEqual(calls.at(-1).body, { publisher: 'techcrunch', topic: 'AI', start: end - 72 * 3600000, end });
   for (const key of ['backgroundNote', 'recentHistory', 'conversationId']) {
     assert.ok(!Object.hasOwn(calls.at(-1).body, key));
   }

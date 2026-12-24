@@ -28,6 +28,21 @@ test('local calendar days, optional topics, rolling limits and restricted provid
   assert.throws(() => search({ ...news, publisher: 'constructor' }));
 });
 
+test('spoken news dates retain the topic and enforce the seven-day limit', () => {
+  const ask = ending => parseNews('/news What did TechCrunch report on AI ' + ending, now);
+  const expected = { publisher: 'techcrunch', topic: 'AI', start: +now - 72 * 3600000, end: +now };
+  for (const ending of ['in the last three days?', 'in the last 3 days.', 'in the last 3 days ?',
+    'over the past THREE days!', 'for the last  three days', 'in the last 3 days?']) {
+    assert.deepEqual(ask(ending), expected, ending);
+  }
+  assert.deepEqual(ask('today.'), ask('today?'));
+  assert.deepEqual(ask('past twenty-four hours.'), ask('past 24 hours'));
+  assert.deepEqual(ask('last seven days'), ask('last 7 days'));
+  for (const ending of ['last eight days.', 'last zero days', 'last few days?', 'past 169 hours']) {
+    assert.equal(ask(ending), null);
+  }
+});
+
 test('filter before inference, keep newest distinct stories and bind original headlines and dates', () => {
   const { stories, request } = prepare([
     result(1, 2000), result(2), { ...result(3), title: 'AI project 1', url: result(1).url + '?tracking=1' },
