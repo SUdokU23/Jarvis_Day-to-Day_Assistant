@@ -3,6 +3,7 @@ import { AudioLines, Bot, LoaderCircle, MessageSquare, PanelLeft, Plus, Settings
 import Markdown from 'react-markdown';
 import { createPlayback, enabledOnStart, replySummary } from './playback.mjs';
 import ChatInput from './components/ChatInput.jsx';
+import { composeDraft } from './mail-command.mjs';
 import { uiCommand } from './ui-command.mjs';
 
 import { gmailReply, textMessages } from './gmail.mjs';
@@ -229,7 +230,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
     const prompt = (command ?? draft).trim();
     if (!prompt || inFlight.current.has(id)) return;
 
-    const action = !command && dictated.current.has(id) ? null : uiCommand(prompt);
+    const direct = command || !dictated.current.has(id);
+    const email = direct && composeDraft(prompt);
+    const action = email ? 'compose' : direct && uiCommand(prompt);
     if (action) {
       if (mail || deleteTarget || document.querySelector('dialog[open]')) return;
       const button = { compose: composeButton, note: noteButton, chat: newChatButton }[action]?.current;
@@ -238,8 +241,9 @@ export default function App({ sendPrompt = unavailablePrompt }) {
       setRequests(all => ({ ...all, [id]: error ? { error } : null }));
       if (error) return;
       if (!command) setDrafts(all => ({ ...all, [id]: '' }));
+      if (email) setMail({ draft: email });
       // The sidebar can be collapsed, leaving New chat unmounted.
-      if (action === 'chat' && !button) newConversation();
+      else if (action === 'chat' && !button) newConversation();
       else button?.click();
       return;
     }
@@ -376,7 +380,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
                 {message.role === 'user' ? message.content : <>
                   <Bot size={20} aria-hidden="true" />
                   {message.content?.kind === 'web' ? <WebResults result={message.content} /> :
-                    typeof message.content === 'object' ? <GmailResults audio={audio} playback={playback} result={message.content} onReply={setMail} /> :
+                    typeof message.content === 'object' ? <GmailResults audio={audio} playback={playback} result={message.content} onReply={reply => setMail({ reply })} /> :
                     <div className="markdown"><Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{message.content}</Markdown></div>}
                 </>}
               </article>
@@ -393,6 +397,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           <NotePicker key={activeId} chats={conversations} activeId={activeId} source={source}
             onChange={note => setApprovals(all => ({ ...all, [activeId]: note && new WeakSet([note]) }))} />
           <ChatInput
+            mailOpen={Boolean(mail)}
             chatId={activeId}
             audio={audio}
             playback={playback}
@@ -410,7 +415,7 @@ export default function App({ sendPrompt = unavailablePrompt }) {
           />
         </div>
       </main>
-      {mail && <GmailComposer message={mail} onClose={() => setMail(null)} />}
+      {mail && <GmailComposer playback={playback} message={mail.reply} initial={mail.draft} onClose={() => setMail(null)} />}
       <dialog ref={deleteDialog} className="settings-dialog delete-dialog" aria-labelledby="delete-title"
         aria-describedby="delete-description" onClose={() => setDeleteTarget(null)}>
         <h2 id="delete-title">Delete conversation?</h2>

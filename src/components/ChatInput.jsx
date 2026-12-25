@@ -1,61 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { replySummary } from '../playback.mjs';
-import { createVoice } from '../voice.mjs';
+import { useVoice } from './useVoice.jsx';
 import { ArrowUp, Mic } from 'lucide-react';
 
-export default function ChatInput({ chatId, playback, audio, lastReply, onDictate, inputRef, draft, pending, error, onChange, onSubmit }) {
+export default function ChatInput({ mailOpen, chatId, playback, audio, lastReply, onDictate, inputRef, draft, pending, error, onChange, onSubmit }) {
   const composing = useRef(false);
-  const voice = useRef(null);
-  const submit = useRef(onSubmit);
-  // Use current note approvals and history even if they changed during transcription.
-  useLayoutEffect(() => { submit.current = onSubmit; }, [onSubmit]);
   const [command, setCommand] = useState(false);
-  const [state, setState] = useState({});
-  useLayoutEffect(() => {
-    setCommand(false);
-    setState({});
-  }, [chatId]);
-
-  useLayoutEffect(() => {
-    const capture = createVoice({
-      bridge: window.jarvis,
-      getStream: options => navigator.mediaDevices.getUserMedia(options),
-      Recorder: window.MediaRecorder,
-      status: (message, busy) => {
-        playback.setListening(busy);
-        setState({ message, busy });
-      },
-      dictate: text => {
-        onDictate();
-        onChange([draft.trimEnd(), text].filter(Boolean).join(' '));
-        inputRef.current.focus();
-      },
-      submit: text => submit.current(text),
-    });
-    voice.current = capture;
-    const cancel = () => capture.cancel();
-    const keyDown = event => {
-      if (event.key === 'Escape') { cancel(); playback.stop(); }
-      if (event.key !== 'F8' || !event.isTrusted || pending || event.isComposing
-          || event.ctrlKey || event.altKey || event.metaKey || document.querySelector('dialog[open]')) return;
-      event.preventDefault();
-      if (!event.repeat) capture.start('F8', command);
-    };
-    const keyUp = event => {
-      if (event.key === 'F8' && event.isTrusted) capture.release('F8');
-    };
-    window.addEventListener('keydown', keyDown);
-    window.addEventListener('keyup', keyUp);
-    window.addEventListener('blur', cancel);
-    window.addEventListener('pagehide', cancel);
-    return () => {
-      cancel();
-      window.removeEventListener('keydown', keyDown);
-      window.removeEventListener('keyup', keyUp);
-      window.removeEventListener('blur', cancel);
-      window.removeEventListener('pagehide', cancel);
-    };
-  }, [chatId, draft, command, pending, inputRef, playback]);
+  useLayoutEffect(() => { setCommand(false); }, [chatId]);
+  const state = useVoice({
+    scope: chatId, draft, command, disabled: pending || mailOpen, playback, submit: onSubmit,
+    dictate: text => {
+      onDictate();
+      onChange([draft.trimEnd(), text].filter(Boolean).join(' '));
+      inputRef.current.focus();
+    },
+  });
   const web = /^\s*\/(web|news)(?:\s|$)/i.test(draft);
 
   useLayoutEffect(() => {
@@ -67,7 +26,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
   return (
     <form className="composer-area" onSubmit={event => {
       event.preventDefault();
-      voice.current.cancel();
+      state.cancel();
       onSubmit();
     }}>
       <div className="voice-controls">
@@ -85,7 +44,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
             {lastReply.privateContext ? 'Read private reply aloud' : 'Replay reply'}
           </button>}
         {audio.message && <span role="status">{audio.message}</span>}
-        {state.busy && <button type="button" className="cancel-voice" onClick={() => voice.current.cancel()}>Cancel (Esc)</button>}
+        {state.busy && <button type="button" className="cancel-voice" onClick={() => state.cancel()}>Cancel (Esc)</button>}
       </div>
       {error && <p className="request-error" role="alert">{error}</p>}
       {web && <p className="web-privacy" id="web-privacy">
@@ -111,14 +70,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
         />
         <button className="icon-button mic-control" type="button" disabled={pending}
           aria-label="Microphone (hold or press F8)" aria-keyshortcuts="F8"
-          onPointerDown={event => {
-            if (!event.isTrusted || event.button !== 0 || !event.isPrimary) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            voice.current.start(event.pointerId, command);
-          }}
-          onPointerUp={event => { if (event.isTrusted) voice.current.release(event.pointerId); }}
-          onPointerCancel={() => voice.current.cancel()}
-          onContextMenu={event => event.preventDefault()}>
+          {...state.mic}>
           <Mic size={19} />
         </button>
         <button className="send-button" type="submit" disabled={!draft.trim() || pending} aria-label="Send message"><ArrowUp size={21} /></button>

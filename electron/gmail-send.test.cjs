@@ -5,6 +5,7 @@ const { mkdtempSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { createGmailHandler, prepare } = require('./gmail-send.cjs');
+const { composeDraft } = require('../src/mail-command.mjs');
 const flow = require('../workflows/gmail_send.json');
 
 const frame = { url: 'file:///jarvis' };
@@ -27,6 +28,17 @@ test('rejects ambiguous addresses, duplicate recipients and header injection', (
   }
   assert.ok(prepare({ ...draft, subject: 'Hello\r\nBcc: x@y.org' }).error);
   assert.ok(prepare({ ...draft, reply: { threadId: 'ab', messageId: '<x@y>\r\nBcc: z' } }).error);
+});
+
+test('ambiguous dictated recipients never reach confirmation or delivery', async t => {
+  let reviews = 0;
+  let posts = 0;
+  const send = handler(t, () => { reviews++; return true; }, () => { posts++; });
+  const fields = composeDraft('Compose an email to Alex about lunch and ask if noon works.');
+  const result = await send(event, { ...fields, id: randomUUID() });
+  assert.match(result.error, /addresses/);
+  assert.equal(reviews, 0);
+  assert.equal(posts, 0);
 });
 
 test('formats a plain text reply with matching subject and parent headers', () => {

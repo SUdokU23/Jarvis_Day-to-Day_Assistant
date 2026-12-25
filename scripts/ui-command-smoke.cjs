@@ -13,6 +13,11 @@ app.whenReady().then(async () => {
   } });
   const wc = win.webContents;
   const prompts = [];
+  const reviews = [];
+  wc.ipc.handle('gmail:review', (_, draft) => {
+    reviews.push(draft);
+    return reviews.length === 1 ? { error: 'Send canceled.' } : { status: 'Delivery uncertain.' };
+  });
   let finish;
   wc.ipc.handle('service-status:get', () => ({ services: [], revision: 1 }));
   wc.ipc.handle('voice:start', () => true);
@@ -51,15 +56,15 @@ app.whenReady().then(async () => {
     };
     mode('command');
   `);
-  async function say(text, during) {
+  async function say(text, during, confident = true) {
     finish = null;
     wc.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
-    await until("$('.voice-controls span').textContent.startsWith('Recording')");
+    await until("Array.from(document.querySelectorAll('.voice-controls span')).some(s => s.textContent.startsWith('Recording'))");
     wc.sendInputEvent({ type: 'keyUp', keyCode: 'F8' });
     for (let i = 0; !finish && i < 150; i++) await wait(40);
     assert.ok(finish, 'Transcription requested');
     if (during) await read(during);
-    finish({ text, confident: true });
+    finish({ text, confident });
     await until("!$('.cancel-voice')");
   }
   const close = async () => {
@@ -68,6 +73,32 @@ app.whenReady().then(async () => {
   };
   const draft = "$('.composer textarea').value";
   await read("edit('.composer textarea', 'Unsent idea')");
+  await say('Compose an email to alex@example.com about lunch and ask if noon works.');
+  await until("$('.mail-dialog[open]')");
+  const fields = "Array.from(document.querySelectorAll('.mail-dialog input, .mail-dialog textarea'), el => el.value)";
+  assert.deepEqual(await read(fields), ['alex@example.com', 'lunch', 'Noon works?']);
+  await say('Change the subject to Friday lunch.');
+  await say('Add that I’ll bring the menu.');
+  await say('Compose an email to someone@example.com about another draft');
+  await say('Send it', null, false);
+  await say('Approve');
+  assert.equal(reviews.length, 0);
+  const expectedDraft = ['alex@example.com', 'Friday lunch', 'Noon works? I’ll bring the menu.'];
+  assert.deepEqual(await read(fields), expectedDraft);
+  await say('Send it.');
+  await until("$('.mail-dialog').innerText.includes('Send canceled')");
+  assert.equal(reviews.length, 1);
+  assert.deepEqual([reviews[0].to, reviews[0].subject, reviews[0].body], expectedDraft);
+  await say('Add stale text', "edit('.mail-dialog textarea', 'Manual edit')");
+  await say('Send it');
+  await until("$('.mail-dialog').innerText.includes('Delivery uncertain')");
+  assert.equal(reviews.length, 2);
+  assert.notEqual(reviews[0].id, reviews[1].id);
+  assert.equal(reviews[1].body, 'Manual edit');
+  assert.equal(await read("!!$('.mail-dialog .mic-control')"), false);
+  await read("$('.mail-dialog footer button').click()");
+  await until("!$('dialog[open]')");
+  assert.equal(await read(draft), 'Unsent idea');
   for (const [selector, phrase, dialog] of [
     ['.note-action', 'Open my notes.', '.note-dialog'],
     ['header .mail-action:not(.note-action)', 'Open Compose', '.mail-dialog'],
