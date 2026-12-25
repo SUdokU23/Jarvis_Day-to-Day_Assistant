@@ -1,3 +1,5 @@
+import { briefingPlan, continuationAnswer, newsBriefing } from './news-briefing.mjs';
+
 const preference = 'jarvis.spoken-replies.v1';
 
 export function enabledOnStart(host) {
@@ -21,6 +23,7 @@ export function spokenText(text, limit = 420) {
 export function replySummary(output) {
   if (typeof output === 'string') return output;
   if (output.kind === 'web') {
+    if (output.coverage) return newsBriefing(output);
     return output.segments?.map(segment => segment.text).join(' ') || 'No summary available.';
   }
   if (output.open) return output.threads.length ? 'Email opened.' : 'Email unavailable.';
@@ -32,7 +35,12 @@ export function createPlayback(host, update) {
   let sequence = 0;
   let enabled = enabledOnStart(host);
   let listening = false;
+  let pending;
   function stop(message = '') {
+    pending = undefined;
+    endPlayback(message);
+  }
+  function endPlayback(message = '') {
     if (current) {
       const previous = current;
       current = null;
@@ -47,15 +55,15 @@ export function createPlayback(host, update) {
     catch { return stop('Could not save your voice preference.'); }
     stop();
   }
-  function play(text, limit) {
+  function play(text, limit, onComplete) {
     stop();
     if (!enabled || listening) return;
     const clean = spokenText(text, limit);
     if (!clean) return stop('No readable text.');
-    if (host.jarvis?.speakPiper && host.AudioContext) return playPiper(clean);
-    playWindows(clean);
+    if (host.jarvis?.speakPiper && host.AudioContext) return playPiper(clean, onComplete);
+    playWindows(clean, onComplete);
   }
-  async function playPiper(clean) {
+  async function playPiper(clean, onComplete) {
     const id = ++sequence;
     let context, end = 0, queued = 0, complete = false;
     const job = {
@@ -67,7 +75,9 @@ export function createPlayback(host, update) {
     current = job;
     update({ enabled, playing: true, message: 'Preparing voice…' });
     const finish = () => {
-      if (current === job && complete && !queued) stop();
+      if (current !== job || !complete || queued) return;
+      endPlayback();
+      onComplete?.();
     };
     try {
       context = new host.AudioContext();
@@ -98,10 +108,10 @@ export function createPlayback(host, update) {
     }
     if (current !== job) return;
     if (end) return stop('Playback interrupted.');
-    stop();
-    playWindows(clean);
+    endPlayback();
+    playWindows(clean, onComplete);
   }
-  function playWindows(clean) {
+  function playWindows(clean, onComplete) {
     try {
       const synth = host.speechSynthesis;
       const local = synth.getVoices().filter(voice => voice.localService);
@@ -118,6 +128,8 @@ export function createPlayback(host, update) {
         if (current !== utterance) return;
         current = null;
         update({ enabled, playing: false, message });
+        if (message) pending = undefined;
+        else onComplete?.();
       };
       utterance.onend = () => finish('');
       utterance.onerror = () => finish('Local playback failed.');
@@ -131,7 +143,29 @@ export function createPlayback(host, update) {
   }
   function setListening(busy) {
     listening = busy;
-    if (busy) stop();
+    if (busy && current) endPlayback();
   }
-  return { stop, toggle, play, setListening };
+  function playReply(output, mode) {
+    if (output?.kind === 'web' && output.coverage) {
+      // Five validated headlines or excerpts of at most 300 characters each.
+      const { text, question, continuation } = briefingPlan(output, mode);
+      play(text, 2000, () => {
+        if (!continuation) return;
+        // The stories have finished. F8 can interrupt the question without losing the offer.
+        play(question);
+        if (current) pending = { output, continuation };
+      });
+    } else play(replySummary(output));
+  }
+  // Only the next direct answer about this result can resume it.
+  function answerBriefing(output, text) {
+    const offer = pending;
+    pending = undefined;
+    if (!offer || offer.output !== output) return false;
+    const answer = continuationAnswer(text);
+    if (answer === 'continue') play(offer.continuation, 2000);
+    if (answer === 'dismiss') stop();
+    return Boolean(answer);
+  }
+  return { stop, toggle, play, playReply, setListening, answerBriefing };
 }

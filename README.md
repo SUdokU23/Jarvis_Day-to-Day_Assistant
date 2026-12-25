@@ -71,7 +71,9 @@ button. Wait for **Recording**, speak, then release. Press **Esc** to discard.
 Changing chats, typing, losing focus or reaching 30 seconds cancels the hold.
 
 - **Dictation** appends editable text to the draft. Press Enter to send.
-- **Command** sends a confident transcript once through the existing chat
+- **Command** works for ordinary spoken questions as well as local commands.
+  Releasing F8 or the microphone button never submits the typed draft.
+  It sends a confident transcript once through the existing chat
   handler and preserves the typed draft. Uncertain speech and slash commands
   go into the draft for review. Each chat switch resets the mode to dictation.
   Recognition can make mistakes. Use dictation when wording matters.
@@ -197,6 +199,22 @@ execution exports out of source control.
 [n8n Webhook documentation](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
 
 ## Publisher news preview
+
+With spoken replies enabled, a voice search gives a short briefing in screen
+order. It aims for about 20–30 seconds. When stories remain, you can
+interrupt “Shall I continue?” with F8 and say “Yes, please” in Command mode
+or type it to hear the remaining headlines. “No, thanks” dismisses the offer.
+While that offer is pending, exact answers in Command mode work even at low
+speech confidence. Switching chats, pressing Stop or making another request clears it.
+Topic searches include the first summary when it fits. Typed searches stay
+silent until you choose **Replay reply** or explicitly request playback.
+
+In Command mode, say “Tell me more about the third story”, “Read all five”,
+“Read the headlines only” or “Stop”. You can also type these requests.
+“Read all” plays every available summary. A numbered request reads the
+headline and its existing excerpt. These commands use the latest news result
+in the current chat, without a new search or article download. Press Esc
+or hold F8 to interrupt. News results are cleared on restart.
 
 Ask “What did The Telegraph report on AI today?” and confirm the Tavily search,
 or use `/news telegraph AI today` or `/news techcrunch` directly. The default is
