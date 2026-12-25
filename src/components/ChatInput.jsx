@@ -25,6 +25,13 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
         setState({ message, busy });
       },
       dictate: text => {
+        // A short, uncertain command can only answer the current local news offer.
+        // Never submit an uncertain transcript to chat or interpret Dictation.
+        if (command && !document.querySelector('dialog[open]')
+          && playback.answerBriefing(lastReply?.content, text)) {
+          setState({ message: text, busy: false });
+          return;
+        }
         onDictate();
         onChange([draft.trimEnd(), text].filter(Boolean).join(' '));
         inputRef.current.focus();
@@ -54,7 +61,7 @@ export default function ChatInput({ chatId, playback, audio, lastReply, onDictat
       window.removeEventListener('blur', cancel);
       window.removeEventListener('pagehide', cancel);
     };
-  }, [chatId, draft, command, pending, inputRef, playback]);
+  }, [chatId, draft, command, pending, inputRef, playback, lastReply]);
   const web = /^\s*\/(web|news)(?:\s|$)/i.test(draft);
 
   useLayoutEffect(() => {

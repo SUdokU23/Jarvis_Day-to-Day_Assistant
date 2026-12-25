@@ -27,7 +27,8 @@ export function continuationAnswer(text) {
 
 // Use only the validated result in screen order. Never invent or splice claims.
 export function newsBriefing(result, mode = 'brief') {
-  return briefingPlan(result, mode).text;
+  const { text, question } = briefingPlan(result, mode);
+  return question ? text + ' ' + question : text;
 }
 
 export function briefingPlan(result, mode = 'brief') {
@@ -58,11 +59,11 @@ export function briefingPlan(result, mode = 'brief') {
         if (next !== i) lines.push(detail);
         const left = count - next;
         if (!left) return { text: lines.join(' ') };
-        lines.push(left === 1 ? 'There’s one more story, sir. Shall I continue?'
-          : 'There are ' + numbers[left - 1] + ' more stories, sir. Shall I continue?');
+        const question = left === 1 ? 'There’s one more story, sir. Shall I continue?'
+          : 'There are ' + numbers[left - 1] + ' more stories, sir. Shall I continue?';
         const remaining = sources.slice(next).map((item, index) =>
           ordinals[next + index] + ', ' + sentence(item.title));
-        return { text: lines.join(' '), continuation: remaining.join(' ') };
+        return { text: lines.join(' '), question, continuation: remaining.join(' ') };
       }
       if (!i && (coverage.focused || count === 1) && fits(line + ' ' + detail)) {
         lines.push(line, detail);

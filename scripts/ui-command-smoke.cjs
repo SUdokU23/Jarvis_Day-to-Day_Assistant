@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     };
     mode('command');
   `);
-  async function say(text, during) {
+  async function say(text, during, confident = true) {
     finish = null;
     wc.sendInputEvent({ type: 'keyDown', keyCode: 'F8' });
     await until("$('.voice-controls span').textContent.startsWith('Recording')");
@@ -68,7 +68,7 @@ app.whenReady().then(async () => {
     for (let i = 0; !finish && i < 150; i++) await wait(40);
     assert.ok(finish, 'Transcription requested');
     if (during) await read(during);
-    finish({ text, confident: true });
+    finish({ text, confident });
     await until("!$('.cancel-voice')");
   }
   const close = async () => {
@@ -165,16 +165,22 @@ app.whenReady().then(async () => {
   assert.equal(await read("!!$('.speech-stop')"), false);
   await say('What did TechCrunch report on AI in the last 3 days?');
   await until('spoken.length === 6');
-  assert.match(await read('spoken[5]'), /two more stories, sir. Shall I continue/);
+  assert.match(await read('spoken[5]'), /Headline 3/);
   await read('finishSpeech()');
-  await say('Yes, please.');
-  assert.match(await read('spoken[6]'), /^fourth, Headline 4.*fifth, Headline 5/);
+  assert.match(await read('spoken[6]'), /two more stories, sir. Shall I continue/);
+  await say('Yes, please');
+  assert.match(await read('spoken[7]'), /^fourth, Headline 4.*fifth, Headline 5/);
+  await read("[...document.querySelectorAll('button')].find(b => b.textContent === 'Replay reply').click()");
+  await read('finishSpeech()');
+  await read('finishSpeech()');
+  await say('Yes, please.', null, false);
+  assert.equal(await read('spoken[10]'), await read('spoken[7]'));
   assert.equal(await read(draft), 'Keep this draft');
   assert.equal(prompts.length, 5);
   await read("$('.new-chat').click()");
   await type('Read all five');
   await until("$('.request-error')");
-  assert.equal(await read('spoken.length'), 7);
+  assert.equal(await read('spoken.length'), 11);
   assert.equal(prompts.length, 5);
   console.log('Passed button parity, draft protection, note isolation and command boundaries');
   app.exit(0);

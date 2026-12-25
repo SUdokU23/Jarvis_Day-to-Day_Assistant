@@ -38,6 +38,9 @@ export function createPlayback(host, update) {
   let pending;
   function stop(message = '') {
     pending = undefined;
+    endPlayback(message);
+  }
+  function endPlayback(message = '') {
     if (current) {
       const previous = current;
       current = null;
@@ -73,7 +76,7 @@ export function createPlayback(host, update) {
     update({ enabled, playing: true, message: 'Preparing voice…' });
     const finish = () => {
       if (current !== job || !complete || queued) return;
-      stop();
+      endPlayback();
       onComplete?.();
     };
     try {
@@ -105,7 +108,7 @@ export function createPlayback(host, update) {
     }
     if (current !== job) return;
     if (end) return stop('Playback interrupted.');
-    stop();
+    endPlayback();
     playWindows(clean, onComplete);
   }
   function playWindows(clean, onComplete) {
@@ -125,7 +128,8 @@ export function createPlayback(host, update) {
         if (current !== utterance) return;
         current = null;
         update({ enabled, playing: false, message });
-        if (!message) onComplete?.();
+        if (message) pending = undefined;
+        else onComplete?.();
       };
       utterance.onend = () => finish('');
       utterance.onerror = () => finish('Local playback failed.');
@@ -139,24 +143,28 @@ export function createPlayback(host, update) {
   }
   function setListening(busy) {
     listening = busy;
-    if (busy && current) stop();
+    if (busy && current) endPlayback();
   }
   function playReply(output, mode) {
     if (output?.kind === 'web' && output.coverage) {
       // Five validated headlines or excerpts of at most 300 characters each.
-      const { text, continuation } = briefingPlan(output, mode);
+      const { text, question, continuation } = briefingPlan(output, mode);
       play(text, 2000, () => {
-        if (continuation) pending = { output, continuation };
+        if (!continuation) return;
+        // The stories have finished. F8 can interrupt the question without losing the offer.
+        play(question);
+        if (current) pending = { output, continuation };
       });
     } else play(replySummary(output));
   }
-  // Only the next direct answer to a completed prompt can resume this result.
+  // Only the next direct answer about this result can resume it.
   function answerBriefing(output, text) {
     const offer = pending;
     pending = undefined;
     if (!offer || offer.output !== output) return false;
     const answer = continuationAnswer(text);
     if (answer === 'continue') play(offer.continuation, 2000);
+    if (answer === 'dismiss') stop();
     return Boolean(answer);
   }
   return { stop, toggle, play, playReply, setListening, answerBriefing };

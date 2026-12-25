@@ -201,10 +201,11 @@ execution exports out of source control.
 ## Publisher news preview
 
 With spoken replies enabled, a voice search gives a short briefing in screen
-order. It aims for about 20–30 seconds. When stories remain, wait for
-“Shall I continue?” to finish, then say “Yes, please” in Command mode
+order. It aims for about 20–30 seconds. When stories remain, you can
+interrupt “Shall I continue?” with F8 and say “Yes, please” in Command mode
 or type it to hear the remaining headlines. “No, thanks” dismisses the offer.
-Switching chats, stopping playback or submitting another request clears it.
+While that offer is pending, exact answers in Command mode work even at low
+speech confidence. Switching chats, pressing Stop or making another request clears it.
 Topic searches include the first summary when it fits. Typed searches stay
 silent until you choose **Replay reply** or explicitly request playback.
 

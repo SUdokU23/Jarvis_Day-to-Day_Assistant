@@ -36,6 +36,8 @@ test('only a completed briefing accepts one answer about that exact result', () 
   const long = { ...news, sources: news.sources.map(s => ({ ...s, title: s.title + ' detail'.repeat(16) })) };
   const offer = () => {
     player.playReply(long);
+    assert.match(spoken.at(-1).text, /Headline 3/);
+    spoken.at(-1).onend();
     assert.match(spoken.at(-1).text, /two more stories/);
     spoken.at(-1).onend();
   };
@@ -65,7 +67,7 @@ test('only a completed briefing accepts one answer about that exact result', () 
   assert.match(newsBriefing(four), /one more story/);
 });
 
-test('Piper offers continuation only after its last scheduled audio chunk ends', async () => {
+test('F8 during the Piper question keeps the offer after all headline audio ends', async () => {
   const chunks = [];
   const spoken = [];
   const host = {
@@ -98,9 +100,16 @@ test('Piper offers continuation only after its last scheduled audio chunk ends',
   chunks[0].onended();
   assert.equal(player.answerBriefing(long, 'Yes'), false);
   chunks[1].onended();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(spoken[1], /Shall I continue/);
+  player.setListening(true);
+  player.setListening(false);
   assert.equal(player.answerBriefing(long, 'Yes, please'), true);
   await new Promise(resolve => setImmediate(resolve));
-  assert.match(spoken[1], /^fourth, Headline 4.*fifth, Headline 5/);
+  assert.match(spoken[2], /^fourth, Headline 4.*fifth, Headline 5/);
+  chunks[2].onended();
+  chunks[3].onended();
+  assert.equal(player.answerBriefing(long, 'Yes'), false);
 });
 
 test('direct requests distinguish details, headlines, all summaries and stop', () => {
