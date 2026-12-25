@@ -1,5 +1,5 @@
 // Each hold owns its stream. Late permissions and transcripts must never reach another hold.
-export function createVoice({ bridge, getStream, Recorder, status, dictate, submit }) {
+export function createVoice({ bridge, getStream, Recorder, status, dictate, submit, commandLabel = 'send' }) {
   let active;
   function stopTracks(stream) {
     stream?.getTracks().forEach(track => track.stop());
@@ -44,7 +44,7 @@ export function createVoice({ bridge, getStream, Recorder, status, dictate, subm
         finish(hold);
       };
       recorder.start();
-      status('Recording… Release to ' + (command ? 'send' : 'dictate'), true);
+      status('Recording… Release to ' + (command ? commandLabel : 'dictate'), true);
     } catch {
       if (active === hold) cancel('Check microphone access and your input device. You can still type.');
     }

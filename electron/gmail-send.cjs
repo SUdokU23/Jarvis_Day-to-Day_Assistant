@@ -3,13 +3,13 @@ const { readN8nPort } = require('./n8n.cjs');
 const { readResponse } = require('./prompt-bridge.cjs');
 
 const uncertain = 'Delivery uncertain. Check Gmail Sent before composing again.';
-const address = /^[a-z0-9!#$%&'*+/=?^_{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+const { validAddress } = require('../src/mail-address.mjs');
 
 function prepare(input) {
   const { to, subject, body, reply } = input;
   const recipients = typeof to === 'string' ? to.split(',').map(s => s.trim()) : [];
   if (!recipients.length || recipients.length > 10 ||
-      recipients.some(s => s.length > 254 || !address.test(s)) ||
+      recipients.some(s => !validAddress(s)) ||
       new Set(recipients.map(s => s.toLowerCase())).size !== recipients.length) {
     return { error: 'Enter 1 to 10 distinct email addresses, separated by commas. Resolve names or groups first.' };
   }

@@ -83,6 +83,17 @@ conversation’s local note. Neither action sends mail or attaches notes.
 Finish any open dialog first. Dictated drafts stay ordinary chat text,
 even when you press Enter. Clear the draft before typing a new command.
 
+In **Command** mode, try “Compose an email to alex@example.com about lunch
+and ask if noon works.” Check the editable draft. Jarvis needs one explicit
+address for voice entry. Type multiple recipients in **To** with commas.
+Inside Compose, hold **F8** or the voice button for “Change recipient to
+alex@example.com”, “Change the subject to Friday lunch”, “Set the message
+to Hello” or “Add that I’ll bring the menu.” Unclear commands leave the
+draft alone. “Send it” opens review. Check the recipients, subject and
+message, then manually choose **Send** or **Cancel**. After cancellation,
+edits require another review. If delivery is uncertain, check Gmail Sent
+before composing again.
+
 For news, try “What did TechCrunch report today?” Jarvis recognizes “Tech
 Crunch” in that question. If it hears “take crash”, “that crunch”, “the crunch”
 or “take crunch” in place of the publisher, it suggests TechCrunch in the editable
